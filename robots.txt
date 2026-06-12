@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Ne pas indexer les fichiers temporaires et les assets lourds
+Disallow: *~
+Disallow: /gnubg.data
+Disallow: /gnubg.wasm
+Disallow: /icons/
+Disallow: /.well-known/
+
+# Indiquer l'emplacement du sitemap
+Sitemap: https://backgammon-trainer.ovh/sitemap.xml
