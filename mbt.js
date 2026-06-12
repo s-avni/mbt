@@ -1712,105 +1712,12 @@ function setupVirtualKeyboard() {
 				mbtAlert('Show/hide the analysis depth selector', 0);
 				keySequenceBuffer = '';
 			}
-			if (keySequenceBuffer.endsWith('3452/bar')) {
-				keySequenceBuffer = '';
-			}
-			if (keySequenceBuffer.endsWith('2468/bar')) {
-				//runTenTests();
-				//runTenTestsCube();
-				keySequenceBuffer = '';
-			}
 			syncPreviewFromCommandText(); 
 			commandInput.focus();
 		});
 	});
 }
 document.addEventListener('DOMContentLoaded', setupVirtualKeyboard);
-async function runTenTests() {
-    for (let i = 0; i < 100; i++) {
-        console.log(`--- Test #${i + 1} ---`);
-        await testanalyze();
-    }
-    console.log("finish");
-}
-async function testanalyze() {
-	runSimulation();
-	await waitForText('run_anwser', TextTurn);
-	console.log(window.lastCopyOutput);
-	console.log(window.lastHintOutput);
-	//const initialState2 = parseBoard(window.positionID);
-	//console.log(JSON.stringify(initialState2));
-	//console.log(initialState2);
-	const testclass= analyzeHints( window.positionID, window.lastHintOutput, "X", "24/23", window.currentGameType );
-	console.log(JSON.stringify(testclass));
-}
-async function runTenTestsCube() {
-    for (let i = 0; i < 30; i++) {
-        console.log(`--- Test #${i + 1} ---`);
-        await testanalyzeCube();
-    }
-    console.log("finish");
-}
-async function testanalyzeCube() {
-    runSimulationcube();
-    await waitForText('cube_anwser', TextTurnCube);
-    //console.log(window.lastCubeCopyOutput);
-    console.log(window.lastCubeHintOutput);
-    console.log("what: " + what);
-    /*
-    const btn1 = document.getElementById('btncube1');
-    const btn2 = document.getElementById('btncube2');
-    let wrongKey = "";
-    if (btn1.dataset.cubeEquity === "1") {
-        wrongKey = btn1.dataset.key;
-    } else if (btn2.dataset.cubeEquity === "1") {
-        wrongKey = btn2.dataset.key;
-    }
-    if (wrongKey) {
-        const classWrong = classifyCubeMove(wrongKey, -0.150, what, window.currentMatchLength);
-        console.log(`Résultat erreur (${wrongKey}): ` + JSON.stringify(classWrong));
-    } else {
-        console.log("les deux choix sont valides");
-    }
-    */
-}
-function toggleGameTypeSection() {
-    const firstButton = document.querySelector('#set-tab [data-backnack-button]');
-    if (!firstButton) return;
-    const h4 = firstButton.previousElementSibling;
-    if (!h4 || h4.tagName !== 'H4') return;
-    let nextH4 = h4.nextElementSibling;
-    while (nextH4 && nextH4.tagName !== 'H4') {
-        nextH4 = nextH4.nextElementSibling;
-    }
-    const isHidden = h4.style.display === 'none';
-    let currentNode = h4;
-    while (currentNode && currentNode !== nextH4) {
-        if (currentNode.nodeType === Node.ELEMENT_NODE) {
-            if (isHidden) {
-                currentNode.style.removeProperty('display');
-            } else {
-                currentNode.style.setProperty('display', 'none', 'important');
-            }
-        } 
-        else if (currentNode.nodeType === Node.TEXT_NODE) {
-            if (isHidden) {
-                if (currentNode.wasHidden && currentNode.savedText !== undefined) {
-                    currentNode.textContent = currentNode.savedText;
-                    currentNode.wasHidden = false;
-                }
-            } else {
-                if (!currentNode.wasHidden) {
-                    currentNode.savedText = currentNode.textContent;
-                    currentNode.textContent = '';
-                    currentNode.wasHidden = true;
-                }
-            }
-        }
-        currentNode = currentNode.nextSibling;
-    }
-}
-toggleGameTypeSection();
 
 //******************
 // Clavier physique
