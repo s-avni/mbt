@@ -1,15 +1,19 @@
 # MBT — v1.9.8
+A PWA backgammon app based on gnubg.
 
-Application PWA de backgammon basée sur gnubg.
+## Disclaimer
+Please be aware, as I am, that this is a personal, functional project maintained in my spare time, where the current architecture is the result of successive iterations rather than an initial design.
+Several parts of mbt.js could use some refactoring.
+Feedback and contributions are welcome.
 
-## Licence
-Ce projet est distribué sous licence GNU GPL v3.
+## License
+This project is distributed under the GNU GPL v3 license.
 
-## Dépendances
-- gnubg WASM port : https://github.com/hwatheod/gnubg-web
-- html2canvas : https://github.com/niklasvh/html2canvas
+## Dependencies
+- gnubg WASM port: https://github.com/hwatheod/gnubg-web
+- html2canvas: https://github.com/niklasvh/html2canvas
 
-## Reconstruction
-Servir les fichiers à la racine d'un serveur web.
-Le fichier .htaccess et assetlinks.json ne sont pas inclus
-car spécifiques à l'hébergement.
+## Deployment
+Serve the files from the root directory of a web server.
+The .htaccess and assetlinks.json files are not included
+as they are specific to the hosting environment.
