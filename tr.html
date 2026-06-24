@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minimalist Backgammon Trainer | Tavla Eğitimi</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?94">
+    <link rel="stylesheet" href="style.css?99">
     <link rel="icon" href="favicon.png?92" />
     <link rel="canonical" href="https://backgammon-trainer.ovh/tr.html" /> 
     <link rel="alternate" hreflang="tr" href="https://backgammon-trainer.ovh/tr.html" />
@@ -224,65 +224,66 @@
 						<sup class="itiscube" id="blunder-count-cube"></sup>
 					</button>
 					<button id="day" onclick="showTab('daily')">Değerlendirme</button>
-                    <button class="itismix" onclick="showTab('ko')">Kişisel Pozisyon</button>
-                    <button onclick="showTab('help')">Özet</button>
-                    <button onclick="showTab('set')">Ayarlar</button>
-                    <button onclick="showTab('about')">Hakkında</button>
                     <button onclick="changeply(this)" id="ply">3-Ply</button>
+					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;">+</button>
+                    <button class="more-btn itismix" onclick="showTab('ko')">Kişisel Pozisyon</button>
+                    <button class="more-btn" onclick="showTab('def')">Sınıflandırma</button>
+                    <button class="more-btn" onclick="showTab('help')">Özet</button>
+                    <button class="more-btn" onclick="showTab('set')">Ayarlar</button>
+                    <button class="more-btn" onclick="showTab('about')">Hakkında</button>
                 </div>                
                 
                 <div id="set-tab" class="tab-content" style="display: none;">
                     <br/>
-                    <h4 style="margin-bottom:10px;">Piyon renginizi</h4>
+                    <h4 style="margin-bottom:10px;">Varyant</h4>
+                    <button onclick="backnack(event)" data-backnack-button data-backnack="back" disabled>Backgammon</button>
+                    <button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Pozisyon filtreleme</h4>
+                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Klasik</button>
+                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Usta</button> 
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Piyon renginizi</h4>
 					<button onclick="chooseColor()" data-color-button data-color="black" disabled>Siyah</button>
 					<button onclick="chooseColor()" data-color-button data-color="white">Beyaz</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Tahtanın yönünü</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Tahtanın yönünü</h4>
                     <button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Saat yönünde</button>
                     <button onclick="orientation('')" data-clock-button data-clock="counter">Saat yönünün tersine</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Sanal klavyenin</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Sanal klavyenin</h4>
                     <button onclick="showkeyornot()" data-showkey-button data-showkey="sshow" disabled>Göster</button>
                     <button onclick="showkeyornot()" data-showkey-button data-showkey="hhide">Maske</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-					<h4 style="margin-bottom:10px;">Klavye metin boyutu</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+					<h4 style="margin-top:20px;margin-bottom:10px;">Klavye metin boyutu</h4>
 					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontnormal" disabled>Normal</button>
 					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontbigger">Daha büyük</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Hamle Hata Türü</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Hamle Hata Türü</h4>
                     <button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Göster</button>
                     <button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Maske</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Olasılık Detayları: Pul Hamlesi İpuçları</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Olasılık Detayları: Pul Hamlesi İpuçları</h4>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="phide" disabled>Minimum</button>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="pshowe">Temel</button>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="pshow">Ham GNUbg</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Olasılık Detayları: Küp İpuçları</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Olasılık Detayları: Küp İpuçları</h4>
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pchide">Minimum</button> 
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshowe" disabled>Temel</button>
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshow">Ham GNUbg</button>  
-					<br/>&nbsp;
-					<br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Profil & İstatistikler</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Profil & İstatistikler</h4>
                     <button onclick="exportStatsToJson()">Dışa Aktar</button>
                     <button onclick="importStatsFromJson()">İçe Aktar</button>
 					<button onclick="FusionStatsJson()">Birleştir</button>
                     <button onclick="clearStats()">Sıfırla</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Temayı</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Temayı</h4>
                     <button onclick="changetheme()" data-theme-button data-theme="light" disabled>Açik</button>
                     <button onclick="changetheme()" data-theme-button data-theme="dark">Koyu</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Dil</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Dil</h4>
 					<div class="lang-switcher">
 						<a href="de.html" class="mbt-button" onclick="setLanguage('de')">Deutsch</a>
 						<a href="./" class="mbt-button" onclick="setLanguage('en')">English</a>
@@ -290,9 +291,8 @@
 						<a href="fr.html" class="mbt-button" onclick="setLanguage('fr')">Français</a>
 						<span class="mbt-button disabled">Türkçe</span>
 					</div>  
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">&nbsp;</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">&nbsp;</h4>
                 </div>
                 
                 <div id="stats-tab" class="tab-content">
@@ -374,6 +374,117 @@
                     </p>
                     <section id="stats" class="itischecker"></section>
                     <section id="statscube" class="itiscube"></section>
+                    <br/>
+                </div>
+                
+                <div id="def-tab" class="tab-content" style="display: none;">
+                    <br/>
+                    <section class="itischecker">
+						<h3>1. En İyi Hamle - Taşlar</h3>
+						<br/>
+						<p>
+							&#9679; <b>Anahtar noktayı oluşturur</b>: Hamle, önemli bir stratejik noktayı (genellikle 5 noktası) kapatır veya güçlendirir.<br/><br/>
+							&#9679; <b>Anahtar yapıyı korur</b>: Hamle, zaten kurulmuş bir anahtar noktayı zayıflatmadan korur.<br/><br/>
+							&#9679; <b>Çapayı sağlamlaştırır</b>: Hamle, rakip sahasındaki bir çapa noktasını pekiştirir veya korur.<br/><br/>
+							&#9679; <b>Doğru hedefi bulur</b>: Birden fazla açık rakip taş arasından hamle, vurulması en fazla avantaj sağlayanı seçer.<br/><br/>
+							&#9679; <b>Duvar yapısını korur</b>: Hamle, zaten kurulmuş bir duvarın bütünlüğünü zayıflatmadan korur.<br/><br/>
+							&#9679; <b>Duvarı oluşturur</b>: Hamle, rakibi engelleyen ardışık noktalar dizisi olan duvarı genişletmek için bir nokta ekler veya pekiştirir.<br/><br/>
+							&#9679; <b>Genel olarak sağlam bir seçim</b>: Hamle, belirli bir kriterde öne çıkmaz ama tüm alanlarda (güvenlik, yapı, zamanlama) güvenilir kalır.<br/><br/>
+							&#9679; <b>Gereksiz riskten kaçınır</b>: Hamle, benzer bir eşitliğe sahip daha güvenli bir alternatif lehine, daha saldırgan ama gereksiz yere riskli bir seçeneği eler.<br/><br/>
+							&#9679; <b>Güvenli oynar</b>: Hamle, biraz pozisyonel verimlilikten ödün verse bile bir taşı açıkta bırakmaktan kaçınarak temkinli oynar.<br/><br/>
+							&#9679; <b>Güvenli bir şekilde kaçar</b>: Hamle, geride kalan bir taşı vurulma riskine maruz bırakmadan tehlike bölgesinden çıkarır.<br/><br/>
+							&#9679; <b>İnisiyatifi ele geçirir</b>: Hamle, rakibin karşılık vermesi gereken bir tehdit veya baskı yaratarak oyunun temposunu belirler.<br/><br/>
+							&#9679; <b>Kuşatmayı sürdürür</b>: Hamle, rakip taşları bir duvar veya engelleme yapısının arkasında tutma kapasitesini korur.<br/><br/>
+							&#9679; <b>Optimal taş çıkarma</b>: Taş çıkarma aşamasında hamle, riski veya atış sayısını en aza indiren en verimli çıkış yöntemini seçer.<br/><br/>
+							&#9679; <b>Pozisyonu doğru okur</b>: Hamle, çok dar bir muhakemeye dayanmadan pozisyonun genel olarak doğru bir değerlendirmesini yansıtır (yarış mı temas oyunu mu, stratejik öncelikler).<br/><br/>
+							&#9679; <b>Saldırı fırsatını yakalar</b>: Hamle, açıkta kalan bir rakip taşına vurarak saldırıya geçer.<br/><br/>
+							&#9679; <b>Saldırıyı tamamlar</b>: Hamle, vurulan rakip taş(lar) üzerindeki kontrolü pekiştirerek saldırı dizisini tamamlar.<br/><br/>
+							&#9679; <b>Tek bir baskın neden yok</b>: Hiçbir stratejik faktör belirgin şekilde öne çıkmıyor; hamle sadece en iyi genel dengeyi sunan seçenektir.<br/><br/>
+							&#9679; <b>Yarış verimliliğini en üst düzeye çıkarır</b>: Yarış pozisyonunda hamle, taşları çıkarmak için gereken atış sayısını en aza indirmek üzere taş ilerlemesini optimize eder.<br/><br/>
+							&#9679; <b>Zamanlamayı korur</b>: Hamle, taşları erken hareket ettirme zorunluluğunu önleyerek gelecekteki atışlar için esneklik korur.
+						</p>
+						<br/>
+						<h3>2. Hata türü - Taşlar</h3>
+						<br/>
+						<p>
+							&#9679; <b>Kaçırılan saldırı fırsatı</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Bariz vuruşun kaçırılması: Dinamiği değiştirecek doğrudan bir vuruşun gözden kaçırılması.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Dinamik pozisyonda pasif oyun: Pozisyon agresiflik gerektirirken aşırı temkinli oynama.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılmış taktiksel vuruş: Açıkta kalan rakip pula karşı taktiksel olarak avantajlı bir alma hamlesinin kaçırılması.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Yetersiz vuruş / Yanlış hedef: Bir vuruş yapılır, ancak başka bir yerde daha etkili bir saldırı mevcuttu.<br/><br/>
+							&#9679; <b>Küçük optimizasyon</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Eşdeğer hamle: Bu hamleyi veya en iyi hamleyi oynamak arasında anlamlı bir fark yok<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılan saldırı fırsatı: Bir vuruş mümkündü ancak equity kaybı gerçek bir hata olarak nitelendirilemeyecek kadar küçük.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Küçük pip ayarlaması / Hafif konumsal tercih: Kritik bir etkisi olmayan konumsal ayarlama<br/><br/>
+							&#9679; <b>Güvenlik hatası</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gereksiz açık (blot): Taktiksel bir gereklilik olmaksızın blot oluşturma.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Vurulmaya açık: Blot'ların rakip vuruşuna tehlikeli biçimde maruz kalması.<br/><br/>
+							&#9679; <b>Pasif hata</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Büyük stratejik hata: Pozisyonun genel değerlendirmesindeki hata.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- İnisiyatifi bırakma / Aşırı temkinli: Aşırı pasif oynama veya rakip üzerindeki baskıdan vazgeçme.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kontrol kaybı: Rakip pulların içeride tutulamaması.<br/><br/>
+							&#9679; <b>Yapısal hata</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Başarısız kaçış / Çapa kaybı: Gerideki bir taşı kurtarma başarısızlığı veya bir çapanın gereksiz yere terk edilmesi.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Defansif kap kaybı: Bir çapanın veya önemli bir savunma noktasının kaybedilmesi.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılan prime pekiştirmesi: Mevcut bir prime'ı genişletme veya güçlendirme başarısızlığı.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kap alma fırsatının kaçırılması: Stratejik bir noktanın kapatılamaması veya yığının güçlendirilememesi.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Prime'ı bozma: Bir prime'ın yıkılması.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Yapısal nokta kaybı: Prime'ı kırmadan veya çapa kaybetmeden kilit bir noktanın terk edilmesi.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zamanlama kaybı: Pozisyonda esneklik kaybı, kendi yapısının bozulmasına zorlar.<br/><br/>
+							&#9679; <b>Yarış verimsizliği</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Önemli pip kaybı: Yarış avantajında önemli kayıp.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Optimal olmayan pip kazanımı: Hamle, yarış avantajını verimli biçimde maksimize etmiyor.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verimsiz çıkış: Optimal olmayan taş çıkarma.
+						</p>
+                    </section>
+                    <section class="itiscube">
+						<h3>1. En İyi Karar - Küp</h3>
+						<br/>
+						<p>
+							&#9679; <b>Crawford kuralına uyar</b>: Oyuncu, kurala uygun olarak Crawford oyunu sırasında ikiye katlamaktan kaçınır.<br/><br/>
+							&#9679; <b>Crawford-sonrası kuralını doğru uygular</b>: Skorda geride olan oyuncu, post-Crawford aşamasının gerekliliklerine uygun olarak hemen ikiye katlar.<br/><br/>
+							&#9679; <b>Daha fazlası için küpü elinde tutar</b>: Oyuncu, mars ya da daha büyük bir kazanç için oynama imkânını korumak adına ikiye katlamamayı seçer.<br/><br/>
+							&#9679; <b>Doğru anı bekler</b>: Oyuncu, pozisyon henüz yeterince avantajlı olmadığı için ya da beklemek gelecekteki bir katlamanın değerini en üst düzeye çıkardığı için küpü elinde tutar.<br/><br/>
+							&#9679; <b>Doğru zamanda ikiye katlar</b>: Hamle, küpü göndermek için tam olarak en uygun noktaya denk gelir: ne çok erken ne de çok geç.<br/><br/>
+							&#9679; <b>Fazla iyi olmadan önce ikiye katlar</b>: Oyuncu, pozisyonunun too good hale gelme riskini öngörür ve hâlâ kabul edilebilirken ikiye katlar.<br/><br/>
+							&#9679; <b>Hesaplanmış riski alır</b>: Oyuncu, sonucu belirsiz olsa da genel eşitliği lehte kalan bir take'i kabul eder.<br/><br/>
+							&#9679; <b>Maç skoruna doğru şekilde uyum sağlar</b>: Küp kararı (katlama veya take/pass), skorun puanların değeri üzerindeki etkisiyle tutarlıdır.<br/><br/>
+							&#9679; <b>Maç skorunu doğru okur</b>: Küp kararı, skorun durumunu (Crawford, post-Crawford, galibiyete yakınlık) doğru şekilde dikkate alır.<br/><br/>
+							&#9679; <b>Mars hedefi durumunu doğru değerlendirir</b>: Maça 2 puan kala, oyuncu erken ikiye katlamak yerine mars için oynamanın değerini doğru şekilde değerlendirir.<br/><br/>
+							&#9679; <b>Mars riskini abartmaz</b>: Oyuncu, istatistiksel olarak düşük kalan bu riske rağmen, rakibin marsından aşırı korkmadan küpü kabul eder.<br/><br/>
+							&#9679; <b>Mars şansını doğru değerlendirir</b>: Take/pass kararı, rakibin gerçek mars yüzdesinin doğru bir tahminine dayanır.<br/><br/>
+							&#9679; <b>Marstan kurtulma oyununu doğru oynar</b>: Gammon-Go pozisyonundaki bir rakibe karşı oyuncu, gerçek mars riskine uygun take/pass kararını verir.<br/><br/>
+							&#9679; <b>Net bir neden yok</b>: Hiçbir kriter kararı açıkça domine etmez; yine de bu seçim genel olarak en iyi seçenektir.<br/><br/>
+							&#9679; <b>Pazar penceresini yakalar</b>: Oyuncu, pozisyon too good hale gelmeden, rakibin hâlâ kabul edeceği tam anda ikiye katlar.<br/><br/>
+							&#9679; <b>Yalnızca haklı olduğunda kabul eder</b>: Oyuncu küpü, ne aşırı temkinli ne de aşırı cüretkâr davranarak, yalnızca oyun eşitliği gerçekten izin verdiğinde kabul eder.
+						</p>
+						<br/>
+						<h3>2. Hata türü - Küp</h3>
+						<br/>
+						<p>
+							&#9679; <b>Double penceresi hatası</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Erken double: Cube çok erken gönderildi (market henüz kaybedilmemişti).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fazla iyi bir pozisyonda ikiye katladı: Oyuncu, pozisyonu o kadar güçlüyken küpü gönderir ki, ikiye katlamak yerine mars için oynaması gerekirdi (*too good to double*).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Geç double: Oyuncu double yapmadı; hata belirgin ama orta seviyede (kayıp > -0.080).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılmış double / Market kaybı: Oyuncu double yapmadı ve marketi tamamen kaybetti (büyük equity kaybı).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılmış too good: Pozisyon double için fazla güçlüydü (Too good to double).<br/><br/>
+							&#9679; <b>Küçük küp optimizasyonu</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Hafif timing hatası: Küçük timing hatası (kayıp -0.011 ile -0.030 arasında).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Sınırda karar: Çok küçük veya neredeyse önemsiz equity kaybı (<0.010).<br/><br/>
+							&#9679; <b>Maç skoru hatası</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Crawford kuralının yanlış uygulanması: Crawford kuralının yanlış anlaşılmasından kaynaklanan bir küp yönetimi hatası.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Dead cube yanlış değerlendirmesi: Önde olan oyuncu, maçı kazanmaya 1 puan kalmışken yanlış şekilde cube gönderir.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon-Go taktik hatası: Oyuncu 2-away durumundayken (Gammon-Go) çok erken double yapar ve gammon değerini düşürür.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon-Save savunma hatası: Rakip 2-away durumundayken (Gammon-Go), oyuncu yüksek gammon riski altında yanlış şekilde Take yapar.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Post-Crawford zorunlu double yapmasını kaçırma: Post-Crawford durumunda geride olan oyuncu hemen double yapmayı unutur.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Yanlış maç skoru take/pass ayarlaması: Maç puanı durumunda (1-away) yanlış take/pass kararı.<br/><br/>
+							&#9679; <b>Take/Pass hatası</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Aşırı cesur take: Oyuncu fazla iddialı veya gereksiz bir Take yaptı (büyük gammon tehdidi dışında).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Aşırı temkinli pass: Fazla temkinli bir Pass; Take düşünülebilirdi.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon korkusu: Oyuncu, rakibin %20’den az gammon şansı olmasına rağmen aşırı korkuyla Pass yaptı (tehlike abartıldı).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Yanlış gammon değerlendirmesi: Oyuncu, rakibin %25'ten fazla gammon şansı olmasına rağmen Take yaptı.
+						</p>
+                    </section>
                     <br/>
                 </div>
                 
@@ -769,7 +880,12 @@
                     <br/>
                     <h3>Özellikler <span>+</span></h3>
                     <p>
+							&#9679; <b>Varyant</b>: MBT, antrenmanınız için iki varyant sunar: backgammon veya nackgammon.<br/>
 							&#9679; <b>Pullar ve/veya Küp</b>: İster pul hamleleri ister küp kararları için hedeflenmiş eğitimler arasında özgürce geçiş yapın, isterseniz de %80 pul / %20 küp içeren tam modu seçin. Tam modun Pul ve Küp tercihlerinizi koruduğunu unutmayın.<br/>
+							&#9679; <b>Pozisyon filtreleme</b>: 'Klasik' mod, tüm zorluk seviyelerinde antrenman yapmanıza olanak tanır. 'Usta' modunu seçtiğinizde, uygulama yalnızca en karmaşık durumları ayırır. İşte hassasiyet verileri (1.000 pozisyonluk bir örneklem üzerinden hesaplanmıştır):<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pullar: En iyi hamle ile ikinci hamle arasındaki maksimum ekviti (equity) kaybı -0.060 (ortalama: ~ -0.021 | medyan: ~ -0.017).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Küp: Maksimum ekviti kaybı -0.080 (ortalama: ~ -0.036 | medyan: ~ -0.033).<br/>
+							Karmaşık pozisyonların oluşturulmasının daha uzun bir hesaplama süresi gerektirdiğini lütfen unutmayın (cihazınızın performansına bağlı olarak değişebilir).<br/>
 							&#9679; <b>Mod</b>: Taş oyunu için oyunun başlangıcı, ortası veya sonu için simülasyonlar elde etmek üzere "Mix", "Açılış", "Orta" veya "Final" seçeneklerinden birini seçin. Küp oyunu için çeşitli maç ve skor yapılandırmaları elde etmek üzere "Mix", "Money Game", "5'e Maç" veya "11'e Maç" seçeneklerinden birini seçin.<br/>
 							&#9679; <b>Giriş</b>: Sanal klavyeyi veya fiziksel klavyenizi kullanın ya da tahtaya tıklayarak hamlenizi girin ('OFF' yapmak için orta barın alt kısmı). Fiziksel klavyenizde:<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- "m" tuşuna basarak  Pullar ve/veya Küp, "c" tuşuna basarak oyun türünü değiştirin<br/>
@@ -778,7 +894,7 @@
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- "g" tuşuna basarak Oyun Bilgilerini görüntüleyin, "h" tuşuna basarak İpuçlarını görüntüleyin<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- tekrar denemek için "a" ve Enter tuşuna basarak simülasyonu başlatın veya hamleyi onaylayın.<br/>
 							&#9679; <b>Oyun bilgileri</b>: Simülasyon sırasında oynanan hamlelerin listesini ve ortaya çıkan pip değerini görüntüleyin. Pip sayısı, pip hesaplama antrenmanı yapabilmeniz için sürekli görünür değildir.<br/>
-							&#9679; <b>Hata türü</b>: Gönderdiğiniz hamle en iyi hamle değilse, MBT yaptığınız hata türünü belirtecektir. Bu sınıflandırma her şeyden önce eğitim amaçlıdır. Tavlanın taktiksel zenginliği göz önüne alındığında, her durumda mutlak bir kesinlik iddiasında bulunamaz.<br/>
+							&#9679; <b>Sınıflandırma</b>: MBT, yaptığınız hatanın türünü veya en iyi hamlenin stratejik kazancını size göstermek için pozisyonu ve GNUbg metriklerini analiz eder. Bu sınıflandırma öncelikle eğitim amaçlıdır. Tavlanın taktik zenginliği karşısında, her durumda mutlak bir kesinlik ve doğruluk iddia edemez.<br/>
 							&#9679; <b>İpuçları</b>: Taş oyunu için GNU Backgammon analizine göre en iyi hamleler. Her hamle için, analizde kullanılan ply seviyesini parantez içinde, ardından en iyi hamleye kıyasla eşitlik kaybını göreceksiniz. Küp için, her karar için eşitlik kazanımları ve kayıpları ile birlikte mevcut simülasyonun analizi. GNU Backgammon, ipuçlarını her zaman ilgili oyuncunun bakış açısından gösterir; minimal veya temel olasılık detay düzeyini seçerseniz, take/pass değerleri kendi pozisyonunuzdan ipuçlarını görmek için dönüştürülecektir.<br/>
 							&#9679; <b>Paylaşım</b>: "İpuçları" bölümünde, tahtayı, zarları ve GNU Backgammon analizini içeren bir görsel oluşturmak için "Kaydet" butonunu veya simülasyona bir bağlantı paylaşmak için "Paylaş" butonunu kullanın. "Oyun Bilgileri" kısmında, pozisyonu diğer uygulamalarda yeniden oluşturmak için GNU Backgammon'ın Match ID ve Position ID'sini bulabilirsiniz.<br/>
 							&#9679; <b>İstatistikler</b>: Her oyun türü için performans seviyenizi ve oynadığınız tüm oyunlar için Hata Oranınızı görüntüleyin. İstatistiklere yalnızca ilk yanıtınızın dahil edildiğini lütfen unutmayın (paylaşımlar, özel pozisyonlar ve yeniden oynanan blunder'lar sayılmaz).<br/>
@@ -797,7 +913,7 @@
 							&#9679; MBT, en karmaşık kod bölümlerinin optimizasyonu için Gemini'yi teknik destek olarak kullanmıştır.
 					</p>
                     <br/>
-                    <h3>Teknik veriler - Taşlar <span>+</span></h3>
+                    <h3>Teknik veriler - Pullar <span>+</span></h3>
                     <p>
 							&#9679; Her simülasyon, Jacoby kuralı ve ikiye katlama küpü olmadan oynanan tekil bir oyundur.<br/>
 							&#9679; "Mix" seçeneğini seçtiğinizde, MBT 0 ile 27 hamle arasında oynar. "Açılış" seçeneğini seçtiğinizde, MBT 0 ile 4 hamle arasında oynar. "Orta" seçeneğini seçtiğinizde, MBT 5 ile 16 hamle arasında oynar. "Final" seçeneğini seçtiğinizde, MBT 17 ile 27 hamle arasında oynar. Hamle sayısı bu aralıklar içinde rastgele belirlenir.<br/>
@@ -834,56 +950,7 @@
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- İleri +: 7 - 11<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- İleri düzey: 11 - 16<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Orta düzey: 16 - 22<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Başlangıç düzey: 22+<br/>
-							&#9679; <b>Hata türü - Taşlar</b>:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. <b>Küçük optimizasyon</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Küçük pip ayarlaması / Hafif konumsal tercih: Kritik bir etkisi olmayan konumsal ayarlama<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Eşdeğer hamle: Bu hamleyi veya en iyi hamleyi oynamak arasında anlamlı bir fark yok<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılan saldırı fırsatı: Bir vuruş mümkündü ancak equity kaybı gerçek bir hata olarak nitelendirilemeyecek kadar küçük.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. <b>Güvenlik hatası</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gereksiz açık (blot): Taktiksel bir gereklilik olmaksızın blot oluşturma.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Vurulmaya açık: Blot'ların rakip vuruşuna tehlikeli biçimde maruz kalması.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. <b>Kaçırılan saldırı fırsatı</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Dinamik pozisyonda pasif oyun: Pozisyon agresiflik gerektirirken aşırı temkinli oynama.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Bariz vuruşun kaçırılması: Dinamiği değiştirecek doğrudan bir vuruşun gözden kaçırılması.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılmış taktiksel vuruş: Açıkta kalan rakip pula karşı taktiksel olarak avantajlı bir alma hamlesinin kaçırılması.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Yetersiz vuruş / Yanlış hedef: Bir vuruş yapılır, ancak başka bir yerde daha etkili bir saldırı mevcuttu.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. <b>Yapısal hata</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kap alma fırsatının kaçırılması: Stratejik bir noktanın kapatılamaması veya yığının güçlendirilememesi.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Prime'ı bozma: Bir prime'ın yıkılması.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Defansif kap kaybı: Bir çapanın veya önemli bir savunma noktasının kaybedilmesi.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zamanlama kaybı: Pozisyonda esneklik kaybı, kendi yapısının bozulmasına zorlar.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Başarısız kaçış / Çapa kaybı: Gerideki bir taşı kurtarma başarısızlığı veya bir çapanın gereksiz yere terk edilmesi.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılan prime pekiştirmesi: Mevcut bir prime'ı genişletme veya güçlendirme başarısızlığı.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Yapısal nokta kaybı: Prime'ı kırmadan veya çapa kaybetmeden kilit bir noktanın terk edilmesi.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5. <b>Yarış verimsizliği</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Optimal olmayan pip kazanımı: Hamle, yarış avantajını verimli biçimde maksimize etmiyor.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Önemli pip kaybı: Yarış avantajında önemli kayıp.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verimsiz çıkış: Optimal olmayan taş çıkarma.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6. <b>Pasif hata</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- İnisiyatifi bırakma / Aşırı temkinli: Aşırı pasif oynama veya rakip üzerindeki baskıdan vazgeçme.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kontrol kaybı: Rakip pulların içeride tutulamaması.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Büyük stratejik hata: Pozisyonun genel değerlendirmesindeki hata.<br/>
-							&#9679; <b>Hata türü - Küp</b>:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. <b>Küçük küp optimizasyonu</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Sınırda karar: Çok küçük veya neredeyse önemsiz equity kaybı (<0.010).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Hafif timing hatası: Küçük timing hatası (kayıp -0.011 ile -0.030 arasında).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. <b>Maç skoru hatası</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Dead cube yanlış değerlendirmesi: Önde olan oyuncu, maçı kazanmaya 1 puan kalmışken yanlış şekilde cube gönderir.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Post-Crawford zorunlu double yapmasını kaçırma: Post-Crawford durumunda geride olan oyuncu hemen double yapmayı unutur.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon-Go taktik hatası: Oyuncu 2-away durumundayken (Gammon-Go) çok erken double yapar ve gammon değerini düşürür.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon-Save savunma hatası: Rakip 2-away durumundayken (Gammon-Go), oyuncu yüksek gammon riski altında yanlış şekilde Take yapar.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Yanlış maç skoru take/pass ayarlaması: Maç puanı durumunda (1-away) yanlış take/pass kararı.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. <b>Double penceresi hatası</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılmış too good: Pozisyon double için fazla güçlüydü (Too good to double).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Erken double: Cube çok erken gönderildi (market henüz kaybedilmemişti).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Geç double: Oyuncu double yapmadı; hata belirgin ama orta seviyede (kayıp > -0.080).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Kaçırılmış double / Market kaybı: Oyuncu double yapmadı ve marketi tamamen kaybetti (büyük equity kaybı).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. <b>Take/Pass hatası</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Yanlış gammon değerlendirmesi: Oyuncu, rakibin %25'ten fazla gammon şansı olmasına rağmen Take yaptı.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Aşırı cesur take: Oyuncu fazla iddialı veya gereksiz bir Take yaptı (büyük gammon tehdidi dışında).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon korkusu: Oyuncu, rakibin %20’den az gammon şansı olmasına rağmen aşırı korkuyla Pass yaptı (tehlike abartıldı).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Aşırı temkinli pass: Fazla temkinli bir Pass; Take düşünülebilirdi.
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Başlangıç düzey: 22+
 					</p>
                     <br/>
                     <h3>MBT Dostları <span>+</span></h3>
@@ -913,7 +980,7 @@
                     &#9679;  Web analizi <a href="https://www.goatcounter.com/" target="_blank"><u>GoatCounter</u></a> tarafından yapılmıştır.<br/>
                     &#9679; <a href="https://www.backgammon-trainer.ovh" target="_blank"><u>www.backgammon-trainer.ovh</u></a> / <a href="mailto:backgammontrainer634@gmail.com"><u>backgammontrainer634@gmail.com</u></a></p>
                     <br/>
-                    <p style="text-align:right"><i>Sürüm 1.9.8 - Nisan 2026</i></p>
+                    <p style="text-align:right"><i>Sürüm 1.9.9 - Nisan 2026</i></p>
                     <br/>
                 </div>
 				
@@ -1126,6 +1193,28 @@
 		const AnalSub21 = "Kaçırılan prime pekiştirmesi";
 		const AnalSub22 = "Yapısal nokta kaybı";
 		const AnalSub23 = "Kaçırılan saldırı fırsatı";
+		const AnalSub24 = "Suboptimal vuruş / Eksik saldırı";
+		// Best move reasons
+		const AnalSub25 = "Duvar yapısını korur";
+		const AnalSub26 = "Anahtar yapıyı korur";
+		const AnalSub27 = "Duvarı oluşturur";
+		const AnalSub28 = "Anahtar noktayı oluşturur";
+		const AnalSub29 = "Çapayı sağlamlaştırır";
+		const AnalSub30 = "Güvenli bir şekilde kaçar";
+		const AnalSub31 = "Güvenli oynar";
+		const AnalSub32 = "Gereksiz riskten kaçınır";
+		const AnalSub33 = "Saldırı fırsatını yakalar";
+		const AnalSub34 = "Doğru hedefi bulur";
+		const AnalSub35 = "Saldırıyı tamamlar";
+		const AnalSub36 = "Yarış verimliliğini en üst düzeye çıkarır";
+		const AnalSub37 = "Optimal taş çıkarma";
+		const AnalSub38 = "Kuşatmayı sürdürür";
+		const AnalSub39 = "Zamanlamayı korur";
+		const AnalSub40 = "İnisiyatifi ele geçirir";
+		const AnalSub41 = "Pozisyonu doğru okur";
+		const AnalSub42 = "Tek bir baskın neden yok";
+		const AnalSub43 = "Genel olarak sağlam bir seçim";
+		const AnalSub44 = "Pozisyonu doğru okur";
 		const AnalCubeTitleGlobal = "0. Hata türü";
 		const AnalCubeCat1 = "Küçük küp optimizasyonu";
 		const AnalCubeCat2 = "Double penceresi hatası";
@@ -1147,15 +1236,36 @@
 		const AnalCubeSub13 = "Aşırı cesur take";
 		const AnalCubeSub14 = "Gammon korkusu";
 		const AnalCubeSub15 = "Aşırı temkinli pass";
+		const AnalCubeSub16 = "Fazla iyi bir pozisyonda ikiye katladı";
+		const AnalCubeSub17 = "Crawford kuralının yanlış uygulanması";
+		// Best-cube-decision reasons
+		const AnalCubeSub18 = "Doğru anı bekler";
+		const AnalCubeSub19 = "Pazar penceresini yakalar";
+		const AnalCubeSub20 = "Doğru zamanda ikiye katlar";
+		const AnalCubeSub21 = "Fazla iyi olmadan önce ikiye katlar";
+		const AnalCubeSub22 = "Daha fazlası için küpü elinde tutar";
+		const AnalCubeSub23 = "Maç skorunu doğru okur";
+		const AnalCubeSub24 = "Crawford-sonrası kuralını doğru uygular";
+		const AnalCubeSub25 = "Crawford kuralına uyar";
+		const AnalCubeSub26 = "Mars hedefi durumunu doğru değerlendirir";
+		const AnalCubeSub27 = "Marstan kurtulma oyununu doğru oynar";
+		const AnalCubeSub28 = "Maç skoruna doğru şekilde uyum sağlar";
+		const AnalCubeSub29 = "Yalnızca haklı olduğunda kabul eder";
+		const AnalCubeSub30 = "Hesaplanmış riski alır";
+		const AnalCubeSub31 = "Mars riskini abartmaz";
+		const AnalCubeSub32 = "Mars şansını doğru değerlendirir";
+		const AnalCubeSub33 = "Net bir neden yok";
         // Tuto
         const TutoSmart = "<a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a>'da mevcut veya doğrudan tarayıcınızdan yükleyebilirsiniz";
 		const TutoLarge = "<a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a>'da mevcut veya doğrudan tarayıcınızdan yükleyebilirsiniz";
         // AlertePwa
 		const AlertMonthlyPWA    = "Uzun bir aradan sonra bile ilerlemenizi kaybetmemek için uygulamayı ana ekranınıza ekleyin.\nVerilerinizi istediğiniz zaman Ayarlar menüsünden dışa aktarabilirsiniz.";
 		const AlertMonthlyExport = "İlerlemenizi yedeklemeyi unutmayın! Verilerinizi Ayarlar menüsünden dışa aktarın. Hızlıdır ve herhangi bir cihazda geri yükleyebilirsiniz.";
+		// AlerteMaster
+		const AlertMaster = "Karmaşık pozisyonların oluşturulması daha uzun bir hesaplama süresi gerektirir (cihazınızın performansına bağlı olarak değişebilir)."
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?98c"></script>
+    <script src="mbt.js?99"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>

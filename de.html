@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minimalist Backgammon Trainer | Backgammon Training</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?94">
+    <link rel="stylesheet" href="style.css?99">
     <link rel="icon" href="favicon.png?92" />
     <link rel="canonical" href="https://backgammon-trainer.ovh/de.html" /> 
     <link rel="alternate" hreflang="tr" href="https://backgammon-trainer.ovh/tr.html" />
@@ -224,65 +224,66 @@
 						<sup class="itiscube" id="blunder-count-cube"></sup>
 					</button>
 					<button id="day" onclick="showTab('daily')">Bewertung</button>
-                    <button class="itismix" onclick="showTab('ko')">Persönliche Position</button>
-                    <button onclick="showTab('help')">Merkblatt</button>
-                    <button onclick="showTab('set')">Einstellungen</button>
-                    <button onclick="showTab('about')">Über MBT</button>
                     <button onclick="changeply(this)" id="ply">3-Ply</button>
+					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;">+</button>
+                    <button class="more-btn itismix" onclick="showTab('ko')">Persönliche Position</button>
+                    <button class="more-btn" onclick="showTab('def')">Klassifizierung</button>
+                    <button class="more-btn" onclick="showTab('help')">Merkblatt</button>
+                    <button class="more-btn" onclick="showTab('set')">Einstellungen</button>
+                    <button class="more-btn" onclick="showTab('about')">Über MBT</button>
                 </div>                
                 
                 <div id="set-tab" class="tab-content" style="display: none;">
                     <br/>
-                    <h4 style="margin-bottom:10px;">Ihre Spielsteinfarbe</h4>
+                    <h4 style="margin-bottom:10px;">Variante</h4>
+                    <button onclick="backnack(event)" data-backnack-button data-backnack="back" disabled>Backgammon</button>
+                    <button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Positionsfilterung</h4>
+                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Klassisch</button>
+                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Meister</button> 
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Ihre Spielsteinfarbe</h4>
 					<button onclick="chooseColor()" data-color-button data-color="black" disabled>Schwarz</button>
 					<button onclick="chooseColor()" data-color-button data-color="white">Weiß</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Die Ausrichtung des Bretts</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Die Ausrichtung des Bretts</h4>
                     <button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Im Uhrzeigersinn</button>
                     <button onclick="orientation('')" data-clock-button data-clock="counter">Gegen den Uhrzeigersinn</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Virtuellen Tastatur</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Virtuellen Tastatur</h4>
                     <button onclick="showkeyornot()" data-showkey-button data-showkey="sshow" disabled>Anzeigen</button>
                     <button onclick="showkeyornot()" data-showkey-button data-showkey="hhide">Ausblenden</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-					<h4 style="margin-bottom:10px;">Textgröße der Tastatur</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+					<h4 style="margin-top:20px;margin-bottom:10px;">Textgröße der Tastatur</h4>
 					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontnormal" disabled>Normal</button>
 					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontbigger">Größer</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Fehlertyp beim Spielzug</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Fehlertyp beim Spielzug</h4>
                     <button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Anzeigen</button>
                     <button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Ausblenden</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Wahrscheinlichkeitsdetails: Checker-Play-Tipps</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Wahrscheinlichkeitsdetails: Checker-Play-Tipps</h4>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="phide" disabled>Minimum</button>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="pshowe">Wesentlich</button>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="pshow">Rohdaten (GNUbg)</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Wahrscheinlichkeitsdetails: Cube-Tipps</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Wahrscheinlichkeitsdetails: Cube-Tipps</h4>
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pchide">Minimum</button> 
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshowe" disabled>Wesentlich</button>
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshow">Rohdaten (GNUbg)</button>   
-					<br/>&nbsp;
-					<br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Profil & Statistiken</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Profil & Statistiken</h4>
                     <button onclick="exportStatsToJson()">Exportieren</button>
                     <button onclick="importStatsFromJson()">Importieren</button>
 					<button onclick="FusionStatsJson()">Zusammenführen</button>
                     <button onclick="clearStats()">Zurücksetzen</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Design</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Design</h4>
                     <button onclick="changetheme()" data-theme-button data-theme="light" disabled>Helles</button>
                     <button onclick="changetheme()" data-theme-button data-theme="dark">Dunkles</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Sprache</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Sprache</h4>
 					<div class="lang-switcher">
 						<span class="mbt-button disabled">Deutsch</span>
 						<a href="./" class="mbt-button" onclick="setLanguage('en')">English</a>
@@ -290,8 +291,7 @@
 						<a href="fr.html" class="mbt-button" onclick="setLanguage('fr')">Français</a>
 						<a href="tr.html" class="mbt-button" onclick="setLanguage('tr')">Türkçe</a>
 					</div> 
-                    <br/>&nbsp;
-                    <br/>&nbsp;
+                    <div style="width:100%; clear:both; height:10px;"></div>
                     <h4 style="margin-bottom:10px;">&nbsp;</h4>
                 </div>
                 
@@ -374,6 +374,117 @@
                     </p>
                     <section id="stats" class="itischecker"></section>
                     <section id="statscube" class="itiscube"></section>
+                    <br/>
+                </div>
+                
+                <div id="def-tab" class="tab-content" style="display: none;">
+                    <br/>
+                    <section class="itischecker">
+						<h3>1. Bester Zug - Steine</h3>
+						<br/>
+						<p>
+							&#9679; <b>Baut den Schlüsselpunkt auf</b>: Der Zug schließt oder verstärkt einen wichtigen strategischen Punkt (in der Regel den 5-Punkt).<br/><br/>
+							&#9679; <b>Baut die Prime auf</b>: Der Zug fügt einen Punkt hinzu oder festigt ihn, um eine Prime zu erweitern (eine Folge aufeinanderfolgender Punkte, die den Gegner blockiert).<br/><br/>
+							&#9679; <b>Bewahrt das Timing</b>: Der Zug vermeidet es, Steine vorzeitig bewegen zu müssen, und bewahrt so Flexibilität für künftige Würfe.<br/><br/>
+							&#9679; <b>Bewahrt die Prime-Struktur</b>: Der Zug bewahrt die Integrität einer bereits aufgebauten Prime, ohne sie zu schwächen.<br/><br/>
+							&#9679; <b>Bewahrt die Schlüsselstruktur</b>: Der Zug erhält einen bereits etablierten Schlüsselpunkt, ohne ihn zu schwächen.<br/><br/>
+							&#9679; <b>Entkommt sicher</b>: Der Zug bewegt einen rückständigen Stein aus der Gefahrenzone heraus, ohne ihn einem Treffer auszusetzen.<br/><br/>
+							&#9679; <b>Ergreift den Angriff</b>: Der Zug schlägt zu oder startet eine Offensive gegen einen offenen gegnerischen Stein.<br/><br/>
+							&#9679; <b>Ergreift die Initiative</b>: Der Zug bestimmt das Tempo des Spiels, indem er eine Bedrohung oder einen Druck erzeugt, auf den der Gegner reagieren muss.<br/><br/>
+							&#9679; <b>Findet das richtige Ziel</b>: Unter mehreren verfügbaren gegnerischen losen Steinen schlägt der Zug denjenigen, dessen Treffer den größten Vorteil bringt.<br/><br/>
+							&#9679; <b>Hält die Blockade aufrecht</b>: Der Zug bewahrt die Fähigkeit, die gegnerischen Steine hinter einer Prime oder Blockadestruktur einzuschließen.<br/><br/>
+							&#9679; <b>Kein einzelner dominanter Grund</b>: Kein strategischer Faktor sticht eindeutig hervor; der Zug ist schlicht derjenige, der den besten Gesamtkompromiss bietet.<br/><br/>
+							&#9679; <b>Liest die Stellung richtig</b>: Der Zug spiegelt eine zutreffende Gesamteinschätzung der Stellung wider (Wettlauf vs. Kontaktspiel, strategische Prioritäten), ohne sich auf zu isolierte Überlegungen zu stützen.<br/><br/>
+							&#9679; <b>Maximiert die Lauf-Effizienz</b>: In einer Wettlauf-Position optimiert der Zug das Vorrücken der Steine, um die Anzahl der für das Auswürfeln nötigen Würfe zu minimieren.<br/><br/>
+							&#9679; <b>Optimales Auswürfeln</b>: In der Bear-off-Phase wählt der Zug die effizienteste Methode zum Auswürfeln und minimiert dabei Risiko oder Wurfanzahl.<br/><br/>
+							&#9679; <b>Sichert den Anker</b>: Der Zug festigt oder erhält einen Ankerpunkt im gegnerischen Lager.<br/><br/>
+							&#9679; <b>Solide Allround-Wahl</b>: Der Zug sticht in keinem einzelnen Kriterium hervor, bleibt aber in allen Bereichen zuverlässig (Sicherheit, Struktur, Timing).<br/><br/>
+							&#9679; <b>Spielt auf Nummer sicher</b>: Der Zug bevorzugt Vorsicht, indem er es vermeidet, einen Stein offen zu lassen, auch wenn dafür etwas positionelle Effizienz geopfert wird.<br/><br/>
+							&#9679; <b>Vermeidet unnötiges Risiko</b>: Der Zug verwirft eine aggressivere, aber unnötig riskante Option zugunsten einer sichereren Alternative mit vergleichbarem Equity.<br/><br/>
+							&#9679; <b>Vollendet den Angriff</b>: Der Zug schließt eine Angriffssequenz ab, indem er die Kontrolle über den/die geschlagenen gegnerischen Stein(e) festigt.
+						</p>
+						<br/>
+						<h3>2. Fehlertyp - Spielsteine</h3>
+						<br/>
+						<p>
+							&#9679; <b>Angriffschance verpasst</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Offensichtlichen Treffer verpasst: Übersehen eines direkten Treffers, der die Dynamik verändert hätte.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Passiv in dynamischer Position: Zu vorsichtiges Spiel, obwohl die Position Aggressivität erfordert.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Suboptimaler Treffer / Falsches Ziel: Ein Treffer wird gesetzt, aber ein wirkungsvollerer Angriff war anderswo verfügbar.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasster taktischer Schlag: Unterlassung eines taktisch vorteilhaften Schlags auf einen exponierten gegnerischen Stein.<br/><br/>
+							&#9679; <b>Geringfügige Optimierung</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Geringfügige Pip-Anpassung / Leichte positionsbezogene Entscheidung: Positionelle Anpassung ohne kritische Auswirkung.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gleichwertiger Zug: Es macht keinen Unterschied, ob man diesen oder den besten Zug spielt.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasste Angriffsgelegenheit: Ein Treffer war möglich, aber der Equity-Verlust ist zu gering, um als echter Fehler zu gelten.<br/><br/>
+							&#9679; <b>Ineffizienz im Rennen</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Erheblicher Pip-Verlust: Erheblicher Verlust des Laufvorteils.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ineffizientes Ausspielen: Ineffizientes Herausspielen.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Nicht optimaler Pip-Gewinn: Der Zug maximiert den Laufvorteil nicht effizient.<br/><br/>
+							&#9679; <b>Passiver Fehler</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gibt Initiative ab / Zu vorsichtig: Zu passives Spiel oder Aufgabe des Drucks auf den Gegner.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Strategischer Hauptfehler: Fehlerhafte Gesamtbeurteilung der Position.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verlust der Eindämmung: Unfähigkeit, gegnerische Steine in der Position zu halten und zu kontrollieren.<br/><br/>
+							&#9679; <b>Sicherheitsfehler</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Anfällig für Treffer: Gefährliches Offenlassen von Blots gegenüber einem gegnerischen Schlag.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Unnötiger Blot: Erzeugung eines Blots ohne taktische Notwendigkeit.<br/><br/>
+							&#9679; <b>Struktureller Fehler</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Bricht Prime auf: Zerstörung eines Primes.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fehlgeschlagene Flucht / Ankerverlust: Versäumnis, einen hinteren Stein zu befreien, oder unnötiges Aufgeben eines Ankers.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Punktkonsolidierung verpasst: Versäumnis, einen strategischen Punkt zu schließen oder einen Stapel zu verstärken.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Timingverlust: Verlust an Flexibilität in der Stellung, der zum Abbau der eigenen Struktur zwingt.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verlust des Defensivpunktes: Verlust eines Ankers oder eines wichtigen Defensivpunktes.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verlust eines Strukturpunkts: Aufgabe eines Schlüsselpunkts ohne eine Prime zu brechen oder einen Anker zu verlieren.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasste Prime-Konsolidierung: Versäumnis, eine bestehende Prime zu verlängern oder zu verstärken.
+						</p>
+                    </section>
+                    <section class="itiscube">
+						<h3>1. Beste Entscheidung - Cube</h3>
+						<br/>
+						<p>
+							&#9679; <b>Beachtet die Crawford-Regel</b>: Der Spieler verzichtet während des Crawford-Spiels auf das Verdoppeln, wie es die Regel vorschreibt.<br/><br/>
+							&#9679; <b>Behält den Cube, um auf mehr zu spielen</b>: Der Spieler verzichtet auf das Verdoppeln, um sich die Möglichkeit zu bewahren, auf Gammon oder einen größeren Gewinn zu spielen.<br/><br/>
+							&#9679; <b>Bewertet die Gammon-Chancen richtig</b>: Die Take/Pass-Entscheidung beruht auf einer zutreffenden Einschätzung der tatsächlichen Gammon-Wahrscheinlichkeit des Gegners.<br/><br/>
+							&#9679; <b>Erkennt die Gammon-Go-Situation richtig</b>: Bei einem Spielstand von 2-away bewertet der Spieler korrekt, ob es sich lohnt, auf Gammon zu spielen, anstatt vorzeitig zu verdoppeln.<br/><br/>
+							&#9679; <b>Geht das kalkulierte Risiko ein</b>: Der Spieler nimmt einen Take an, dessen Ausgang ungewiss ist, dessen Gesamtequity aber weiterhin günstig bleibt.<br/><br/>
+							&#9679; <b>Kein eindeutiger Grund</b>: Kein Kriterium dominiert die Entscheidung eindeutig; die Wahl bleibt dennoch die beste Gesamtoption.<br/><br/>
+							&#9679; <b>Liest den Matchstand richtig</b>: Die Cube-Entscheidung berücksichtigt den Spielstand korrekt (Crawford, Post-Crawford, Nähe zum Matchgewinn).<br/><br/>
+							&#9679; <b>Nimmt nur an, wenn es gerechtfertigt ist</b>: Der Spieler nimmt den Cube nur an, wenn seine Spielequity dies tatsächlich rechtfertigt, ohne übertriebene Vorsicht oder Kühnheit.<br/><br/>
+							&#9679; <b>Nutzt das Marktfenster</b>: Der Spieler verdoppelt genau in dem Moment, in dem der Gegner noch annehmen würde, bevor die Stellung too good wird.<br/><br/>
+							&#9679; <b>Passt sich richtig an den Matchstand an</b>: Die Cube-Entscheidung (Doppel oder Take/Pass) ist konsistent mit dem Einfluss des Spielstands auf den Wert der Punkte.<br/><br/>
+							&#9679; <b>Spielt die Gammon-Rettung richtig</b>: Gegen einen Gegner in einer Gammon-Go-Position trifft der Spieler die Take/Pass-Entscheidung passend zum tatsächlichen Gammon-Risiko.<br/><br/>
+							&#9679; <b>Überbewertet das Gammon-Risiko nicht</b>: Der Spieler nimmt den Cube an, ohne sich von übertriebener Angst vor einem gegnerischen Gammon beeinflussen zu lassen, obwohl dieses Risiko statistisch gering bleibt.<br/><br/>
+							&#9679; <b>Verdoppelt zur richtigen Zeit</b>: Der Zug entspricht genau dem optimalen Zeitpunkt, um den Cube zu schicken: weder zu früh noch zu spät.<br/><br/>
+							&#9679; <b>Verdoppelt, bevor es zu gut wird</b>: Der Spieler antizipiert das Risiko, dass seine Stellung too good wird, und verdoppelt, solange sie noch annehmbar ist.<br/><br/>
+							&#9679; <b>Wartet auf den richtigen Moment</b>: Der Spieler hält den Cube zurück, da die Stellung noch nicht vorteilhaft genug ist oder weil Warten den Wert eines künftigen Doppels maximiert.<br/><br/>
+							&#9679; <b>Wendet die Post-Crawford-Regel richtig an</b>: Der im Rückstand liegende Spieler verdoppelt sofort, wie es die Anforderungen der Post-Crawford-Phase verlangen.
+						</p>
+						<br/>
+						<h3>2. Fehlertyp - Würfel</h3>
+						<br/>
+						<p>
+							&#9679; <b>Fehler beim Matchstand</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Defensive Fehleinschätzung bei Gammon-Save: Der Gegner ist 2-away (Gammon-Go-Situation), und der Spieler nimmt trotz hoher Gammon-Gefahr an.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Falsche Anwendung der Crawford-Regel: Ein Cube-Fehler, der auf einem falschen Verständnis der Crawford-Regel beruht.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Falsche Take/Pass-Anpassung an den Matchstand: Fehlerhafte Take/Pass-Entscheidung bei Matchball (1-away).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fehleinschätzung des Dead Cubes: Der führende Spieler doppelt fälschlicherweise, obwohl er nur noch 1 Punkt vom Matchgewinn entfernt ist.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pflichtdouble nach Crawford verpasst: Im Post-Crawford-Spiel vergisst der zurückliegende Spieler sofort zu doppeln.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Taktische Fehleinschätzung bei Gammon-Go: Der Spieler ist 2-away (Gammon-Go-Situation) und doppelt zu früh, wodurch der Gammon-Wert sinkt.<br/><br/>
+							&#9679; <b>Fehler im Double-Fenster</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double verpasst / Markt verloren: Der Spieler hat nicht gedoubelt und den Markt vollständig verloren (großer Equity-Verlust).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Hat in einer zu guten Stellung verdoppelt: Der Spieler verdoppelt, obwohl seine Stellung so stark ist, dass er stattdessen auf Gammon hätte spielen sollen (*too good to double*).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Too good verpasst: Die Position war zu stark zum Doublen (Too good to double).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verfrühtes Double: Der Cube wurde zu früh angeboten (der Markt war noch nicht verloren).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verspätetes Double: Der Spieler hat nicht gedoubelt; der Fehler ist spürbar, aber moderat (Verlust > -0.080).<br/><br/>
+							&#9679; <b>Kleine Cube-Optimierung</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Grenzwertige Entscheidung: Sehr kleiner oder nahezu vernachlässigbarer Equity-Verlust (<0.010).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Leichtes Timing-Problem: Kleine Timing-Ungenauigkeit (Verlust zwischen -0.011 und -0.030).<br/><br/>
+							&#9679; <b>Take/Pass-Fehler</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Angst vor Gammon: Der Spieler passte aus übertriebener Angst, obwohl der Gegner weniger als 20% Gammon-Chancen hatte (Gefahr überschätzt).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Falsche Gammon-Bewertung: Der Spieler hat genommen, obwohl der Gegner mehr als 25% Gammon-Chancen hatte.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zu mutiger Take: Der Spieler machte einen zu gewagten oder ungerechtfertigten Take (außerhalb großer Gammon-Gefahr).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zu vorsichtiger Pass: Zu vorsichtiger Pass; ein Take wäre vertretbar gewesen.
+						</p>
+                    </section>
                     <br/>
                 </div>
                 
@@ -769,7 +880,12 @@
                     <br/>
                     <h3>Funktionen <span>+</span></h3>
                     <p>
+							&#9679; <b>Variante</b>: MBT bietet Ihnen zwei Varianten für Ihr Training: Backgammon oder Nackgammon.<br/>
 							&#9679; <b>Steine und/oder Doubling-Wüfel</b>: Wechseln Sie frei zwischen gezieltem Training — Spielzug- oder Cube-Entscheidungen — und dem Komplettmodus: 80% Steine / 20% Cube. Beachten Sie, dass der Komplettmodus Ihre Steine- und Cube-Präferenzen beibehält.<br/>
+							&#9679; <b>Positionsfilterung</b>: Der 'Klassisch'-Modus ermöglicht es Ihnen, auf allen Schwierigkeitsstufen zu trainieren. Wenn Sie den 'Meister'-Modus wählen, isoliert die Anwendung nur die komplexesten Situationen. Hier sind die Präzisionsdaten (berechnet auf der Grundlage einer Stichprobe von 1.000 Positionen):<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Steine: Maximaler Equity-Verlust von -0.060 zwischen dem zweitbesten und dem besten Zug (Durchschnitt: ~ -0.021 | Median: ~ -0.017).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Doubling-Wüfel: Maximaler Equity-Verlust von -0.080 (Durchschnitt: ~ -0.036 | Median: ~ -0.033).<br/>
+							Bitte beachten Sie, dass das Generieren komplexer Positionen eine längere Rechenzeit erfordert (abhängig von der Leistung Ihres Geräts).<br/>
 							&#9679; <b>Modus</b>: Wählen Sie „Mix", „Anfang", „Mitte" oder „Ende", um Simulationen für den Anfang, die Mitte oder das Ende der Partie für das Spielstein-Spiel zu erhalten. Wählen Sie „Mix", „Money Game", „Match bis 5" oder „Match bis 11", um verschiedene Match- und Punktekonfigurationen für das Würfelspiel zu erhalten.<br/>
 							&#9679; <b>Eingabe</b>: Verwenden Sie die virtuelle Tastatur, Ihre physische Tastatur oder klicken Sie auf das Spielfeld, um Ihren Zug einzugeben (unten am Bar für das 'OFF'). Geben Sie auf Ihrer physischen Tastatur:<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- „m" für Steine und/oder Doubling-Wüfel, „c" zum Ändern des Spieltyps<br/>
@@ -778,7 +894,7 @@
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- „g" zum Anzeigen der Spielinformationen, „h" zum Anzeigen der Tipps<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- „a" zum Wiederholen und die Eingabetaste zum Starten einer Simulation oder zum Bestätigen eines Zuges ein.<br/>
 							&#9679; <b>Spielinformationen</b>: Hier finden Sie die Liste der während der Simulation gespielten Züge sowie das daraus resultierende Pip. Letzterer ist nicht ständig sichtbar, um Sie auch im Rechnen des Pips zu trainieren.<br/>
-							&#9679; <b>Fehlertyp</b>: Wenn der von Ihnen eingereichte Zug nicht der beste Zug ist, wird MBT den von Ihnen begangenen Fehlertyp anzeigen. Diese Klassifizierung dient in erster Linie pädagogischen Zwecken. Angesichts der taktischen Vielfalt des Backgammons kann sie nicht in allen Fällen absolute Präzision beanspruchen.<br/>
+							&#9679; <b>Klassifizierung</b>: MBT analysiert die Stellung und die GNUbg-Metriken, um Ihnen die Art des begangenen Fehlers oder den strategischen Gewinn des besten Zugs anzuzeigen. Diese Klassifizierung ist in erster Linie pädagogisch gedacht. Angesichts der taktischen Vielfalt des Backgammons kann sie keine absolute Präzision und Richtigkeit in jedem Fall beanspruchen.<br/>
 							&#9679; <b>Tipps</b>: Für das Spielstein-Spiel die besten Züge gemäß der Analyse von GNU Backgammon. Für jeden Zug sehen Sie in Klammern den für die Analyse verwendeten Ply-Level, gefolgt vom Equity-Verlust im Vergleich zum besten Zug. Für den Würfel die Analyse der aktuellen Simulation mit den Equity-Gewinnen und -Verlusten für jede Entscheidung. GNU Backgammon zeigt die Tipps immer aus der Sicht des betreffenden Spielers an; wenn Sie das minimale oder wesentliche Detailniveau der Wahrscheinlichkeiten wählen, werden die Take/Pass-Werte konvertiert, um die Tipps aus Ihrer Position zu sehen.<br/>
 							&#9679; <b>Teilen</b>: Verwenden Sie unter „Tipps" die Schaltfläche „Speichern", um ein Bild inklusive Board, Würfel und der GNU Backgammon-Analyse zu erstellen, oder die Schaltfläche „Teilen", um einen Link zur Simulation zu teilen. Unter „Spiel-Infos" finden Sie die Match-ID und die Positions-ID von GNU Backgammon, um die Position in anderen Anwendungen zu reproduzieren.<br/>
 							&#9679; <b>Statistiken</b>: Hier finden Sie Ihr Leistungsniveau für jede Spielart sowie Ihre Error Rate für alle gespielten Partien. Bitte beachten Sie, dass nur Ihre erste Antwort in die Statistik einfließt (Teilungen, benutzerdefinierte Positionen und wiedergespielte Blunders werden nicht gezählt).<br/>
@@ -797,7 +913,7 @@
 							&#9679; MBT nutzte Gemini als technische Unterstützung zur Optimierung der komplexesten Codesegmente.
 					</p>
                     <br/>
-                    <h3>Technische Daten - Spielsteine <span>+</span></h3>
+                    <h3>Technische Daten - Steine <span>+</span></h3>
                     <p>
 							&#9679; Jede Simulation ist eine eigenständige Partie ohne Jacoby-Regel und ohne Verdopplungswürfel.<br/>
 							&#9679; Wenn Sie „Mix" wählen, spielt MBT zwischen 0 und 27 Züge. Wenn Sie „Anfang" wählen, spielt MBT zwischen 0 und 4 Züge. Wenn Sie „Mitte" wählen, spielt MBT zwischen 5 und 16 Züge. Wenn Sie „Ende" wählen, spielt MBT zwischen 17 und 27 Züge. Die Anzahl der Züge wird zufällig innerhalb dieser Intervalle festgelegt.<br/>
@@ -834,56 +950,7 @@
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fortgeschritten +: 7 - 11<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fortgeschritten: 11 - 16<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mittelstufe: 16 - 22<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Anfänger: 22+<br/>
-							&#9679; <b>Fehlertyp - Spielsteine</b>:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. <b>Geringfügige Optimierung</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Geringfügige Pip-Anpassung / Leichte positionsbezogene Entscheidung: Positionelle Anpassung ohne kritische Auswirkung.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gleichwertiger Zug: Es macht keinen Unterschied, ob man diesen oder den besten Zug spielt.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasste Angriffsgelegenheit: Ein Treffer war möglich, aber der Equity-Verlust ist zu gering, um als echter Fehler zu gelten.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. <b>Sicherheitsfehler</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Unnötiger Blot: Erzeugung eines Blots ohne taktische Notwendigkeit.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Anfällig für Treffer: Gefährliches Offenlassen von Blots gegenüber einem gegnerischen Schlag.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. <b>Angriffschance verpasst</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Passiv in dynamischer Position: Zu vorsichtiges Spiel, obwohl die Position Aggressivität erfordert.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Offensichtlichen Treffer verpasst: Übersehen eines direkten Treffers, der die Dynamik verändert hätte.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasster taktischer Schlag: Unterlassung eines taktisch vorteilhaften Schlags auf einen exponierten gegnerischen Stein.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Suboptimaler Treffer / Falsches Ziel: Ein Treffer wird gesetzt, aber ein wirkungsvollerer Angriff war anderswo verfügbar.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. <b>Struktureller Fehler</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Punktkonsolidierung verpasst: Versäumnis, einen strategischen Punkt zu schließen oder einen Stapel zu verstärken.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Bricht Prime auf: Zerstörung eines Primes.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verlust des Defensivpunktes: Verlust eines Ankers oder eines wichtigen Defensivpunktes.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Timingverlust: Verlust an Flexibilität in der Stellung, der zum Abbau der eigenen Struktur zwingt.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fehlgeschlagene Flucht / Ankerverlust: Versäumnis, einen hinteren Stein zu befreien, oder unnötiges Aufgeben eines Ankers.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasste Prime-Konsolidierung: Versäumnis, eine bestehende Prime zu verlängern oder zu verstärken.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verlust eines Strukturpunkts: Aufgabe eines Schlüsselpunkts ohne eine Prime zu brechen oder einen Anker zu verlieren.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5. <b>Ineffizienz im Rennen</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Nicht optimaler Pip-Gewinn: Der Zug maximiert den Laufvorteil nicht effizient.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Erheblicher Pip-Verlust: Erheblicher Verlust des Laufvorteils.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ineffizientes Ausspielen: Ineffizientes Herausspielen.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6. <b>Passiver Fehler</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gibt Initiative ab / Zu vorsichtig: Zu passives Spiel oder Aufgabe des Drucks auf den Gegner.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verlust der Eindämmung: Unfähigkeit, gegnerische Steine in der Position zu halten und zu kontrollieren.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Strategischer Hauptfehler: Fehlerhafte Gesamtbeurteilung der Position.<br/>
-							&#9679; <b>Fehlertyp - Würfel</b>:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. <b>Kleine Cube-Optimierung</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Grenzwertige Entscheidung: Sehr kleiner oder nahezu vernachlässigbarer Equity-Verlust (<0.010).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Leichtes Timing-Problem: Kleine Timing-Ungenauigkeit (Verlust zwischen -0.011 und -0.030).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. <b>Fehler beim Matchstand</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fehleinschätzung des Dead Cubes: Der führende Spieler doppelt fälschlicherweise, obwohl er nur noch 1 Punkt vom Matchgewinn entfernt ist.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pflichtdouble nach Crawford verpasst: Im Post-Crawford-Spiel vergisst der zurückliegende Spieler sofort zu doppeln.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Taktische Fehleinschätzung bei Gammon-Go: Der Spieler ist 2-away (Gammon-Go-Situation) und doppelt zu früh, wodurch der Gammon-Wert sinkt.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Defensive Fehleinschätzung bei Gammon-Save: Der Gegner ist 2-away (Gammon-Go-Situation), und der Spieler nimmt trotz hoher Gammon-Gefahr an.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Falsche Take/Pass-Anpassung an den Matchstand: Fehlerhafte Take/Pass-Entscheidung bei Matchball (1-away).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. <b>Fehler im Double-Fenster</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Too good verpasst: Die Position war zu stark zum Doublen (Too good to double).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verfrühtes Double: Der Cube wurde zu früh angeboten (der Markt war noch nicht verloren).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verspätetes Double: Der Spieler hat nicht gedoubelt; der Fehler ist spürbar, aber moderat (Verlust > -0.080).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double verpasst / Markt verloren: Der Spieler hat nicht gedoubelt und den Markt vollständig verloren (großer Equity-Verlust).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. <b>Take/Pass-Fehler</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Falsche Gammon-Bewertung: Der Spieler hat genommen, obwohl der Gegner mehr als 25% Gammon-Chancen hatte.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zu mutiger Take: Der Spieler machte einen zu gewagten oder ungerechtfertigten Take (außerhalb großer Gammon-Gefahr).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Angst vor Gammon: Der Spieler passte aus übertriebener Angst, obwohl der Gegner weniger als 20% Gammon-Chancen hatte (Gefahr überschätzt).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zu vorsichtiger Pass: Zu vorsichtiger Pass; ein Take wäre vertretbar gewesen.
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Anfänger: 22+
 					</p>
                     <br/>
                     <h3>Freunde von MBT <span>+</span></h3>
@@ -913,7 +980,7 @@
                     &#9679;  Webanalyse von <a href="https://www.goatcounter.com/" target="_blank"><u>GoatCounter</u></a><br/>
                     &#9679; <a href="https://www.backgammon-trainer.ovh" target="_blank"><u>www.backgammon-trainer.ovh</u></a> / <a href="mailto:backgammontrainer634@gmail.com"><u>backgammontrainer634@gmail.com</u></a></p>
                     <br/>
-                    <p style="text-align:right"><i>Version 1.9.8 - April 2026</i></p>
+                    <p style="text-align:right"><i>Version 1.9.9 - April 2026</i></p>
                     <br/>
                 </div>
 				
@@ -1126,6 +1193,28 @@
 		const AnalSub21 = "Verpasste Prime-Konsolidierung";
 		const AnalSub22 = "Verlust eines Strukturpunkts";
 		const AnalSub23 = "Verpasste Angriffsgelegenheit";
+		const AnalSub24 = "Suboptimaler Treffer / Unvollständiger Angriff";
+		// Best move reasons
+		const AnalSub25 = "Bewahrt die Prime-Struktur";
+		const AnalSub26 = "Bewahrt die Schlüsselstruktur";
+		const AnalSub27 = "Baut die Prime auf";
+		const AnalSub28 = "Baut den Schlüsselpunkt auf";
+		const AnalSub29 = "Sichert den Anker";
+		const AnalSub30 = "Entkommt sicher";
+		const AnalSub31 = "Spielt auf Nummer sicher";
+		const AnalSub32 = "Vermeidet unnötiges Risiko";
+		const AnalSub33 = "Ergreift den Angriff";
+		const AnalSub34 = "Findet das richtige Ziel";
+		const AnalSub35 = "Vollendet den Angriff";
+		const AnalSub36 = "Maximiert die Lauf-Effizienz";
+		const AnalSub37 = "Optimales Auswürfeln";
+		const AnalSub38 = "Hält die Blockade aufrecht";
+		const AnalSub39 = "Bewahrt das Timing";
+		const AnalSub40 = "Ergreift die Initiative";
+		const AnalSub41 = "Liest die Stellung richtig";
+		const AnalSub42 = "Kein einzelner dominanter Grund";
+		const AnalSub43 = "Solide Allround-Wahl";
+		const AnalSub44 = "Liest die Stellung richtig";
 		const AnalCubeTitleGlobal = "0. Fehlertyp";
 		const AnalCubeCat1 = "Kleine Cube-Optimierung";
 		const AnalCubeCat2 = "Fehler im Double-Fenster";
@@ -1147,15 +1236,36 @@
 		const AnalCubeSub13 = "Zu mutiger Take";
 		const AnalCubeSub14 = "Angst vor Gammon";
 		const AnalCubeSub15 = "Zu vorsichtiger Pass";
+		const AnalCubeSub16 = "Hat in einer zu guten Stellung verdoppelt";
+		const AnalCubeSub17 = "Falsche Anwendung der Crawford-Regel";
+		// Best-cube-decision reasons
+		const AnalCubeSub18 = "Wartet auf den richtigen Moment";
+		const AnalCubeSub19 = "Nutzt das Marktfenster";
+		const AnalCubeSub20 = "Verdoppelt zur richtigen Zeit";
+		const AnalCubeSub21 = "Verdoppelt, bevor es zu gut wird";
+		const AnalCubeSub22 = "Behält den Cube, um auf mehr zu spielen";
+		const AnalCubeSub23 = "Liest den Matchstand richtig";
+		const AnalCubeSub24 = "Wendet die Post-Crawford-Regel richtig an";
+		const AnalCubeSub25 = "Beachtet die Crawford-Regel";
+		const AnalCubeSub26 = "Erkennt die Gammon-Go-Situation richtig";
+		const AnalCubeSub27 = "Spielt die Gammon-Rettung richtig";
+		const AnalCubeSub28 = "Passt sich richtig an den Matchstand an";
+		const AnalCubeSub29 = "Nimmt nur an, wenn es gerechtfertigt ist";
+		const AnalCubeSub30 = "Geht das kalkulierte Risiko ein";
+		const AnalCubeSub31 = "Überbewertet das Gammon-Risiko nicht";
+		const AnalCubeSub32 = "Bewertet die Gammon-Chancen richtig";
+		const AnalCubeSub33 = "Kein eindeutiger Grund";
         // Tuto
 		const TutoSmart = "Im <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a> verfügbar oder direkt über Ihren Browser installierbar";
 		const TutoLarge = "Im <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a> verfügbar oder direkt über Ihren Browser installierbar";
         // AlertePwa
 		const AlertMonthlyPWA    = "Installieren Sie die App auf Ihrem Startbildschirm, damit Sie Ihren Fortschritt nie verlieren – auch nach einer langen Pause.\nSie können Ihre Daten jederzeit über das Einstellungsmenü exportieren.";
 		const AlertMonthlyExport = "Denken Sie daran, Ihren Fortschritt zu sichern! Exportieren Sie Ihre Daten über das Einstellungsmenü. Es dauert nur einen Moment und Sie können sie auf jedem Gerät wiederherstellen.";
+		// AlerteMaster
+		const AlertMaster = "Das Generieren komplexer Positionen erfordert eine längere Rechenzeit (abhängig von der Leistung Ihres Geräts)."
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?98c"></script>
+    <script src="mbt.js?99"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>

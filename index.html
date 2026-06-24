@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minimalist Backgammon Trainer | Checker Play Training & Practice</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?94">
+    <link rel="stylesheet" href="style.css?99">
     <link rel="icon" href="favicon.png?92" />
     <link rel="canonical" href="https://backgammon-trainer.ovh/" />
     <link rel="alternate" hreflang="tr" href="https://backgammon-trainer.ovh/tr.html" />
@@ -224,65 +224,66 @@
 						<sup class="itiscube" id="blunder-count-cube"></sup>
 					</button>
 					<button id="day" onclick="showTab('daily')">Evaluation</button>
-                    <button class="itismix" onclick="showTab('ko')">Custom Position</button>
-                    <button onclick="showTab('help')">Cheat Sheet</button>
-                    <button onclick="showTab('set')">Settings</button>
-                    <button onclick="showTab('about')">About</button>
                     <button onclick="changeply(this)" id="ply">3-Ply</button>
+					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;">+</button>
+                    <button class="more-btn itismix" onclick="showTab('ko')">Custom Position</button>
+                    <button class="more-btn" onclick="showTab('def')">Classification</button>
+                    <button class="more-btn" onclick="showTab('help')">Cheat Sheet</button>
+                    <button class="more-btn" onclick="showTab('set')">Settings</button>
+                    <button class="more-btn" onclick="showTab('about')">About</button>
                 </div>                
                 
                 <div id="set-tab" class="tab-content" style="display: none;">
                     <br/>
-                    <h4 style="margin-bottom:10px;">Your checker color</h4>
+                    <h4 style="margin-bottom:10px;">Variant</h4>
+                    <button onclick="backnack(event)" data-backnack-button data-backnack="back" disabled>Backgammon</button>
+                    <button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Position filtering</h4>
+                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Classic</button>
+                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Master</button> 
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Your checker color</h4>
 					<button onclick="chooseColor()" data-color-button data-color="black" disabled>Black</button>
 					<button onclick="chooseColor()" data-color-button data-color="white">White</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Checker movement</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Checker movement</h4>
                     <button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Clockwise</button>
                     <button onclick="orientation('')" data-clock-button data-clock="counter">Counter-clockwise</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Checker Play Keyboard</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Checker Play Keyboard</h4>
                     <button onclick="showkeyornot()" data-showkey-button data-showkey="sshow" disabled>Show</button>
                     <button onclick="showkeyornot()" data-showkey-button data-showkey="hhide">Hide</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-					<h4 style="margin-bottom:10px;">Keyboard text size</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+					<h4 style="margin-top:20px;margin-bottom:10px;">Keyboard text size</h4>
 					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontnormal" disabled>Normal</button>
 					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontbigger">Larger</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Checker Play Error Type</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Checker Play Error Type</h4>
                     <button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Show</button>
                     <button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Hide</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Probability Details: Checker Play Hints</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Probability Details: Checker Play Hints</h4>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="phide" disabled>Minimum</button>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="pshowe">Essential</button>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="pshow">Raw GNUbg</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Probability Details: Cube Hints</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Probability Details: Cube Hints</h4>
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pchide">Minimum</button> 
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshowe" disabled>Essential</button>
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshow">Raw GNUbg</button>  
-					<br/>&nbsp;
-					<br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Profile & Statistics</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Profile & Statistics</h4>
                     <button onclick="exportStatsToJson()">Export</button>
                     <button onclick="importStatsFromJson()">Import</button>
 					<button onclick="FusionStatsJson()">Merge</button>
                     <button onclick="clearStats()">Reset</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Theme</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Theme</h4>
                     <button onclick="changetheme()" data-theme-button data-theme="light" disabled>Light Theme</button>
                     <button onclick="changetheme()" data-theme-button data-theme="dark">Dark Theme</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Language</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Language</h4>
 					<div class="lang-switcher">
 						<a href="de.html" class="mbt-button" onclick="setLanguage('de')">Deutsch</a>
 						<span class="mbt-button disabled">English</span>
@@ -290,9 +291,8 @@
 						<a href="fr.html" class="mbt-button" onclick="setLanguage('fr')">Français</a>
 						<a href="tr.html" class="mbt-button" onclick="setLanguage('tr')">Türkçe</a>
 					</div>          
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">&nbsp;</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">&nbsp;</h4>
                 </div>
                 
                 <div id="stats-tab" class="tab-content">
@@ -377,6 +377,117 @@
                     <br/>
                 </div>
                 
+                <div id="def-tab" class="tab-content" style="display: none;">
+                    <br/>
+                    <section class="itischecker">
+						<h3>1. Best Move - Checkers</h3>
+						<br/>
+						<p>
+							&#9679; <b>Avoids unnecessary risk</b>: The move rules out a more aggressive but needlessly risky option, in favor of a safer alternative with comparable equity.<br/><br/>
+							&#9679; <b>Builds the key point</b>: The move closes or reinforces an important strategic point (typically the 5-point).<br/><br/>
+							&#9679; <b>Builds the prime</b>: The move adds or consolidates a point to extend a prime (a sequence of consecutive points blocking the opponent).<br/><br/>
+							&#9679; <b>Completes the attack</b>: The move concludes an offensive sequence by consolidating the hold on the hit opposing checker(s).<br/><br/>
+							&#9679; <b>Escapes safely</b>: The move advances a back checker out of the danger zone without exposing it to a hit.<br/><br/>
+							&#9679; <b>Finds the right target</b>: Among several available opposing blots, the move strikes the one whose hit maximizes the advantage.<br/><br/>
+							&#9679; <b>Maintains containment</b>: The move preserves the ability to contain the opponent's checkers behind a prime or blocking structure.<br/><br/>
+							&#9679; <b>Maximizes racing efficiency</b>: In a racing position, the move optimizes checker advancement to minimize the number of rolls needed to bear off.<br/><br/>
+							&#9679; <b>No single dominant reason</b>: No single strategic factor clearly stands out; the move is simply the one offering the best overall compromise.<br/><br/>
+							&#9679; <b>Optimal bear-off</b>: In the bear-off phase, the move chooses the most efficient way to bear off, minimizing risk or the number of rolls.<br/><br/>
+							&#9679; <b>Plays it safe</b>: The move favors caution by avoiding leaving a checker exposed, even at the cost of some positional efficiency.<br/><br/>
+							&#9679; <b>Preserves key structure</b>: The move keeps an already-established key point intact, without stripping it.<br/><br/>
+							&#9679; <b>Preserves prime structure</b>: The move maintains the integrity of an already-built prime, without weakening it.<br/><br/>
+							&#9679; <b>Preserves timing</b>: The move avoids having to move checkers prematurely, keeping flexibility for future rolls.<br/><br/>
+							&#9679; <b>Reads the position correctly</b>: The move reflects an accurate overall assessment of the position (race vs. contact play, strategic priorities), without relying on overly narrow reasoning.<br/><br/>
+							&#9679; <b>Secures the anchor</b>: The move consolidates or maintains an anchor point in the opponent's home board.<br/><br/>
+							&#9679; <b>Seizes the attack</b>: The move initiates a hit or launches an offensive against an exposed opposing checker.<br/><br/>
+							&#9679; <b>Seizes the initiative</b>: The move dictates the pace of the game by creating a threat or pressure the opponent must respond to.<br/><br/>
+							&#9679; <b>Solid all-round choice</b>: The move doesn't stand out on any single criterion but remains reliable across the board (safety, structure, timing).
+						</p>
+						<br/>
+						<h3>2. Error type - Checkers</h3>
+						<br/>
+						<p>
+							&#9679; <b>Minor optimization</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Equivalent move: Playing this move or the best one makes no meaningful difference.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed attacking opportunity: A hit was available but the equity loss is too small to qualify as a true error.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Slight pip adjustment / Slight positional choice: Positional adjustment with no critical impact.<br/><br/>
+							&#9679; <b>Missed attacking opportunity</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed obvious hit: Overlooking a direct hit that would have changed the dynamics.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed tactical hit: Omission of a tactically advantageous capture of an exposed opponent checker.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Passive in dynamic position: Overly cautious play when the position calls for aggression.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Suboptimal hit / Wrong target: A hit is made, but a more damaging strike was available elsewhere.<br/><br/>
+							&#9679; <b>Passive error</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gives up initiative / Overly cautious: Overly passive play or giving up pressure on the opponent.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Loss of containment: Inability to keep the opponent’s checkers contained.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Major strategic error: Incorrect overall reading of the position.<br/><br/>
+							&#9679; <b>Racing inefficiency</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Inefficient bearing off: Suboptimal bearing off.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Non-optimal pip gain: The move does not efficiently maximize the racing advantage.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Significant pip loss: Significant loss of racing advantage.<br/><br/>
+							&#9679; <b>Safety error</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Unnecessary blot: Creating a blot with no tactical justification.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Vulnerable to hit: Dangerous exposure of blots to an opponent's hit.<br/><br/>
+							&#9679; <b>Structural miss</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Breaks prime: Dismantling a prime.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Failed escape / Loss of anchor: Failure to free a back checker, or unnecessary abandonment of an anchor.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Loss of defensive point: Loss of an anchor or an important defensive point.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Loss of timing: Loss of flexibility in the position, forcing deterioration of one’s structure.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Loss of structural point: Giving up a key point without breaking a prime or losing an anchor.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed point consolidation: Failure to close a strategic point or reinforce a stack.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed prime consolidation: Failure to extend or reinforce an existing prime.
+						</p>
+                    </section>
+                    <section class="itiscube">
+						<h3>1. Best Decision - Cube</h3>
+						<br/>
+						<p>
+							&#9679; <b>Adjusts correctly for the match score</b>: The cube decision (double or take/pass) is consistent with how the score affects the value of the points.<br/><br/>
+							&#9679; <b>Applies the post-Crawford rule correctly</b>: The trailing player doubles immediately, in line with the requirements of the post-Crawford phase.<br/><br/>
+							&#9679; <b>Doesn't overweight gammon risk</b>: The player takes the cube without being swayed by excessive fear of an opposing gammon, even though that risk remains statistically low.<br/><br/>
+							&#9679; <b>Doubles at the right time</b>: The move corresponds exactly to the optimal point for sending the cube: neither too early nor too late.<br/><br/>
+							&#9679; <b>Doubles before it's too good</b>: The player anticipates the risk of their position becoming too good and doubles while it's still takeable.<br/><br/>
+							&#9679; <b>Evaluates gammon chances correctly</b>: The take/pass decision is based on an accurate estimate of the opponent's real gammon percentage.<br/><br/>
+							&#9679; <b>Holds the cube to play for more</b>: The player chooses not to double in order to keep the option of playing on for a gammon or a bigger win.<br/><br/>
+							&#9679; <b>No clear-cut reason</b>: No single criterion clearly dominates the decision; the choice nonetheless remains the best overall option.<br/><br/>
+							&#9679; <b>Plays the gammon-save correctly</b>: Facing an opponent in a Gammon-Go position, the player makes the take/pass decision suited to the real gammon risk.<br/><br/>
+							&#9679; <b>Reads the gammon-go situation correctly</b>: At 2-away in the match, the player correctly assesses the value of playing on for a gammon rather than doubling prematurely.<br/><br/>
+							&#9679; <b>Reads the match score correctly</b>: The cube decision correctly accounts for the state of the score (Crawford, post-Crawford, proximity to victory).<br/><br/>
+							&#9679; <b>Respects the Crawford rule</b>: The player refrains from doubling during the Crawford game, in accordance with the rule.<br/><br/>
+							&#9679; <b>Seizes the market window</b>: The player doubles at the exact moment the opponent is still a taker, before the position becomes too good.<br/><br/>
+							&#9679; <b>Takes only when justified</b>: The player accepts the cube only when their playing equity genuinely allows it, without excessive caution or boldness.<br/><br/>
+							&#9679; <b>Takes the calculated risk</b>: The player accepts a take whose outcome is uncertain but whose overall equity remains favorable.<br/><br/>
+							&#9679; <b>Waits for the right moment</b>: The player holds the cube because the position isn't yet advantageous enough, or because waiting maximizes the value of a future double.
+						</p>
+						<br/>
+						<h3>2. Error type - Cube</h3>
+						<br/>
+						<p>
+							&#9679; <b>Double window error</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Doubled into too good position: The player sends the cube even though their position is so strong they should have played on for a gammon instead of doubling (*too good to double*).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Late double: The player failed to double; the mistake is noticeable but moderate (equity loss > -0.080).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed double / Loss of market: The player failed to double and completely lost the market (large equity loss).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed too good: The position was too strong to double (Too good to double).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Premature double: The cube was sent too early (market was not yet lost).<br/><br/>
+							&#9679; <b>Match score error</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Crawford rule misapplication: A cube-handling error caused by a misunderstanding of the Crawford rule.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Dead Cube misread: The leading player incorrectly sends the cube while being 1 point away from winning the match.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon-Go tactical misread: The player is 2-away (Gammon-Go situation) and doubles too early, reducing gammon value.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon-Save defensive misread: The opponent is 2-away (Gammon-Go situation), and the player incorrectly takes despite severe gammon danger.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Post-Crawford missed mandatory double: In Post-Crawford play, the trailing player fails to double immediately.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Wrong match point take/pass adjustment: Incorrect take/pass decision at match point (1-away situation).<br/><br/>
+							&#9679; <b>Minor cube optimization</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Borderline decision: Tiny or nearly negligible equity loss (<0.010).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Slight timing issue: Minor timing inaccuracy (equity loss between -0.011 and -0.030).<br/><br/>
+							&#9679; <b>Take/Pass error</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon fear: The player passed out of excessive fear while the opponent had less than 20% gammon chances (danger overestimated).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Too bold take: The player made an overly ambitious or unjustified take (outside major gammon danger).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Too cautious pass: Overly cautious pass; taking could reasonably have been considered.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Wrong gammon evaluation: The player took despite the opponent having more than 25% gammon chances.
+						</p>
+                    </section>
+                    <br/>
+                </div>
+							
                 <div id="help-tab" class="tab-content" style="display: none;">
                     <br/>
                     <section class="itischecker">
@@ -769,16 +880,21 @@
                     <br/>
                     <h3>Features <span>+</span></h3>
                     <p>
+							&#9679; <b>Variant</b>: MBT offers two variants for your training: backgammon or nackgammon.<br/>
 							&#9679; <b>Checkers and/or Cube</b>: Freely switch between targeted training—checker play or cube decisions—and the complete mode: 80% checkers / 20% cube. Note that the complete mode retains your Checker and Cube preferences.<br/>
+							&#9679; <b>Position filtering</b>: 'Classic' mode allows you to train on all difficulty levels. By choosing 'Master' mode, the application isolates only the most complex situations. Here is the precision data (calculated over a sample of 1,000 positions):<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Checkers: Maximum equity loss of -0.060 between the second-best move and the best one (average: ~ -0.021 | median: ~ -0.017).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Cube: Maximum equity loss of -0.080 (average: ~ -0.036 | median: ~ -0.033).<br/>
+							Please note that generating complex positions requires a longer calculation time (depending on your device's performance).<br/>
 							&#9679; <b>Mode</b>: Choose 'Mix', 'Opening', 'Middle', or 'End' to get simulations of the beginning, middle, or end of the game for checker play. Choose 'Mix', 'Money Game', 'Match to 5', or 'Match to 11' to get varied match and score configurations for cube play.<br/>
 							&#9679; <b>Input</b>: Use the virtual keyboard, your physical keyboard, or click on the board to enter your move (bottom of the center bar for 'OFF'). On your physical keyboard: <br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- 'm' for Checkers and/or Cube, 'c' to change the game type<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- numbers, the / key, 'b' for 'BAR', 'o' for 'OFF' <br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- numbers, the '/' key, 'b' for 'BAR', 'o' for 'OFF' <br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- 'y' to double or take, 'n' to not double or pass<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- 'g' to display Game Information, 'h' to display Hints<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- the Enter key to start a simulation or confirm a move, 'a' to retry<br/>
 							&#9679; <b>Game info</b>: See the list of moves played during the simulation, as well as the resulting pip. The latter is not visible at all times to also train you in calculating the pip count.<br/>
-							&#9679; <b>Error type</b>: If the move you submitted is not the best move, MBT will indicate the type of error you made. This classification is primarily educational. Given the tactical richness of backgammon, it cannot claim absolute precision in every case.<br/>
+							&#9679; <b>Classification</b>: MBT analyzes the position and GNUbg's metrics to show you the type of error you made or the strategic gain of the best move. This classification is primarily educational. Given the tactical richness of backgammon, it cannot claim absolute precision and accuracy in every case.<br/>
 							&#9679; <b>Hints</b>: For checker play, the best moves according to GNU Backgammon's analysis. For each move, you will see in parentheses the ply level used for the analysis, followed by the equity loss compared to the top move. For the cube, the analysis of the current simulation with the equity gains and losses for each decision. GNU Backgammon always displays hints from the point of view of the player concerned; if you choose the minimal or essential probability detail level, the take/pass values will be converted to show the hints from your position.<br/>
 							&#9679; <b>Sharing</b>: In 'Hints', use the 'Save' button to generate an image including the board, the dice, and GNU Backgammon's analysis, or the 'Share' button to share a link to the simulation. In 'Game Info', you can find the Match ID and the Position ID of GNU Backgammon to reproduce the position on other applications.<br/>
 							&#9679; <b>Statistics</b>: Find your performance level for each type of game as well as your Error Rate for all games played. Please note that only your first answer is recorded in the statistics (shares, custom positions, and replayed blunders are not counted).<br/>
@@ -834,56 +950,7 @@
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Advanced +: 7 - 11<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Advanced: 11 - 16<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Intermediate: 16 - 22<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Beginner: 22+<br/>
-							&#9679; <b>Error type - Checkers</b>:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. <b>Minor optimization</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Slight pip adjustment / Slight positional choice: Positional adjustment with no critical impact.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Equivalent move: Playing this move or the best one makes no meaningful difference.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed attacking opportunity: A hit was available but the equity loss is too small to qualify as a true error.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. <b>Safety error</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Unnecessary blot: Creating a blot with no tactical justification.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Vulnerable to hit: Dangerous exposure of blots to an opponent's hit.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. <b>Missed attacking opportunity</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Passive in dynamic position: Overly cautious play when the position calls for aggression.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed obvious hit: Overlooking a direct hit that would have changed the dynamics.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed tactical hit: Omission of a tactically advantageous capture of an exposed opponent checker.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Suboptimal hit / Wrong target: A hit is made, but a more damaging strike was available elsewhere.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. <b>Structural miss</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed point consolidation: Failure to close a strategic point or reinforce a stack.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Breaks prime: Dismantling a prime.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Loss of defensive point: Loss of an anchor or an important defensive point.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Loss of timing: Loss of flexibility in the position, forcing deterioration of one’s structure.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Failed escape / Loss of anchor: Failure to free a back checker, or unnecessary abandonment of an anchor.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed prime consolidation: Failure to extend or reinforce an existing prime.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Loss of structural point: Giving up a key point without breaking a prime or losing an anchor.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5. <b>Racing inefficiency</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Non-optimal pip gain: The move does not efficiently maximize the racing advantage.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Significant pip loss: Significant loss of racing advantage.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Inefficient bearing off: Suboptimal bearing off.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6. <b>Passive error</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gives up initiative / Overly cautious: Overly passive play or giving up pressure on the opponent.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Loss of containment: Inability to keep the opponent’s checkers contained.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Major strategic error: Incorrect overall reading of the position.<br/>
-							&#9679; <b>Error type - Cube</b>:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. <b>Minor cube optimization</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Borderline decision: Tiny or nearly negligible equity loss (<0.010).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Slight timing issue: Minor timing inaccuracy (equity loss between -0.011 and -0.030).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. <b>Match score error</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Dead Cube misread: The leading player incorrectly sends the cube while being 1 point away from winning the match.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Post-Crawford missed mandatory double: In Post-Crawford play, the trailing player fails to double immediately.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon-Go tactical misread: The player is 2-away (Gammon-Go situation) and doubles too early, reducing gammon value.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon-Save defensive misread: The opponent is 2-away (Gammon-Go situation), and the player incorrectly takes despite severe gammon danger.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Wrong match point take/pass adjustment: Incorrect take/pass decision at match point (1-away situation).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. <b>Double window error</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed too good: The position was too strong to double (Too good to double).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Premature double: The cube was sent too early (market was not yet lost).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Late double: The player failed to double; the mistake is noticeable but moderate (equity loss > -0.080).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Missed double / Loss of market: The player failed to double and completely lost the market (large equity loss).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. <b>Take/Pass error</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Wrong gammon evaluation: The player took despite the opponent having more than 25% gammon chances.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Too bold take: The player made an overly ambitious or unjustified take (outside major gammon danger).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gammon fear: The player passed out of excessive fear while the opponent had less than 20% gammon chances (danger overestimated).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Too cautious pass: Overly cautious pass; taking could reasonably have been considered.
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Beginner: 22+
 					</p>
                     <br/>
                     <h3>Friends Of MBT <span>+</span></h3>
@@ -913,7 +980,7 @@
                     &#9679;  Web analytics by <a href="https://www.goatcounter.com/" target="_blank"><u>GoatCounter</u></a><br/>
                     &#9679; <a href="https://www.backgammon-trainer.ovh" target="_blank"><u>www.backgammon-trainer.ovh</u></a> / <a href="mailto:backgammontrainer634@gmail.com"><u>backgammontrainer634@gmail.com</u></a></p>
                     <br/>
-                    <p style="text-align:right"><i>Version 1.9.8 - April 2026</i></p>
+                    <p style="text-align:right"><i>Version 1.9.9 - April 2026</i></p>
                     <br/>
                 </div>
 				
@@ -1126,6 +1193,28 @@
 		const AnalSub21 = "Missed prime consolidation";
 		const AnalSub22 = "Loss of structural point";
 		const AnalSub23 = "Missed attacking opportunity";
+		const AnalSub24 = "Suboptimal hit / Incomplete attack";
+		// Best move reasons
+		const AnalSub25 = "Preserves prime structure";
+		const AnalSub26 = "Preserves key structure";
+		const AnalSub27 = "Builds the prime";
+		const AnalSub28 = "Builds the key point";
+		const AnalSub29 = "Secures the anchor";
+		const AnalSub30 = "Escapes safely";
+		const AnalSub31 = "Plays it safe";
+		const AnalSub32 = "Avoids unnecessary risk";
+		const AnalSub33 = "Seizes the attack";
+		const AnalSub34 = "Finds the right target";
+		const AnalSub35 = "Completes the attack";
+		const AnalSub36 = "Maximizes racing efficiency";
+		const AnalSub37 = "Optimal bear-off";
+		const AnalSub38 = "Maintains containment";
+		const AnalSub39 = "Preserves timing";
+		const AnalSub40 = "Seizes the initiative";
+		const AnalSub41 = "Reads the position correctly";	
+		const AnalSub42 = "No single dominant reason";
+		const AnalSub43 = "Solid all-round choice";
+		const AnalSub44 = "Reads the position correctly";
 		const AnalCubeTitleGlobal = "0. Error type";
 		const AnalCubeCat1 = "Minor cube optimization";
 		const AnalCubeCat2 = "Double window error";
@@ -1147,15 +1236,36 @@
 		const AnalCubeSub13 = "Too bold take";
 		const AnalCubeSub14 = "Gammon fear";
 		const AnalCubeSub15 = "Too cautious pass";
+		const AnalCubeSub16 = "Doubled into too good position";
+		const AnalCubeSub17 = "Crawford rule misapplication";
+		// Best-cube-decision reasons
+		const AnalCubeSub18 = "Waits for the right moment";
+		const AnalCubeSub19 = "Seizes the market window";
+		const AnalCubeSub20 = "Doubles at the right time";
+		const AnalCubeSub21 = "Doubles before it's too good";
+		const AnalCubeSub22 = "Holds the cube to play for more";
+		const AnalCubeSub23 = "Reads the match score correctly";
+		const AnalCubeSub24 = "Applies the post-Crawford rule correctly";
+		const AnalCubeSub25 = "Respects the Crawford rule";
+		const AnalCubeSub26 = "Reads the gammon-go situation correctly";
+		const AnalCubeSub27 = "Plays the gammon-save correctly";
+		const AnalCubeSub28 = "Adjusts correctly for the match score";
+		const AnalCubeSub29 = "Takes only when justified";
+		const AnalCubeSub30 = "Takes the calculated risk";
+		const AnalCubeSub31 = "Doesn't overweight gammon risk";
+		const AnalCubeSub32 = "Evaluates gammon chances correctly";
+		const AnalCubeSub33 = "No clear-cut reason";
         // Tuto
 		const TutoSmart = "Available on the <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a> or install it directly from your browser";
 		const TutoLarge = "Available on the <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a> or install it directly from your browser";
         // AlertePwa
 		const AlertMonthlyPWA    = "Install the app on your home screen to never lose your progress, even after a long absence.\nYou can also export your data at any time from the Settings menu.";
 		const AlertMonthlyExport = "Remember to back up your progress! Export your data from the Settings menu. It only takes a second and you can restore it on any device.";
+		// AlerteMaster
+		const AlertMaster = "Generating complex positions requires a longer calculation time (depending on your device's performance)."
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?98c"></script>
+    <script src="mbt.js?99"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>

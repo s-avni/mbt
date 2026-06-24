@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minimalist Backgammon Trainer | Entraînement au Backgammon</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?94">
+    <link rel="stylesheet" href="style.css?99">
     <link rel="icon" href="favicon.png?92" />
     <link rel="canonical" href="https://backgammon-trainer.ovh/fr.html" /> 
     <link rel="alternate" hreflang="tr" href="https://backgammon-trainer.ovh/tr.html" />
@@ -224,65 +224,66 @@
 						<sup class="itiscube" id="blunder-count-cube"></sup>
 					</button>
 					<button id="day" onclick="showTab('daily')">Évaluation</button>
-                    <button class="itismix" onclick="showTab('ko')">Position Perso</button>
-                    <button onclick="showTab('help')">Memento</button>
-                    <button onclick="showTab('set')">Réglages</button>
-                    <button onclick="showTab('about')">À propos</button>
                     <button onclick="changeply(this)" id="ply">3-Ply</button>
+					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;">+</button>
+                    <button class="more-btn itismix" onclick="showTab('ko')">Position Perso</button>
+                    <button class="more-btn" onclick="showTab('def')">Classification</button>
+                    <button class="more-btn" onclick="showTab('help')">Memento</button>
+                    <button class="more-btn" onclick="showTab('set')">Réglages</button>
+                    <button class="more-btn" onclick="showTab('about')">À propos</button>
                 </div>                
                 
                 <div id="set-tab" class="tab-content" style="display: none;">
                     <br/>
-                    <h4 style="margin-bottom:10px;">Votre couleur</h4>
+                    <h4 style="margin-bottom:10px;">Variante</h4>
+                    <button onclick="backnack(event)" data-backnack-button data-backnack="back" disabled>Backgammon</button>
+                    <button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Filtrage des positions</h4>
+                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Classique</button>
+                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Maître</button> 
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Votre couleur</h4>
 					<button onclick="chooseColor()" data-color-button data-color="black" disabled>Noir</button>
 					<button onclick="chooseColor()" data-color-button data-color="white">Blanc</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Orientation du plateau</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Orientation du plateau</h4>
                     <button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Horaire</button>
                     <button onclick="orientation('')" data-clock-button data-clock="counter">Anti-horaire</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Clavier</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Clavier</h4>
                     <button onclick="showkeyornot()" data-showkey-button data-showkey="sshow" disabled>Afficher</button>
                     <button onclick="showkeyornot()" data-showkey-button data-showkey="hhide">Masquer</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-					<h4 style="margin-bottom:10px;">Taille du texte du clavier</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+					<h4 style="margin-top:20px;margin-bottom:10px;">Taille du texte du clavier</h4>
 					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontnormal" disabled>Normal</button>
 					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontbigger">Plus grand</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Type d'erreur de jeu pions</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Type d'erreur de jeu pions</h4>
                     <button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Afficher</button>
                     <button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Masquer</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Détails des probabilités : Conseils pions</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Détails des probabilités : Conseils pions</h4>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="phide" disabled>Minimum</button>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="pshowe">Essentiel</button>
                     <button onclick="showproba(event)" data-showprob-button data-showprob="pshow">Brut (GNUbg)</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Détails des probabilités : Conseils cube</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Détails des probabilités : Conseils cube</h4>
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pchide">Minimum</button> 
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshowe" disabled>Essentiel</button>
                     <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshow">Brut (GNUbg)</button>  
-					<br/>&nbsp;
-					<br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Profil & Statistiques</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Profil & Statistiques</h4>
                     <button onclick="exportStatsToJson()">Exporter</button>
                     <button onclick="importStatsFromJson()">Importer</button>
                     <button onclick="FusionStatsJson()">Fusionner</button>
                     <button onclick="clearStats()">Réinitialiser</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Theme</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Theme</h4>
                     <button onclick="changetheme()" data-theme-button data-theme="light" disabled>Clair</button>
                     <button onclick="changetheme()" data-theme-button data-theme="dark">Sombre</button>
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">Langue</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">Langue</h4>
 					<div class="lang-switcher">
 						<a href="de.html" class="mbt-button" onclick="setLanguage('de')">Deutsch</a>
 						<a href="./" class="mbt-button" onclick="setLanguage('en')">English</a>
@@ -290,9 +291,8 @@
 						<span class="mbt-button disabled">Français</span>
 						<a href="tr.html" class="mbt-button" onclick="setLanguage('tr')">Türkçe</a>
 					</div>  
-                    <br/>&nbsp;
-                    <br/>&nbsp;
-                    <h4 style="margin-bottom:10px;">&nbsp;</h4>
+                    <div style="width:100%; clear:both; height:10px;"></div>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">&nbsp;</h4>
                 </div>
                 
                 <div id="stats-tab" class="tab-content">
@@ -374,6 +374,117 @@
                     </p>
                     <section id="stats" class="itischecker"></section>
                     <section id="statscube" class="itiscube"></section>
+                    <br/>
+                </div>
+                
+                <div id="def-tab" class="tab-content" style="display: none;">
+                    <br/>
+                    <section class="itischecker">
+						<h3>1. Meilleur coup - Pions</h3>
+						<br/>
+						<p>
+							&#9679; <b>Achève l'attaque</b> : Le coup conclut une séquence offensive en consolidant la prise sur le(s) pion(s) adverse(s) frappé(s).<br/><br/>
+							&#9679; <b>Choix solide pour l'ensemble</b> : Le coup ne brille pas sur un critère particulier mais reste fiable sur l'ensemble des plans (sécurité, structure, timing).<br/><br/>
+							&#9679; <b>Construit le point clé</b> : Le coup ferme ou renforce un point stratégique important (typiquement le 5-point).<br/><br/>
+							&#9679; <b>Construit le prime</b> : Le coup ajoute ou consolide un point pour étendre un prime (séquence de points consécutifs bloquant l'adversaire).<br/><br/>
+							&#9679; <b>Évite un risque inutile</b> : Le coup écarte une option plus agressive mais inutilement risquée, au profit d'une alternative plus sûre à équité comparable.<br/><br/>
+							&#9679; <b>Joue la sécurité</b> : Le coup privilégie la prudence en évitant de laisser un pion exposé, quitte à concéder un peu d'efficacité positionnelle.<br/><br/>
+							&#9679; <b>Lit correctement la position</b> : Le coup reflète une évaluation globale juste de la position (course vs jeu de contact, priorités stratégiques), sans céder à un raisonnement trop isolé.<br/><br/>
+							&#9679; <b>Maintient le blocage</b> : Le coup conserve la capacité à contenir les pions adverses derrière un prime ou une structure de blocage.<br/><br/>
+							&#9679; <b>Maximise l'efficacité de course</b> : En position de course, le coup optimise l'avancement des pions pour minimiser le nombre de coups nécessaires à la sortie.<br/><br/>
+							&#9679; <b>Pas de raison dominante</b> : Aucun facteur stratégique ne se détache clairement ; le coup est simplement celui qui offre le meilleur compromis global.<br/><br/>
+							&#9679; <b>Prend l'initiative</b> : Le coup impose le rythme du jeu en créant une menace ou une pression que l'adversaire doit gérer.<br/><br/>
+							&#9679; <b>Préserve le point clé</b> : Le coup conserve un point clé déjà établi, sans le dégarnir.<br/><br/>
+							&#9679; <b>Préserve le prime</b> : Le coup maintient l'intégrité d'un prime déjà construit, sans le fragiliser.<br/><br/>
+							&#9679; <b>Préserve le timing</b> : Le coup évite de devoir bouger des pions prématurément, conservant de la flexibilité pour les coups futurs.<br/><br/>
+							&#9679; <b>S'échappe en toute sécurité</b> : Le coup fait progresser un pion arrière hors de la zone de danger sans l'exposer à une frappe.<br/><br/>
+							&#9679; <b>Saisit l'attaque</b> : Le coup engage une frappe ou lance une offensive sur un pion adverse exposé.<br/><br/>
+							&#9679; <b>Sécurise l'ancre</b> : Le coup consolide ou maintient un point d'ancrage dans le camp adverse.<br/><br/>
+							&#9679; <b>Sortie optimale</b> : En phase de bear-off, le coup choisit la méthode de sortie la plus efficace, minimisant les risques ou le nombre de coups.<br/><br/>
+							&#9679; <b>Trouve la bonne cible</b> : Parmi plusieurs blots adverses disponibles, le coup choisit celui dont la frappe maximise l'avantage.
+						</p>
+						<br/>
+						<h3>2. Type d'erreur - Pions</h3>
+						<br/>
+						<p>
+							&#9679; <b>Course inefficace</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gain de pips non optimal : Le coup ne maximise pas l'avance à la course de manière efficace.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte significative de pips : Perte significative d'avance à la course<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Sortie inefficace : Sortie de pions non optimisée.<br/><br/>
+							&#9679; <b>Erreur de passivité</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Abandon d'initiative / Trop prudent : Jeu trop passif ou abandon de la pression sur l'adversaire.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Erreur stratégique majeure : Lecture globale de la position erronée.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte de confinement : Incapacité à maintenir les pions adverses.<br/><br/>
+							&#9679; <b>Erreur de sécurité</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Exposé à être frappé : Exposition dangereuse de blots à une frappe adverse.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pion exposé inutile : Création d'un blot sans nécessité tactique.<br/><br/>
+							&#9679; <b>Erreur structurelle</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Brise un prime : Destruction d'un prime<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Consolidation de prime manquée : Échec à étendre ou renforcer un prime existant.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fuite échouée / Perte d'ancre : Échec à libérer un pion arrière, ou abandon inutile d'une ancre.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte de point défensif : Perte d'une ancre ou d'un point défensif important.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte de point structurel : Abandon d'un point clé sans briser un prime ni perdre une ancre.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte de timing : Perte de flexibilité dans le positionnement, obligeant à détériorer sa structure.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Point non consolidé : Échec à fermer un point stratégique ou à renforcer une pile.<br/><br/>
+							&#9679; <b>Occasion d'attaque manquée</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Frappe évidente manquée : Oubli d'une frappe directe qui aurait changé la dynamique.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Frappe sous-optimale / Mauvaise cible : Une frappe est effectuée, mais une attaque plus décisive était disponible ailleurs.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Frappe tactique manquée : Oubli d’une prise tactiquement avantageuse sur un pion adverse exposé.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Passif en position dynamique : Jeu trop prudent alors que la position demande de l'agressivité.<br/><br/>
+							&#9679; <b>Optimisation mineure</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ajustement mineur de pips / Choix positionnel léger : Ajustement de la position sans impact critique.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Coup équivalent : Jouer ce coup ou le meilleur ne fait pas de différence.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Occasion d'attaque manquée : Une frappe était possible mais la perte d'equity est trop faible pour qualifier une vraie erreur.
+						</p>
+                    </section>
+                    <section class="itiscube">
+						<h3>1. Meilleure décision - Cube</h3>
+						<br/>
+						<p>
+							&#9679; <b>Applique correctement la règle post-Crawford</b> : Le joueur en retard au score double immédiatement, conformément aux exigences de la phase post-Crawford.<br/><br/>
+							&#9679; <b>Attend le bon moment</b> : Le joueur retient le cube car la position n'est pas encore assez avantageuse, ou parce qu'attendre maximise la valeur du double futur.<br/><br/>
+							&#9679; <b>Double au bon moment</b> : Le coup correspond exactement au point optimal pour envoyer le cube : ni trop tôt, ni trop tard.<br/><br/>
+							&#9679; <b>Double avant que ce ne soit trop bon</b> : Le joueur anticipe le risque de voir sa position devenir too good et double tant qu'elle reste prenable.<br/><br/>
+							&#9679; <b>Évalue correctement les chances de gammon</b> : La décision de take/pass repose sur une estimation juste du pourcentage de gammon réel de l'adversaire.<br/><br/>
+							&#9679; <b>Garde le cube pour viser plus</b> : Le joueur choisit de ne pas doubler afin de conserver la possibilité de jouer pour un gammon ou un gain supérieur.<br/><br/>
+							&#9679; <b>Joue correctement le sauvetage du gammon</b> : Face à un adversaire en position de Gammon-Go, le joueur prend la décision de take/pass adaptée au risque réel de gammon.<br/><br/>
+							&#9679; <b>Lit correctement le score du match</b> : La décision de cube tient compte avec justesse de l'état du score (Crawford, post-Crawford, proximité de la victoire).<br/><br/>
+							&#9679; <b>Lit correctement la situation 'gammon-go'</b> : À 2 points du match, le joueur évalue correctement l'intérêt de jouer pour le gammon plutôt que de doubler prématurément.<br/><br/>
+							&#9679; <b>Ne surestime pas le risque de gammon</b> : Le joueur prend le cube sans se laisser influencer par une peur excessive du gammon adverse, alors que ce risque reste statistiquement faible.<br/><br/>
+							&#9679; <b>Pas de raison tranchée</b> : Aucun critère ne domine clairement la décision ; le choix reste néanmoins la meilleure option d'ensemble.<br/><br/>
+							&#9679; <b>Prend le risque calculé</b> : Le joueur accepte un take dont l'issue est incertaine mais dont l'équité globale reste favorable.<br/><br/>
+							&#9679; <b>Prend uniquement quand c'est justifié</b> : Le joueur accepte le cube seulement lorsque son équité de jeu le permet réellement, sans excès de prudence ni d'audace.<br/><br/>
+							&#9679; <b>Respecte la règle de Crawford</b> : Le joueur s'abstient de doubler durant la partie de Crawford, conformément à la règle.<br/><br/>
+							&#9679; <b>S'ajuste correctement au score du match</b> : La décision de cube (double ou take/pass) est cohérente avec l'incidence du score sur la valeur des points.<br/><br/>
+							&#9679; <b>Saisit la fenêtre de marché</b> : Le joueur double au moment précis où l'adversaire est encore preneur, avant que la position ne devienne too good.
+						</p>
+						<br/>
+						<h3>2. Type d'erreur - Cube</h3>
+						<br/>
+						<p>
+							&#9679; <b>Erreur de fenêtre de double</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double dans une position 'trop bonne' : Le joueur envoie le cube alors que sa position est si forte qu'il aurait dû jouer pour le gammon plutôt que de doubler (*too good to double*).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double manqué / Perte du marché : Le joueur n'a pas doublé et a totalement perdu le marché (grosse perte d'équité).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double prématuré : Cube envoyé trop tôt (le marché n'était pas perdu).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double tardif : Le joueur n'a pas doublé, l'erreur est notable mais modérée (perte > -0.080).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Too good manqué : La position est trop bonne pour envoyer le cube (Too good to double).<br/><br/>
+							&#9679; <b>Erreur de take/pass</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Crainte du gammon : Le joueur a fait un Pass par peur alors que l'adversaire avait moins de 20% de chance de gammon (danger surévalué).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise évaluation des gammons : Le joueur a fait un Take alors que l'adversaire avait plus de 25% de chances de gammon.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pass trop prudent : Pass trop prudent, le take était envisageable.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Take trop ambitieux : Le joueur a fait un Take trop audacieux / injustifié (hors menace majeure de gammon).<br/><br/>
+							&#9679; <b>Erreur liée au score du match</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double obligatoire post-Crawford manqué : En mode Post-Crawford, le joueur à la traîne oublie de doubler immédiatement.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvais ajustement take/pass au score : Erreur de Take/Pass alors que l'un des joueurs est à la balle de match (1-away).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise application de la règle de Crawford : Erreur de gestion du cube liée à une mauvaise compréhension de la règle de Crawford.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise lecture défensive du Gammon-Save : L'adversaire est à 2 points du match (Gammon-Go), et le joueur fait un Take suicidaire face au risque de gammon.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise lecture du dead cube : Envoi du cube à 1 point du match.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise lecture tactique du Gammon-Go : Le joueur est à 2 points du match (Gammon-Go) et double prématurément, réduisant la valeur de son gammon.<br/><br/>
+							&#9679; <b>Optimisation mineure du cube</b><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Décision limite : Perte infime ou quasi-nulle (<0.010).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Problème léger de timing : Léger problème de timing (perte entre -0.011 et -0.030).
+						</p>
+                    </section>
                     <br/>
                 </div>
                 
@@ -769,16 +880,21 @@
                     <br/>
                     <h3>Fonctionnalités <span>+</span></h3>
                     <p>
+							&#9679; <b>Variante</b> : MBT vous propose deux variantes pour votre entrainement, le backgammon ou le nackgammon.<br/>
 							&#9679; <b>Pions et/ou Cube</b> : alternez librement entre l'entraînement ciblé, déplacements ou décisions de cube, et le mode complet, 80% pions / 20% cube. À noter que le mode complet conserve vos préférences Pions et Cube.<br/>
+							&#9679; <b>Filtrage des positions</b> : Le mode 'Classique' vous permet de vous entraîner sur tous les niveaux de difficulté. En choisissant le mode 'Maître', l'application isole uniquement les situations les plus complexes. Voici les données de précision (calculées sur un échantillon de 1 000 positions) :<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pions : Perte d'équité maximale de -0.060 entre le second coup et le meilleur (moyenne : ~ -0.021 | médiane : ~ -0.017).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Cube : Perte d'équité maximale de -0.080 (moyenne : ~ -0.036 | médiane : ~ -0.033).<br/>
+							À noter que la génération de positions complexes nécessite un temps de calcul plus long (variable selon la puissance de votre appareil).<br/>
 							&#9679; <b>Mode</b> : Choisissez 'Mix', 'Ouverture', 'Milieu' ou 'Fin' pour obtenir des simulations de début, milieu ou fin de partie pour jouer les pions. Choisissez 'Mix', 'Money Game', 'Match en 5' ou 'Match en 11' pour obtenir des configurations variées de match et de score pour jouer le cube.<br/>
 							&#9679; <b>Saisie</b> : Utilisez le clavier virtuel, votre clavier physique ou cliquez sur le plateau pour saisir votre coup (bas de la barre centrale pour faire le "OFF"). Sur votre clavier physique :<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- 'm' pour Pions et/ou Cube, 'c' pour changer de type de jeu<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- les chiffres, la touche /, 'b' pour 'BAR', 'o' pour 'OFF'<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- les chiffres, la touche '/', 'b' pour 'BAR', 'o' pour 'OFF'<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- 'y' pour doubler ou prendre, 'n' pour ne pas doubler ou passer<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- 'g' pour afficher les Informations du jeu, 'h' pour afficher les Conseils<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- la touche Entrée pour lancer une simulation ou valider un mouvement, 'a' pour réessayer<br/>
 							&#9679; <b>Infos de jeu</b> : Retrouvez la liste des coups joués lors de la simulation, ainsi que le pip résultant. Ce dernier n'est pas visible en permanence afin de vous entraîner aussi au calcul du pip.<br/>
-							&#9679; <b>Type d'erreur</b> : Si le coup que vous avez soumis n'est pas le meilleur coup, MBT indiquera le type d'erreur que vous avez commis. Cette classification est avant tout pédagogique. Face à la richesse tactique du backgammon, elle ne peut prétendre à une précision absolue dans tous les cas.<br/>
+							&#9679; <b>Classification</b> : MBT analyse la position et les métriques de GNUbg pour vous indiquer le type d'erreur que vous avez commis ou le gain stratégique du meilleur coup. Cette classification est avant tout pédagogique. Face à la richesse tactique du backgammon, elle ne peut prétendre à une précision et une justesse absolue dans tous les cas.<br/>
 							&#9679; <b>Conseils</b> : Pour les déplacements, les meilleurs coups selon l'analyse de GNU Backgammon. Pour chaque coup, vous verrez entre parenthèses le niveau de ply utilisé pour l’analyse, suivi de la perte d’équité par rapport au meilleur coup. Pour le cube, l'analyse de la simulation en cours avec les gains et les pertes d'équité pour chaque décision. GNU Backgammon affiche toujours les conseils du point de vu du joueur concerné, si vous choisissez le niveau minimal ou essentiel de détail des probabilités, la conversion des take/pass sera faite pour voir les conseils de votre position.<br/>
 							&#9679; <b>Partage</b> : Dans 'conseils', utilisez le bouton 'Sauvegarder' pour générer une image incluant le plateau, les dés et l'analyse de GNU Backgammon ou le bouton 'Partager' pour partager un lien vers la simulation. Dans 'Infos de jeu', retrouvez le Match ID et le Position ID de GNU Backgammon pour reproduire la position sur d'autres applications.<br/>
 							&#9679; <b>Statistiques</b> : Retrouvez votre niveau de performance pour chaque type de jeu ainsi que votre Taux d'Erreur pour l'ensemble des parties jouées. À noter que seule votre première réponse est comptabilisée dans les statistiques (les partages, les positions personnalisées ainsi que les blunders rejoués ne comptent pas)<br/>
@@ -834,56 +950,7 @@
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Avancé + : 7 - 11<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Avancé : 11 - 16<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Intermédiaire : 16 - 22<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Débutant : 22+<br/>
-							&#9679; <b>Type d'erreur - Pions</b> :<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. <b>Optimisation mineure</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ajustement mineur de pips / Choix positionnel léger : Ajustement de la position sans impact critique.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Coup équivalent : Jouer ce coup ou le meilleur ne fait pas de différence.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Occasion d'attaque manquée : Une frappe était possible mais la perte d'equity est trop faible pour qualifier une vraie erreur.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. <b>Erreur de sécurité</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pion exposé inutile : Création d'un blot sans nécessité tactique.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Exposé à être frappé : Exposition dangereuse de blots à une frappe adverse.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. <b>Occasion d'attaque manquée</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Passif en position dynamique : Jeu trop prudent alors que la position demande de l'agressivité.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Frappe évidente manquée : Oubli d'une frappe directe qui aurait changé la dynamique.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Frappe tactique manquée : Oubli d’une prise tactiquement avantageuse sur un pion adverse exposé.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Frappe sous-optimale / Mauvaise cible : Une frappe est effectuée, mais une attaque plus décisive était disponible ailleurs.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. <b>Erreur structurelle</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Point non consolidé : Échec à fermer un point stratégique ou à renforcer une pile.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Brise un prime : Destruction d'un prime<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte de point défensif : Perte d'une ancre ou d'un point défensif important.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte de timing : Perte de flexibilité dans le positionnement, obligeant à détériorer sa structure.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fuite échouée / Perte d'ancre : Échec à libérer un pion arrière, ou abandon inutile d'une ancre.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Consolidation de prime manquée : Échec à étendre ou renforcer un prime existant.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte de point structurel : Abandon d'un point clé sans briser un prime ni perdre une ancre.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5. <b>Course inefficace</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gain de pips non optimal : Le coup ne maximise pas l'avance à la course de manière efficace.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte significative de pips : Perte significative d'avance à la course<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Sortie inefficace : Sortie de pions non optimisée.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6. <b>Erreur de passivité</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Abandon d'initiative / Trop prudent : Jeu trop passif ou abandon de la pression sur l'adversaire.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Perte de confinement : Incapacité à maintenir les pions adverses.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Erreur stratégique majeure : Lecture globale de la position erronée.<br/>
-							&#9679; <b>Type d'erreur - Cube</b>:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. <b>Optimisation mineure du cube</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Décision limite : Perte infime ou quasi-nulle (<0.010).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Problème léger de timing : Léger problème de timing (perte entre -0.011 et -0.030).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. <b>Erreur liée au score du match</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise lecture du dead cube : Envoi du cube à 1 point du match.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double obligatoire post-Crawford manqué : En mode Post-Crawford, le joueur à la traîne oublie de doubler immédiatement.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise lecture tactique du Gammon-Go : Le joueur est à 2 points du match (Gammon-Go) et double prématurément, réduisant la valeur de son gammon.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise lecture défensive du Gammon-Save : L'adversaire est à 2 points du match (Gammon-Go), et le joueur fait un Take suicidaire face au risque de gammon.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvais ajustement take/pass au score : Erreur de Take/Pass alors que l'un des joueurs est à la balle de match (1-away).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. <b>Erreur de fenêtre de double</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Too good manqué : La position est trop bonne pour envoyer le cube (Too good to double).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double prématuré : Cube envoyé trop tôt (le marché n'était pas perdu).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double tardif : Le joueur n'a pas doublé, l'erreur est notable mais modérée (perte > -0.080).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Double manqué / Perte du marché : Le joueur n'a pas doublé et a totalement perdu le marché (grosse perte d'équité).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. <b>Erreur de take/pass</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mauvaise évaluation des gammons : Le joueur a fait un Take alors que l'adversaire avait plus de 25% de chances de gammon.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Take trop ambitieux : Le joueur a fait un Take trop audacieux / injustifié (hors menace majeure de gammon).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Crainte du gammon : Le joueur a fait un Pass par peur alors que l'adversaire avait moins de 20% de chance de gammon (danger surévalué).<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pass trop prudent : Pass trop prudent, le take était envisageable.
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Débutant : 22+
 					</p>
                     <br/>
                     <h3>Les amis de MBT <span>+</span></h3>
@@ -912,7 +979,7 @@
                     &#9679;  Web analytics par <a href="https://www.goatcounter.com/" target="_blank"><u>GoatCounter</u></a><br/>
                     &#9679; <a href="https://www.backgammon-trainer.ovh" target="_blank"><u>www.backgammon-trainer.ovh</u></a> / <a href="mailto:backgammontrainer634@gmail.com"><u>backgammontrainer634@gmail.com</u></a></p>
                     <br/>
-                    <p style="text-align:right"><i>Version 1.9.8 - Avril 2026</i></p>
+                    <p style="text-align:right"><i>Version 1.9.9 - Avril 2026</i></p>
                     <br/>
 
                 </div>
@@ -1126,6 +1193,28 @@
 		const AnalSub21 = "Consolidation de prime manquée";
 		const AnalSub22 = "Perte de point structurel";
 		const AnalSub23 = "Occasion d'attaque manquée";
+		const AnalSub24 = "Frappe sous-optimale / Attaque incomplète";
+		// Best move reasons
+		const AnalSub25 = "Préserve la structure de prime";
+		const AnalSub26 = "Préserve le point clé";
+		const AnalSub27 = "Construit le prime";
+		const AnalSub28 = "Construit le point clé";
+		const AnalSub29 = "Sécurise l'ancre";
+		const AnalSub30 = "S'échappe en toute sécurité";
+		const AnalSub31 = "Joue la sécurité";
+		const AnalSub32 = "Évite un risque inutile";
+		const AnalSub33 = "Saisit l'attaque";
+		const AnalSub34 = "Trouve la bonne cible";
+		const AnalSub35 = "Achève l'attaque";
+		const AnalSub36 = "Maximise l'efficacité de course";
+		const AnalSub37 = "Sortie optimale";
+		const AnalSub38 = "Maintient le blocage";
+		const AnalSub39 = "Préserve le timing";
+		const AnalSub40 = "Prend l'initiative";
+		const AnalSub41 = "Lit correctement la position";
+		const AnalSub42 = "Pas de raison dominante";
+		const AnalSub43 = "Choix solide pour l'ensemble";
+		const AnalSub44 = "Lit correctement la position";
 		const AnalCubeTitleGlobal = "0. Type d'erreur";
 		const AnalCubeCat1 = "Optimisation mineure du cube";
 		const AnalCubeCat2 = "Erreur de fenêtre de double";
@@ -1147,15 +1236,36 @@
 		const AnalCubeSub13 = "Take trop ambitieux";
 		const AnalCubeSub14 = "Crainte du gammon";
 		const AnalCubeSub15 = "Pass trop prudent";
+		const AnalCubeSub16 = "Double dans une position  'trop bonne'";
+		const AnalCubeSub17 = "Mauvaise application de la règle de Crawford";
+		// Best-cube-decision reasons
+		const AnalCubeSub18 = "Attend le bon moment";
+		const AnalCubeSub19 = "Saisit la fenêtre de marché";
+		const AnalCubeSub20 = "Double au bon moment";
+		const AnalCubeSub21 = "Double avant que ce ne soit trop bon";
+		const AnalCubeSub22 = "Garde le cube pour viser plus";
+		const AnalCubeSub23 = "Lit correctement le score du match";
+		const AnalCubeSub24 = "Applique correctement la règle post-Crawford";
+		const AnalCubeSub25 = "Respecte la règle de Crawford";
+		const AnalCubeSub26 = "Lit correctement la situation 'gammon-go'";
+		const AnalCubeSub27 = "Joue correctement le sauvetage du gammon";
+		const AnalCubeSub28 = "S'ajuste correctement au score du match";
+		const AnalCubeSub29 = "Prend uniquement quand c'est justifié";
+		const AnalCubeSub30 = "Prend le risque calculé";
+		const AnalCubeSub31 = "Ne surestime pas le risque de gammon";
+		const AnalCubeSub32 = "Évalue correctement les chances de gammon";
+		const AnalCubeSub33 = "Pas de raison tranchée";
         // Tuto
 		const TutoSmart = "Disponible sur le <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a> ou à installer directement depuis votre navigateur";
 		const TutoLarge = "Disponible sur le <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a> ou à installer directement depuis votre navigateur";
         // AlertePwa
 		const AlertMonthlyPWA    = "Installez l'application sur votre écran d'accueil pour ne jamais perdre votre progression, même après une longue absence.\nPensez aussi à exporter vos données depuis le menu Réglages.";
 		const AlertMonthlyExport = "Pensez à sauvegarder votre progression ! Exportez vos données depuis le menu Réglages. C'est rapide et vous pourrez les restaurer sur n'importe quel appareil.";
+		// AlerteMaster
+		const AlertMaster = "La génération de positions complexes nécessite un temps de calcul plus long (variable selon la puissance de votre appareil)."
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?98c"></script>
+    <script src="mbt.js?99"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>
