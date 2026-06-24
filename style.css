@@ -49,6 +49,7 @@ h5 { font-size:14px; }
 h6 { font-size:11.9px; }
 p { margin:0 0 5px; }
 article, aside, details, figcaption, figure, footer, header, hgroup, nav, section, main { display:block; }
+input:focus { outline: none; box-shadow: none; }
 :root {--color-bg: #EAEAEA;--color-light: #FFFFFF;--color-medium: #CCCCCC;--color-dark: #666666;--color-text: #333333;--color-accent: #000000;}
 :root { --dice-bg: var(--color-accent); --dice-color: var(--color-light); }
 html, body {margin: 0;padding: 0;height: 100%;width: 100%;}
@@ -299,7 +300,6 @@ h6 { font-size:11.9px; }
 #gameListModalcont > span, #hintscontainer > span { font-size: 28px; }
 .copygame { font-size: 16px; }
 #run_anwser, #cube_anwser, #cubeMatch { font-size: 22px; }
-#mbt-modal-alert .modal-content #mbt-alert-message {line-height: 24px; font-size: 22px;;}
 }
 @media screen and (max-width: 400px){
 #run_simulation, #run_simulationcube, #run_tuto { padding: 10px 20px; }
@@ -307,11 +307,11 @@ h6 { font-size:11.9px; }
 }
 
 /* --- font bigger --- */
-body { --kbd-font-mobile: 16px; --kbd-font-desktop: 18px; }
-body.kbd-bigger { --kbd-font-mobile: 22px; --kbd-font-desktop: 24px; }
-.key-button { font-size: var(--kbd-font-mobile); }
+body { --kbd-font-mobile: 16px; --kbd-font-desktop: 18px; --kbd-padding: 15px 0; }
+body.kbd-bigger { --kbd-font-mobile: 22px; --kbd-font-desktop: 24px; --kbd-padding: 11px 0; }
+.key-button { font-size: var(--kbd-font-mobile); padding: var(--kbd-padding);}
 @media screen and (min-width: 768px), (hover: hover) and (pointer: fine) { 
-.key-button { font-size: var(--kbd-font-desktop); }
+.key-button { font-size: var(--kbd-font-desktop); padding: var(--kbd-padding);}
 }
 .key-button { display: inline-flex;  align-items: center; justify-content: center; }
 .arrow-sym { display: inline-block;  transform: scale(1.25); margin-top:-4px; }

@@ -16,6 +16,7 @@
 // + - About
 
 // ### SETTINGS
+// Player Level
 // Theme
 // Plies
 // Orientation
@@ -51,7 +52,7 @@
 
 // ### SUBMIT
 // Submit CheckerPlay
-// Analyse submit
+// Classification CheckerPlay
 // Classification Cube
 // Submit Cube
 
@@ -70,23 +71,25 @@
 // **********************************************
 // Initialisation du moteur GNU
 // **********************************************
-function arrayToHeap(typedArray){
-	let numBytes = typedArray.length * typedArray.BYTES_PER_ELEMENT;
-	let ptr = Module._malloc(numBytes);
-	let heapBytes = Module.HEAPU8.subarray(ptr, ptr + numBytes);
-	heapBytes.set(typedArray);
-	return heapBytes;
+function arrayToHeap(typedArray) {
+    let numBytes = typedArray.length * typedArray.BYTES_PER_ELEMENT;
+    let ptr = Module._malloc(numBytes);
+    let heapBytes = Module.HEAPU8.subarray(ptr, ptr + numBytes);
+    heapBytes.set(typedArray);
+    return heapBytes;
 }
+
 function makeCommandBuffer() {
-	let rawBuffer = new ArrayBuffer(1000);
-	let heapView = new Uint8Array(rawBuffer);
-	return arrayToHeap(heapView).byteOffset;
+    let rawBuffer = new ArrayBuffer(1000);
+    let heapView = new Uint8Array(rawBuffer);
+    return arrayToHeap(heapView).byteOffset;
 }
+
 function fillCommandBuffer(buffer, str) {
-	for (let i=0; i<str.length; i++) {
-		Module.setValue(buffer + i, str.charCodeAt(i), "i8");
-	}
-	Module.setValue(buffer + str.length, 0, "i8");
+    for (let i = 0; i < str.length; i++) {
+        Module.setValue(buffer + i, str.charCodeAt(i), "i8");
+    }
+    Module.setValue(buffer + str.length, 0, "i8");
 }
 let commandBufferInititalized = false;
 let commandBuffer;
@@ -98,117 +101,121 @@ let lastBoard = "";
 let resignationOfferPending = false;
 let resignationValue = 0;
 let lastMatchLengthMBT, lastMyScoreMBT, lastOpponentScoreMBT, lastDice1MBT, lastDice2MBT,
-lastCubeValueMBT, lastIMayDoubleMBT, lastOpponentMayDoubleMBT, lastWasDoubledMBT, lastMyPiecesOffMBT, lastOpponentPiecesOffMBT, lastCrawfordMBT;
+    lastCubeValueMBT, lastIMayDoubleMBT, lastOpponentMayDoubleMBT, lastWasDoubledMBT, lastMyPiecesOffMBT, lastOpponentPiecesOffMBT, lastCrawfordMBT;
 let inputBuffer = "";
 let inputBufferPointer = 0;
+
 function gnubgCommand(command) {
-	if (!commandBufferInititalized) {
-		commandBuffer = makeCommandBuffer();
-		commandBufferInititalized = true;
-	}
-	if (command.startsWith("b/") || command.startsWith("bar/") || ["1","2","3","4","5","6","7","8","9"].includes(command.substring(0,1))) {
-		command = "move " + command;
-	}
-	fillCommandBuffer(commandBuffer, command);
-	writeLog("=> " + command);
-	Module._run_command(commandBuffer);
-	window.setTimeout(doNextTurn, 0);
+    if (!commandBufferInititalized) {
+        commandBuffer = makeCommandBuffer();
+        commandBufferInititalized = true;
+    }
+    if (command.startsWith("b/") || command.startsWith("bar/") || ["1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(command.substring(0, 1))) {
+        command = "move " + command;
+    }
+    fillCommandBuffer(commandBuffer, command);
+    writeLog("=> " + command);
+    Module._run_command(commandBuffer);
+    window.setTimeout(doNextTurn, 0);
 }
+
 function writeLog(str) {
-	if (str.startsWith("falling back to ArrayBuffer instantiation") || str.startsWith("wasm streaming compile failed") || str.startsWith("file packager has copied file data into memory")) {
-	} else {
-		if (str.startsWith("board:") || str.includes("offers to resign")) {
-			updateBoard(str);
-			window.setTimeout(doNextTurn, 1000);
-		}
-		if (!str.startsWith("board:")) {
-			lastCommandOutput += str + '\n';
-			lastLogLine = str;
-			let gnubg_log = document.getElementById("gnubg_log");
-			gnubg_log.textContent += str;
-			gnubg_log.textContent += '\n';
-			gnubg_log.scrollTop = gnubg_log.scrollHeight;
-		}
-	}
+    if (str.startsWith("falling back to ArrayBuffer instantiation") || str.startsWith("wasm streaming compile failed") || str.startsWith("file packager has copied file data into memory")) {} else {
+        if (str.startsWith("board:") || str.includes("offers to resign")) {
+            updateBoard(str);
+            window.setTimeout(doNextTurn, 1000);
+        }
+        if (!str.startsWith("board:")) {
+            lastCommandOutput += str + '\n';
+            lastLogLine = str;
+            let gnubg_log = document.getElementById("gnubg_log");
+            gnubg_log.textContent += str;
+            gnubg_log.textContent += '\n';
+            gnubg_log.scrollTop = gnubg_log.scrollHeight;
+        }
+    }
 }
+
 function doNextTurn() {
-	Module._doNextTurn();
+    Module._doNextTurn();
 }
+
 function updateBoard(rawBoard) {
-	if (resignationOfferPending) {
-		resignationOfferPending = false;
-		resignationValue = 0;
-		return;
-	}
-	let resignationOffered = false;
-	if (rawBoard.includes("offers to resign")) {
-		resignationOffered = true;
-		resignationOfferPending = true;
-		if (rawBoard.endsWith("a single game.")) {
-			resignationValue = 1;
-		} else if (rawBoard.endsWith("a gammon.")) {
-			resignationValue = 2;
-		} else if (rawBoard.endsWith("a backgammon.")) {
-			resignationValue = 3;
-		} else {
-		}
-		rawBoard = lastBoard;
-	}
-	let rawBoardSplit = rawBoard.split(":");
-	let myName = rawBoardSplit[1];
-	let opponentName = rawBoardSplit[2];
-	let boardString = rawBoardSplit.slice(6, 6+26);
-	let board = boardString.map(function(x) { return parseInt(x); });
-	syncBoardFromGNU(board);
-	let matchLength = parseInt(rawBoardSplit[3]);
-	let myScore = parseInt(rawBoardSplit[4]);
-	let opponentScore = parseInt(rawBoardSplit[5]);
-	let turn = parseInt(rawBoardSplit[32]);
-	let dice1 = parseInt(rawBoardSplit[33]);
-	let dice2 = parseInt(rawBoardSplit[34]);
-	let cubeValue = parseInt(rawBoardSplit[37]);
-	let iMayDouble = parseInt(rawBoardSplit[38]);
-	let opponentMayDouble = parseInt(rawBoardSplit[39]);
-	let wasDoubled = parseInt(rawBoardSplit[40]);
-	let myPiecesOff = parseInt(rawBoardSplit[45]);
-	let opponentPiecesOff = parseInt(rawBoardSplit[46]);
-	let crawford = parseInt(rawBoardSplit[51]);
-	if (dice1 > 0 && turn != lastTurnMBT) {
-		let name = (turn == 1) ? myName : opponentName;
-		writeLog(name + " rolls " + dice1 + " " + dice2);
-		lastTurnMBT = turn;
-	}
-	lastMatchLengthMBT = matchLength;
-	lastMyScoreMBT = myScore;
-	lastOpponentScoreMBT = opponentScore;
-	lastTurnMBT = turn;
-	lastDice1MBT = dice1;
-	lastDice2MBT = dice2;
-	lastCubeValueMBT = cubeValue;
-	lastIMayDoubleMBT = iMayDouble;
-	lastOpponentMayDoubleMBT = opponentMayDouble;
-	lastWasDoubledMBT = wasDoubled;
-	lastMyPiecesOffMBT = myPiecesOff;
-	lastOpponentPiecesOffMBT = opponentPiecesOff;
-	lastCrawfordMBT = crawford;
-	drawBoard(false,
-	isPreviewMode ? previewBoard : baseBoard,
-	matchLength,
-	myScore,
-	opponentScore,
-	turn,
-	dice1,
-	dice2,
-	cubeValue,
-	iMayDouble,
-	opponentMayDouble,
-	wasDoubled,
-	myPiecesOff,
-	opponentPiecesOff,
-	crawford,
-	resignationOffered,
-	resignationValue);
-	lastBoard = rawBoard;
+    if (resignationOfferPending) {
+        resignationOfferPending = false;
+        resignationValue = 0;
+        return;
+    }
+    let resignationOffered = false;
+    if (rawBoard.includes("offers to resign")) {
+        resignationOffered = true;
+        resignationOfferPending = true;
+        if (rawBoard.endsWith("a single game.")) {
+            resignationValue = 1;
+        } else if (rawBoard.endsWith("a gammon.")) {
+            resignationValue = 2;
+        } else if (rawBoard.endsWith("a backgammon.")) {
+            resignationValue = 3;
+        } else {}
+        rawBoard = lastBoard;
+    }
+    let rawBoardSplit = rawBoard.split(":");
+    let myName = rawBoardSplit[1];
+    let opponentName = rawBoardSplit[2];
+    let boardString = rawBoardSplit.slice(6, 6 + 26);
+    let board = boardString.map(function(x) {
+        return parseInt(x);
+    });
+    syncBoardFromGNU(board);
+    let matchLength = parseInt(rawBoardSplit[3]);
+    let myScore = parseInt(rawBoardSplit[4]);
+    let opponentScore = parseInt(rawBoardSplit[5]);
+    let turn = parseInt(rawBoardSplit[32]);
+    let dice1 = parseInt(rawBoardSplit[33]);
+    let dice2 = parseInt(rawBoardSplit[34]);
+    let cubeValue = parseInt(rawBoardSplit[37]);
+    let iMayDouble = parseInt(rawBoardSplit[38]);
+    let opponentMayDouble = parseInt(rawBoardSplit[39]);
+    let wasDoubled = parseInt(rawBoardSplit[40]);
+    let myPiecesOff = parseInt(rawBoardSplit[45]);
+    let opponentPiecesOff = parseInt(rawBoardSplit[46]);
+    let crawford = parseInt(rawBoardSplit[51]);
+    if (dice1 > 0 && turn != lastTurnMBT) {
+        let name = (turn == 1) ? myName : opponentName;
+        writeLog(name + " rolls " + dice1 + " " + dice2);
+        lastTurnMBT = turn;
+    }
+    lastMatchLengthMBT = matchLength;
+    lastMyScoreMBT = myScore;
+    lastOpponentScoreMBT = opponentScore;
+    lastTurnMBT = turn;
+    lastDice1MBT = dice1;
+    lastDice2MBT = dice2;
+    lastCubeValueMBT = cubeValue;
+    lastIMayDoubleMBT = iMayDouble;
+    lastOpponentMayDoubleMBT = opponentMayDouble;
+    lastWasDoubledMBT = wasDoubled;
+    lastMyPiecesOffMBT = myPiecesOff;
+    lastOpponentPiecesOffMBT = opponentPiecesOff;
+    lastCrawfordMBT = crawford;
+    drawBoard(false,
+        isPreviewMode ? previewBoard : baseBoard,
+        matchLength,
+        myScore,
+        opponentScore,
+        turn,
+        dice1,
+        dice2,
+        cubeValue,
+        iMayDouble,
+        opponentMayDouble,
+        wasDoubled,
+        myPiecesOff,
+        opponentPiecesOff,
+        crawford,
+        resignationOffered,
+        resignationValue);
+    lastBoard = rawBoard;
 }
 const fakeDownload = document.createElement('a');
 fakeDownload.style.display = 'none';
@@ -217,51 +224,51 @@ fakeUpload.type = 'file';
 fakeUpload.multiple = true;
 fakeUpload.style.display = 'none';
 fakeUpload.addEventListener("change", function() {
-	for (let i=0; i < this.files.length; i++) {
-		const file = this.files.item(i);
-		const fileReader = new FileReader();
-		fileReader.onload = function(e) {
-			const arrayBuffer = e.target.result;
-			const data = new Uint8Array(arrayBuffer);
-			FS.writeFile(file.name, data);
-			writeLog('Successfully uploaded ' + file.name);
-		}
-		fileReader.onerror = function() {
-			writeLog('Could not upload ' + file.name);
-		}
-		fileReader.readAsArrayBuffer(file);
-	}
-	document.body.removeChild(this);
+    for (let i = 0; i < this.files.length; i++) {
+        const file = this.files.item(i);
+        const fileReader = new FileReader();
+        fileReader.onload = function(e) {
+            const arrayBuffer = e.target.result;
+            const data = new Uint8Array(arrayBuffer);
+            FS.writeFile(file.name, data);
+            writeLog('Successfully uploaded ' + file.name);
+        }
+        fileReader.onerror = function() {
+            writeLog('Could not upload ' + file.name);
+        }
+        fileReader.readAsArrayBuffer(file);
+    }
+    document.body.removeChild(this);
 }, false);
 window.Module = window.Module || {};
 Object.assign(Module, {
-preRun: [
- function () {
- FS.init(function stdin() {
-			if (inputBuffer == "") {
-				inputBuffer = window.prompt(lastLogLine);
-				inputBuffer += '\n';
-				inputBufferPointer = 1;
-				return inputBuffer.charCodeAt(0);
-			} else {
-				if (inputBufferPointer < inputBuffer.length) {
-					let code = inputBuffer.charCodeAt(inputBufferPointer);
-					++inputBufferPointer;
-					return code;
-				} else {
-					inputBuffer = "";
-					return null;
-				}
-			}
-});
- }
-],
- print: writeLog,
- printErr: writeLog,
- onRuntimeInitialized: function() {
- Module._start();
- initialSetup();
-}
+    preRun: [
+        function() {
+            FS.init(function stdin() {
+                if (inputBuffer == "") {
+                    inputBuffer = window.prompt(lastLogLine);
+                    inputBuffer += '\n';
+                    inputBufferPointer = 1;
+                    return inputBuffer.charCodeAt(0);
+                } else {
+                    if (inputBufferPointer < inputBuffer.length) {
+                        let code = inputBuffer.charCodeAt(inputBufferPointer);
+                        ++inputBufferPointer;
+                        return code;
+                    } else {
+                        inputBuffer = "";
+                        return null;
+                    }
+                }
+            });
+        }
+    ],
+    print: writeLog,
+    printErr: writeLog,
+    onRuntimeInitialized: function() {
+        Module._start();
+        initialSetup();
+    }
 });
 
 // ********************************
@@ -269,79 +276,80 @@ preRun: [
 // ********************************
 window.gnuReady = false;
 const SequenceTime = 0;
-const SequenceTimeMove = 10;
+let SequenceTimeMove = 0;
 async function sequenceCommand(command, delay) {
-	lastCommandOutput = "";
-	isProcessingCommand = true;
-	await new Promise(resolve => setTimeout(resolve, 10));
-	gnubgCommand(command);
-	let safetyTimeout = 0;
-	while (lastCommandOutput === "" && safetyTimeout < 600) {
-		await new Promise(resolve => setTimeout(resolve, 5));
-		safetyTimeout++;
-	}
-	await new Promise(resolve => setTimeout(resolve, 2));
-	let finalDelay = (delay > 0) ? delay : 1;
-	await new Promise(resolve => setTimeout(resolve, finalDelay));
-	isProcessingCommand = false;
+    lastCommandOutput = "";
+    isProcessingCommand = true;
+    await new Promise(resolve => setTimeout(resolve, 1));
+    gnubgCommand(command);
+    if (lastCommandOutput === "") {
+        let safetyTimeout = 0;
+        while (lastCommandOutput === "" && safetyTimeout < 600) {
+            await new Promise(resolve => setTimeout(resolve, 1));
+            safetyTimeout++;
+        }
+    }
+    const finalDelay = (delay > 0) ? delay : 1;
+    await new Promise(resolve => setTimeout(resolve, finalDelay));
+    isProcessingCommand = false;
 }
 async function initialSetup() {
-	await sequenceCommand("set confirm new off", SequenceTimeMove);
-	await sequenceCommand("set confirm default yes", SequenceTimeMove);
-	await sequenceCommand("set jacoby off", SequenceTimeMove);
-	await sequenceCommand("set display off", SequenceTimeMove);
-	await sequenceCommand("set delay 50", SequenceTimeMove);
-	await sequenceCommand("set cube use off", SequenceTimeMove);
-	await sequenceCommand("set player gnubg human", SequenceTimeMove);
-	await sequenceCommand("set player somebody human", SequenceTimeMove);
-	await sequenceCommand("new session", SequenceTimeMove);
-	if (backnackmode) {
+    await sequenceCommand("set confirm new off", SequenceTimeMove);
+    await sequenceCommand("set confirm default yes", SequenceTimeMove);
+    await sequenceCommand("set jacoby off", SequenceTimeMove);
+    await sequenceCommand("set display off", SequenceTimeMove);
+    await sequenceCommand("set delay 50", SequenceTimeMove);
+    await sequenceCommand("set cube use off", SequenceTimeMove);
+    await sequenceCommand("set player gnubg human", SequenceTimeMove);
+    await sequenceCommand("set player somebody human", SequenceTimeMove);
+    await sequenceCommand("new session", SequenceTimeMove);
+    if (backnackmode) {
         await sequenceCommand("set variation nackgammon", SequenceTimeMove);
         await sequenceCommand("new session", SequenceTimeMove);
     }
-	window.gnuReady = true;
-	IsItCube = 0;
-	document.getElementById('gnubg_log').innerHTML = "";
-	document.getElementById('loaderTuto').style.display= "none";
-	document.getElementById('run_tuto').style.display= "block";
+    window.gnuReady = true;
+    IsItCube = 0;
+    document.getElementById('gnubg_log').innerHTML = "";
+    document.getElementById('loaderTuto').style.display = "none";
+    document.getElementById('run_tuto').style.display = "block";
 }
 
 // *********
 // Resize UI
 // *********
 function resizeAppContainer() {
-	const DESIGN_WIDTH = 600;
-	const DESIGN_HEIGHT = 965;
-	const viewportWidth = window.innerWidth;
-	const viewportHeight = window.innerHeight;
-	const container = document.getElementById('app-container');
-	const htmlElement = document.documentElement;
-	if (!container) {
-		return;
-	}
-	const proportionalHeightRequired = viewportWidth * (DESIGN_HEIGHT / DESIGN_WIDTH);
-	const isLandscape = viewportWidth > viewportHeight;
-	const heightWillOverflow = proportionalHeightRequired > viewportHeight;
-	const shouldScale = heightWillOverflow || isLandscape;
-	htmlElement.style.overflow = 'hidden';
-	const SAFETY_MARGIN = 4;
-	const adjustedViewportHeight = viewportHeight - SAFETY_MARGIN;
-	const scaleFactorWidth = viewportWidth / DESIGN_WIDTH;
-	const scaleFactorHeight = adjustedViewportHeight / DESIGN_HEIGHT;
-	let finalScaleFactor = Math.min(scaleFactorWidth, scaleFactorHeight);
-	if (finalScaleFactor > 1.0) {
-		finalScaleFactor = 1.0;
-	}
-	if (shouldScale) {
-		container.style.transform = `scale(${finalScaleFactor})`;
-		container.style.transformOrigin = 'top center';
-		container.style.width = DESIGN_WIDTH + 'px';
-	} else {
-		htmlElement.style.overflow = 'auto';
-		container.style.transform = 'none';
-		container.style.width = DESIGN_WIDTH + 'px';
-		container.style.margin = 'auto';
-	}
+    const DESIGN_WIDTH = 600;
+    const DESIGN_HEIGHT = 965;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const container = document.getElementById('app-container');
+    const htmlElement = document.documentElement;
+    if (!container) {
+        return;
+    }
+    const proportionalHeightRequired = viewportWidth * (DESIGN_HEIGHT / DESIGN_WIDTH);
+    const isLandscape = viewportWidth > viewportHeight;
+    const heightWillOverflow = proportionalHeightRequired > viewportHeight;
+    const shouldScale = heightWillOverflow || isLandscape;
+    htmlElement.style.overflow = 'hidden';
+    const SAFETY_MARGIN = 4;
+    const adjustedViewportHeight = viewportHeight - SAFETY_MARGIN;
+    const scaleFactorWidth = viewportWidth / DESIGN_WIDTH;
+    const scaleFactorHeight = adjustedViewportHeight / DESIGN_HEIGHT;
+    let finalScaleFactor = Math.min(scaleFactorWidth, scaleFactorHeight);
+    if (finalScaleFactor > 1.0) {
+        finalScaleFactor = 1.0;
+    }
+    if (shouldScale) {
+        container.style.transform = `scale(${finalScaleFactor})`;
+        container.style.transformOrigin = 'top center';
+        container.style.width = DESIGN_WIDTH + 'px';
+    } else {
+        htmlElement.style.overflow = 'auto';
+        container.style.transform = 'none';
+        container.style.width = DESIGN_WIDTH + 'px';
+        container.style.margin = 'auto';
+    }
 }
 document.addEventListener('DOMContentLoaded', resizeAppContainer);
 window.addEventListener('resize', resizeAppContainer);
@@ -349,113 +357,118 @@ window.addEventListener('resize', resizeAppContainer);
 // ********************
 // Alert at Launch
 // ********************
-function mbtTuto(device){
-  if (!window.pendingShareID) {
-	document.getElementById('mbt-button').disabled = true;
-    let alertTuto = "";
-    if ( device === 0 ) { alertTuto = ""; }
-    else if ( device === 1 ) { alertTuto = TutoSmart; }
-    else if ( device === 2 ) { alertTuto = TutoLarge; }
-    const modal = document.getElementById('tutoModal');
-    const contentElement = document.getElementById('tutoContent');
-    let board;
-    let keyboard;
-    modal.style.display = 'block';
-  	if ( IsItCube === 0 ) {
-  		board = document.getElementById('controls');
-  		keyboard = document.getElementById('virtual-keyboard');
-  	} else {
-  		board = document.getElementById('controlscube');
-  		keyboard = document.getElementById('virtual-keyboardcube');
-  	}
-  	const content = document.getElementById('tutocontainer');
-  	const subcontent = document.getElementById('tutoContent');
-  	const h2Height = document.querySelector("#tutocontainer h2").offsetHeight;
-  	const boardBottom = board.offsetTop;
-  	const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
-  	content.style.marginTop = boardBottom + "px";
-  	const remainingHeight = keyboardBottom - boardBottom;
-  	content.style.height = remainingHeight + "px";
-  	const subremainingHeight = remainingHeight - h2Height;
-  	subcontent.style.height = subremainingHeight + "px";
-  	contentElement.innerHTML = "<i>" + alertTuto + "</i>";
-  }
+function mbtTuto(device) {
+    if (!window.pendingShareID) {
+        document.getElementById('mbt-button').disabled = true;
+        let alertTuto = "";
+        if (device === 0) {
+            alertTuto = "";
+        } else if (device === 1) {
+            alertTuto = TutoSmart;
+        } else if (device === 2) {
+            alertTuto = TutoLarge;
+        }
+        const modal = document.getElementById('tutoModal');
+        const contentElement = document.getElementById('tutoContent');
+        let board;
+        let keyboard;
+        modal.style.display = 'block';
+        if (IsItCube === 0) {
+            board = document.getElementById('controls');
+            keyboard = document.getElementById('virtual-keyboard');
+        } else {
+            board = document.getElementById('controlscube');
+            keyboard = document.getElementById('virtual-keyboardcube');
+        }
+        const content = document.getElementById('tutocontainer');
+        const subcontent = document.getElementById('tutoContent');
+        const h2Height = document.querySelector("#tutocontainer h2").offsetHeight;
+        const boardBottom = board.offsetTop;
+        const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
+        content.style.marginTop = boardBottom + "px";
+        const remainingHeight = keyboardBottom - boardBottom;
+        content.style.height = remainingHeight + "px";
+        const subremainingHeight = remainingHeight - h2Height;
+        subcontent.style.height = subremainingHeight + "px";
+        contentElement.innerHTML = "<i>" + alertTuto + "</i>";
+    }
 }
+
 function run_tuto() {
-  document.getElementById('mbt-button').disabled = false;
-  document.getElementById('tutoModal').style.display = 'none';
-  CheckerCubeMix();
+    document.getElementById('mbt-button').disabled = false;
+    document.getElementById('tutoModal').style.display = 'none';
+    CheckerCubeMix();
 }
+
 function checkDeviceAndAlert() {
-	const STATS_KEY = 'backgammonRankStats';
-	let stats;
-	try {
-		const storedStats = localStorage.getItem(STATS_KEY);
-		stats = storedStats ? JSON.parse(storedStats) : null;
-	} catch {
-		stats = null;
-	}
-	let isFirstOpening = true;
-	if (stats) {
-		const categories = ["opening", "middle", "bearoff"];
-		isFirstOpening = categories.every(cat => {
-			const catStats = stats[cat];
-			return !catStats || catStats.totalRunsPlayed === 0;
-		});
-	}
-	const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-	                  || window.matchMedia('(display-mode: fullscreen)').matches
-	                  || window.navigator.standalone
-	                  || document.referrer.includes('android-app://');
-	if (isStandalone) {
-		window.addEventListener('load', () => {
-			const playStoreBtn = document.getElementById('PlayStore');
-			if (playStoreBtn) playStoreBtn.style.display = 'none';
-			if (isFirstOpening) {
-				mbtTuto(0);
-			}
-		});
-		return;
-	}
-	if (!isFirstOpening) return;
-	const mobileIndicators = [
-		/Android/i, /webOS/i, /iPhone/i, /iPod/i, /BlackBerry/i, /IEMobile/i, /Opera Mini/i,
-	];
-	const tabletIndicators = [
-		/iPad/i, /Tablet/i, /Nexus 7/i, /SM-T/i, /KFAPWI/i,
-	];
-	const userAgent = navigator.userAgent;
-	let isMobile = false;
-	let isTablet = false;
-	for (const indicator of mobileIndicators) {
-		if (userAgent.match(indicator)) {
-			isMobile = true;
-			break;
-		}
-	}
-	for (const indicator of tabletIndicators) {
-		if (userAgent.match(indicator)) {
-			isTablet = true;
-			break;
-		}
-	}
-	const isLargeScreen = window.innerWidth > 768 || window.innerHeight > 768;
-	const isWebsiteLargeScreen = (!isMobile && isLargeScreen) || isTablet;
-	if (isWebsiteLargeScreen) {
-	  window.addEventListener('load', () => {
-      mbtTuto(2);
-		document.getElementById('PlayStore').style.display = 'none';
-    });
-	}
-	else {
-	  window.addEventListener('load', () => {
-      mbtTuto(1);
-    });
-	}
+    const STATS_KEY = 'backgammonRankStats';
+    let stats;
+    try {
+        const storedStats = localStorage.getItem(STATS_KEY);
+        stats = storedStats ? JSON.parse(storedStats) : null;
+    } catch {
+        stats = null;
+    }
+    let isFirstOpening = true;
+    if (stats) {
+        const categories = ["opening", "middle", "bearoff"];
+        isFirstOpening = categories.every(cat => {
+            const catStats = stats[cat];
+            return !catStats || catStats.totalRunsPlayed === 0;
+        });
+    }
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone ||
+        document.referrer.includes('android-app://');
+    if (isStandalone) {
+        window.addEventListener('load', () => {
+            const playStoreBtn = document.getElementById('PlayStore');
+            if (playStoreBtn) playStoreBtn.style.display = 'none';
+            if (isFirstOpening) {
+                mbtTuto(0);
+            }
+        });
+        return;
+    }
+    if (!isFirstOpening) return;
+    const mobileIndicators = [
+        /Android/i, /webOS/i, /iPhone/i, /iPod/i, /BlackBerry/i, /IEMobile/i, /Opera Mini/i,
+    ];
+    const tabletIndicators = [
+        /iPad/i, /Tablet/i, /Nexus 7/i, /SM-T/i, /KFAPWI/i,
+    ];
+    const userAgent = navigator.userAgent;
+    let isMobile = false;
+    let isTablet = false;
+    for (const indicator of mobileIndicators) {
+        if (userAgent.match(indicator)) {
+            isMobile = true;
+            break;
+        }
+    }
+    for (const indicator of tabletIndicators) {
+        if (userAgent.match(indicator)) {
+            isTablet = true;
+            break;
+        }
+    }
+    const isLargeScreen = window.innerWidth > 768 || window.innerHeight > 768;
+    const isWebsiteLargeScreen = (!isMobile && isLargeScreen) || isTablet;
+    if (isWebsiteLargeScreen) {
+        window.addEventListener('load', () => {
+            mbtTuto(2);
+            document.getElementById('PlayStore').style.display = 'none';
+        });
+    } else {
+        window.addEventListener('load', () => {
+            mbtTuto(1);
+        });
+    }
 }
-const MONTHLY_ALERT_KEY   = 'mbt_last_monthly_alert';
-const MONTHLY_ALERT_DELAY = 30 * 24 * 60 * 60 * 1000; 
-const MONTHLY_ALERT_NEW_USER_OFFSET = 21 * 24 * 60 * 60 * 1000; 
+const MONTHLY_ALERT_KEY = 'mbt_last_monthly_alert';
+const MONTHLY_ALERT_DELAY = 30 * 24 * 60 * 60 * 1000;
+const MONTHLY_ALERT_NEW_USER_OFFSET = 21 * 24 * 60 * 60 * 1000;
 async function checkMonthlyAlert() {
     if (window.pendingShareID) return;
     const STATS_KEY = 'backgammonRankStats';
@@ -485,16 +498,17 @@ async function checkMonthlyAlert() {
     }
     const shouldAlert = !lastAlert || (now - lastAlert) >= MONTHLY_ALERT_DELAY;
     if (!shouldAlert) return;
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-                      || window.matchMedia('(display-mode: fullscreen)').matches
-                      || window.navigator.standalone
-                      || document.referrer.includes('android-app://');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone ||
+        document.referrer.includes('android-app://');
     const message = isStandalone ? AlertMonthlyExport : AlertMonthlyPWA;
     await mbtAlert(message, 0);
     try {
         localStorage.setItem(MONTHLY_ALERT_KEY, now.toString());
     } catch (e) {}
 }
+
 function scheduleMonthlyAlert() {
     window.addEventListener('load', () => {
         setTimeout(checkMonthlyAlert, 1500);
@@ -514,13 +528,13 @@ function trackActiveSession() {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) lastSession = parseInt(stored, 10);
-    } catch(e) {}
+    } catch (e) {}
     const isFirstTime = !lastSession;
     const shouldTrack = isFirstTime || (now - lastSession) >= EIGHT_HOURS;
     if (shouldTrack) {
         try {
             localStorage.setItem(STORAGE_KEY, now.toString());
-        } catch(e) {}
+        } catch (e) {}
         if (window.goatcounter && window.goatcounter.count) {
             if (isFirstTime) {
                 window.goatcounter.count({
@@ -552,7 +566,7 @@ function mbtAlert(textvariable, type) {
         const message = document.getElementById('mbt-alert-message');
         const actions = document.getElementById('mbt-alert-actions');
         message.innerText = textvariable;
-        actions.innerHTML = ''; 
+        actions.innerHTML = '';
         modal.style.display = 'flex';
         const btnStyle = "padding: 10px 30px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; font-family: 'Afacad Flux'; font-weight: 500; min-width: 100px;";
         const dismiss = (result) => {
@@ -588,227 +602,273 @@ function mbtAlert(textvariable, type) {
 let mbtversionok = 0;
 let IsItCube = 0;
 let IsItMix = 0;
+let lastMixWasCube = false;
+
 function mbtCheckerPlay() {
-	document.querySelectorAll('.itiscube').forEach(el => el.classList.remove('is-visible'));
-	document.querySelectorAll('.itischecker').forEach(el => el.classList.remove('is-visible'));
-	document.getElementById('virtual-keyboard').style.display = 'block';
-	document.getElementById('result_text').style.display = 'flex';
-	document.getElementById('controls').style.display = 'flex';
-	document.getElementById('controlscube').style.display = 'none';
-	document.getElementById('result_textcube').style.display = 'none';
-	document.getElementById('virtual-keyboardcube').style.display = 'none';
-	document.getElementById('gamelist').disabled = true;
-	document.getElementById('hintslist').disabled = true;
-	boardReadyForInput = false;
-	setSubmitButtonState(true);
+    document.querySelectorAll('.itiscube').forEach(el => el.classList.remove('is-visible'));
+    document.querySelectorAll('.itischecker').forEach(el => el.classList.remove('is-visible'));
+    document.getElementById('virtual-keyboard').style.display = 'block';
+    document.getElementById('result_text').style.display = 'flex';
+    document.getElementById('controls').style.display = 'flex';
+    document.getElementById('controlscube').style.display = 'none';
+    document.getElementById('result_textcube').style.display = 'none';
+    document.getElementById('virtual-keyboardcube').style.display = 'none';
+    document.getElementById('gamelist').disabled = true;
+    document.getElementById('hintslist').disabled = true;
+    boardReadyForInput = false;
+    setSubmitButtonState(true);
 }
+
 function mbtCube() {
-	document.querySelectorAll('.itiscube').forEach(el => el.classList.add('is-visible'));
-	document.querySelectorAll('.itischecker').forEach(el => el.classList.add('is-visible'));
-	document.getElementById('virtual-keyboard').style.display = 'none';
-	document.getElementById('result_text').style.display = 'none';
-	document.getElementById('controls').style.display = 'none';
-	document.getElementById('controlscube').style.display = 'flex';
-	document.getElementById('result_textcube').style.display = 'flex';
-	document.getElementById('virtual-keyboardcube').style.display = 'block';
-	document.getElementById('btncube1').disabled = true;
-	document.getElementById('btncube2').disabled = true;
-	document.getElementById('run_simulationcube').disabled = false;
-	document.getElementById('single-match-selector').disabled = false;
-	document.getElementById('gamelistcube').disabled = true;
-	document.getElementById('hintslistcube').disabled = true;
-	document.getElementById('gnubg_log').innerHTML = "";
-	boardReadyForInput = false;
+    document.querySelectorAll('.itiscube').forEach(el => el.classList.add('is-visible'));
+    document.querySelectorAll('.itischecker').forEach(el => el.classList.add('is-visible'));
+    document.getElementById('virtual-keyboard').style.display = 'none';
+    document.getElementById('result_text').style.display = 'none';
+    document.getElementById('controls').style.display = 'none';
+    document.getElementById('controlscube').style.display = 'flex';
+    document.getElementById('result_textcube').style.display = 'flex';
+    document.getElementById('virtual-keyboardcube').style.display = 'block';
+    document.getElementById('btncube1').disabled = true;
+    document.getElementById('btncube2').disabled = true;
+    document.getElementById('run_simulationcube').disabled = false;
+    document.getElementById('single-match-selector').disabled = false;
+    document.getElementById('gamelistcube').disabled = true;
+    document.getElementById('hintslistcube').disabled = true;
+    document.getElementById('gnubg_log').innerHTML = "";
+    boardReadyForInput = false;
 }
 async function mbtversion() {
     if (dailyCheckInActive) {
         cancelDailyCheckIn();
         return;
     }
-	const elements = [
-            'virtual-keyboard',
-            'virtual-keyboardcube',
-            'dice1cube',
-            'cubeMatch',
-            'dice1top',
-            'dice2top',
-            'command_text'
-	];
-	document.getElementById("run_anwser").innerHTML = TextWelc;
-	document.getElementById("cube_anwser").innerHTML = TextWelc;
-	let bouton = document.getElementById("mbt-button");
-	if ( bouton.dataset.state === "empty" ) {
-		IsItCube = 1;
-		IsItMix = 0;
-		document.querySelectorAll('.itismix').forEach(el => el.style.display = 'flex');
-		elements.forEach(id => {
-			const el = document.getElementById(id);
-			if (el) el.style.opacity = '1';
-		});
-		bouton.innerHTML = "64";
-		bouton.dataset.state = "64";
-		mbtCube();
-		await sequenceCommand("new game", SequenceTimeMove);
-		await sequenceCommand("set cube use on", SequenceTimeMove);
-		await sequenceCommand("set crawford off", SequenceTimeMove);
-		await sequenceCommand("set beavers 0", SequenceTimeMove);
-		await sequenceCommand("new game", SequenceTimeMove);
-	} 
-	else if ( bouton.dataset.state === "o" ) {
-	  IsItMix = 0;
-	  IsItCube = 0;
-		document.querySelectorAll('.itismix').forEach(el => el.style.display = 'flex');
-		elements.forEach(id => {
-			const el = document.getElementById(id);
-			if (el) el.style.opacity = '1';
-		});
-		bouton.innerHTML = "";
-		bouton.dataset.state = "empty";
-		mbtCheckerPlay();
-		await sequenceCommand("set cube use off", SequenceTimeMove);
-		await sequenceCommand("set jacoby off", SequenceTimeMove);
-		await sequenceCommand("new game", SequenceTimeMove);
-	}
-	else {
-		IsItCube = 0;
-		IsItMix = 1;
-		document.querySelectorAll('.itismix').forEach(el => el.style.display = 'none');
-		elements.forEach(id => {
-			const el = document.getElementById(id);
-			if (el) el.style.opacity = '0';
-		});
-		bouton.innerHTML = "o";
-		bouton.dataset.state = "o";
-		mbtCheckerPlay();
-		await sequenceCommand("set cube use off", SequenceTimeMove);
-		await sequenceCommand("set jacoby off", SequenceTimeMove);
-		await sequenceCommand("new game", SequenceTimeMove);
-	}
-	document.getElementById('hintsListModal').style.display = 'none';
-	document.getElementById('gameListModal').style.display = 'none';
-	if (IsItMix != 1) {
-	  document.getElementById('command_text').value = '';
-	  hideAllDiceDots();
-	  document.querySelector('#dice1cube i').textContent = '64';
-	  document.getElementById("cubeMatch").innerHTML = "GNUbg 0 - 0 " + TextMe +" [0]";
-	  document.getElementById('btncube1').classList.remove('selected');
-	  document.getElementById('btncube2').classList.remove('selected');
-	}
-	updateOverallRating();
+    const elements = [
+        'virtual-keyboard',
+        'virtual-keyboardcube',
+        'dice1cube',
+        'cubeMatch',
+        'dice1top',
+        'dice2top',
+        'command_text'
+    ];
+    document.getElementById("run_anwser").innerHTML = TextWelc;
+    document.getElementById("cube_anwser").innerHTML = TextWelc;
+    let bouton = document.getElementById("mbt-button");
+    if (bouton.dataset.state === "empty") {
+        IsItCube = 1;
+        IsItMix = 0;
+        document.querySelectorAll('.itismix').forEach(el => el.style.display = 'flex');
+        elements.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.opacity = '1';
+        });
+        bouton.innerHTML = "64";
+        bouton.dataset.state = "64";
+        mbtCube();
+        await sequenceCommand("new game", SequenceTimeMove);
+        await sequenceCommand("set cube use on", SequenceTimeMove);
+        await sequenceCommand("set crawford off", SequenceTimeMove);
+        await sequenceCommand("set beavers 0", SequenceTimeMove);
+        await sequenceCommand("new game", SequenceTimeMove);
+    } else if (bouton.dataset.state === "o") {
+        IsItMix = 0;
+        IsItCube = 0;
+        document.querySelectorAll('.itismix').forEach(el => el.style.display = 'flex');
+        elements.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.opacity = '1';
+        });
+        bouton.innerHTML = "";
+        bouton.dataset.state = "empty";
+        mbtCheckerPlay();
+        await sequenceCommand("set cube use off", SequenceTimeMove);
+        await sequenceCommand("set jacoby off", SequenceTimeMove);
+        await sequenceCommand("new game", SequenceTimeMove);
+    } else {
+        IsItCube = 0;
+        IsItMix = 1;
+        document.querySelectorAll('.itismix').forEach(el => el.style.display = 'none');
+        elements.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.opacity = '0';
+        });
+        bouton.innerHTML = "o";
+        bouton.dataset.state = "o";
+        mbtCheckerPlay();
+        await sequenceCommand("set cube use off", SequenceTimeMove);
+        await sequenceCommand("set jacoby off", SequenceTimeMove);
+        await sequenceCommand("new game", SequenceTimeMove);
+    }
+    document.getElementById('hintsListModal').style.display = 'none';
+    document.getElementById('gameListModal').style.display = 'none';
+    if (IsItMix != 1) {
+        document.getElementById('command_text').value = '';
+        hideAllDiceDots();
+        document.querySelector('#dice1cube i').textContent = '64';
+        document.getElementById("cubeMatch").innerHTML = "GNUbg 0 - 0 " + TextMe + " [0]";
+        document.getElementById('btncube1').classList.remove('selected');
+        document.getElementById('btncube2').classList.remove('selected');
+    }
+    updateOverallRating();
 }
 
 // *************************
 // Mode de jeu CheckerPlay
 // *************************
 const GAME_TYPES = {
-	1: { name: TypeMix, next: 2 },
-	2: { name: TypeOpen, next: 3 },
-	3: { name: TypeMid, next: 4 },
-	4: { name: TypeEnd, next: 1 }
+    1: {
+        name: TypeMix,
+        next: 2
+    },
+    2: {
+        name: TypeOpen,
+        next: 3
+    },
+    3: {
+        name: TypeMid,
+        next: 4
+    },
+    4: {
+        name: TypeEnd,
+        next: 1
+    }
 };
 let activeGameType = 1;
+
 function updateGameTypeButton(buttonElement) {
-	const currentType = GAME_TYPES[activeGameType];
-	if (buttonElement) {
-		buttonElement.textContent = currentType.name;
-		buttonElement.setAttribute('data-type', activeGameType);
-	}
+    const currentType = GAME_TYPES[activeGameType];
+    if (buttonElement) {
+        buttonElement.textContent = currentType.name;
+        buttonElement.setAttribute('data-type', activeGameType);
+    }
 }
 document.addEventListener('DOMContentLoaded', () => {
-	const button = document.getElementById('single-gametype-selector');
-	if (button) {
-		updateGameTypeButton(button);
-		button.addEventListener('click', function() {
-			const nextType = GAME_TYPES[activeGameType].next;
-			activeGameType = nextType;
-			updateGameTypeButton(this);
-		});
-	}
+    const button = document.getElementById('single-gametype-selector');
+    if (button) {
+        updateGameTypeButton(button);
+        button.addEventListener('click', function() {
+            const nextType = GAME_TYPES[activeGameType].next;
+            activeGameType = nextType;
+            updateGameTypeButton(this);
+        });
+    }
 });
+
 function getGameTypeSettings() {
-	let type = 'classic';
-	let min = 0;
-	let max = 0;
-	const currentType = activeGameType;
-	switch (currentType) {
-	  case 2:
-		  type = 'opening';
-		  min = 0;
-		  max = 3;
-		  break;
-	  case 3:
-		  type = 'middle';
-		  min = 4;
-		  max = 16;
-		  break;
-	  case 4:
-		  type = 'bearoff';
-		  min = 17;
-		  max = 27;
-		  break;
-	  case 1:
-	  default:
-		  type = 'classic';
-		  min = 0;
-		  max = 0;
-		  break;
-	}
-	return { type: type, min: min, max: max };
+    let type = 'classic';
+    let min = 0;
+    let max = 0;
+    const currentType = activeGameType;
+    switch (currentType) {
+        case 2:
+            type = 'opening';
+            min = 0;
+            max = 3;
+            break;
+        case 3:
+            type = 'middle';
+            min = 4;
+            max = 16;
+            break;
+        case 4:
+            type = 'bearoff';
+            min = 17;
+            max = 27;
+            break;
+        case 1:
+        default:
+            type = 'classic';
+            min = 0;
+            max = 0;
+            break;
+    }
+    return {
+        type: type,
+        min: min,
+        max: max
+    };
 }
 
 // *****************
 // Mode de jeu Cube
 // *****************
 const MATCH_LENGTH = {
-	1: { name: TypeMix, next: 2 },
-	2: { name: TextMatchMG, next: 3 },
-	3: { name: TextMatch5P, next: 4 },
-	4: { name: TextMatch11P, next: 1 }
+    1: {
+        name: TypeMix,
+        next: 2
+    },
+    2: {
+        name: TextMatchMG,
+        next: 3
+    },
+    3: {
+        name: TextMatch5P,
+        next: 4
+    },
+    4: {
+        name: TextMatch11P,
+        next: 1
+    }
 };
 let activeMatchLength = 1;
+
 function updateMatchLengthButton(buttonElementM) {
-	const currentMatch = MATCH_LENGTH[activeMatchLength];
-	if (buttonElementM) {
-		buttonElementM.textContent = currentMatch.name;
-		buttonElementM.setAttribute('data-type', activeMatchLength);
-	}
+    const currentMatch = MATCH_LENGTH[activeMatchLength];
+    if (buttonElementM) {
+        buttonElementM.textContent = currentMatch.name;
+        buttonElementM.setAttribute('data-type', activeMatchLength);
+    }
 }
 document.addEventListener('DOMContentLoaded', () => {
-	const buttonM = document.getElementById('single-match-selector');
-	if (buttonM) {
-		updateMatchLengthButton(buttonM);
-		buttonM.addEventListener('click', function() {
-			const nextTypeM = MATCH_LENGTH[activeMatchLength].next;
-			activeMatchLength = nextTypeM;
-			updateMatchLengthButton(this);
-		});
-	}
+    const buttonM = document.getElementById('single-match-selector');
+    if (buttonM) {
+        updateMatchLengthButton(buttonM);
+        buttonM.addEventListener('click', function() {
+            const nextTypeM = MATCH_LENGTH[activeMatchLength].next;
+            activeMatchLength = nextTypeM;
+            updateMatchLengthButton(this);
+        });
+    }
 });
+
 function getMatchLengthSettings() {
-	let typeM = 1;
-	const currentLength = activeMatchLength;
-	switch (currentLength) {
-	  case 2:
-		  typeM = 0;
-		  break;
-	  case 3:
-		  typeM = 5;
-		  break;
-	  case 4:
-		  typeM = 11;
-		  break;
-	  case 1:
-	  default:
-		  typeM = 1;
-		  break;
-	}
-	return { typeM: typeM};
+    let typeM = 1;
+    const currentLength = activeMatchLength;
+    switch (currentLength) {
+        case 2:
+            typeM = 0;
+            break;
+        case 3:
+            typeM = 5;
+            break;
+        case 4:
+            typeM = 11;
+            break;
+        case 1:
+        default:
+            typeM = 1;
+            break;
+    }
+    return {
+        typeM: typeM
+    };
 }
 
 // *******
 // Modals
 // *******
+function toggleMore() {
+    const btns = document.querySelectorAll('.more-btn');
+    const btn = document.querySelector('button[onclick="toggleMore()"]');
+    const isHidden = btns[0].style.display === 'none';
+    btns.forEach(b => b.style.display = isHidden ? 'flex' : 'none');
+    btn.textContent = isHidden ? '−' : '+';
+}
 function showModal(modalId, tab) {
+  document.querySelectorAll('.more-btn').forEach(b => b.style.display = 'none');
+  const moreBtn = document.querySelector('button[onclick="toggleMore()"]');
+if (moreBtn) moreBtn.textContent = '+';
+
     if (dailyCheckInActive) {
         cancelDailyCheckIn();
         return;
@@ -820,37 +880,39 @@ function showModal(modalId, tab) {
         trackActiveSession();
     }
 }
+
 function hideModal(modalId) {
-	const modal = document.getElementById(modalId);
-	if (modal) {
-		modal.style.display = "none";
-	}
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = "none";
+    }
 }
+
 function showTab(tabId) {
-	const tabContents = document.querySelectorAll('.tab-content');
-	tabContents.forEach(content => {
-		content.style.display = 'none';
-	});
-	const selectedTab = document.getElementById(tabId + '-tab');
-	if (selectedTab) {
-		selectedTab.style.display = 'block';
-	}
-	const tabButtons = document.querySelectorAll('#modal-tabs button');
-	tabButtons.forEach(button => {
-		button.classList.remove('active-tab');
-	});
-	const activeButton = Array.from(tabButtons).find(button => {
-		return button.getAttribute('onclick') === `showTab('${tabId}')`;
-	});
-	if (activeButton) {
-		activeButton.classList.add('active-tab');
-	}
-	if (tabId === 'daily') {
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabContents.forEach(content => {
+        content.style.display = 'none';
+    });
+    const selectedTab = document.getElementById(tabId + '-tab');
+    if (selectedTab) {
+        selectedTab.style.display = 'block';
+    }
+    const tabButtons = document.querySelectorAll('#modal-tabs button, .more-btn');
+    tabButtons.forEach(button => {
+        button.classList.remove('active-tab');
+    });
+    const activeButton = Array.from(tabButtons).find(button => {
+        return button.getAttribute('onclick') === `showTab('${tabId}')`;
+    });
+    if (activeButton) {
+        activeButton.classList.add('active-tab');
+    }
+    if (tabId === 'daily') {
         displayDailyCheckIn();
     }
 }
 document.addEventListener('DOMContentLoaded', () => {
-	showTab('stats');
+    showTab('stats');
 });
 
 // *****
@@ -858,53 +920,53 @@ document.addEventListener('DOMContentLoaded', () => {
 // *****
 let lastUserRank = -1;
 async function showhintslist() {
-const modal = document.getElementById('hintsListModal');
-const contentElement = document.getElementById('hintsListContent');
-let board;
-let keyboard;
-modal.style.display = 'block';
-	if ( IsItCube === 0 ) {
-		board = document.getElementById('controls');
-		keyboard = document.getElementById('virtual-keyboard');
-	} else {
-		board = document.getElementById('controlscube');
-		keyboard = document.getElementById('virtual-keyboardcube');
-	}
-	const content = document.getElementById('hintscontainer');
-	const subcontent = document.getElementById('hintsListContent');
-	const h2Height = document.querySelector("#hintscontainer h2").offsetHeight;
-	const boardBottom = board.offsetTop;
-	const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
-	content.style.marginTop = boardBottom + "px";
-	const remainingHeight = keyboardBottom - boardBottom;
-	content.style.height = remainingHeight + "px";
-	const subremainingHeight = remainingHeight - h2Height;
-	subcontent.style.height = subremainingHeight + "px";
-	if ( IsItCube === 0 ) {
-		const moveHintsElement = document.getElementById("move_hints");
-		contentElement.innerHTML = moveHintsElement.innerHTML + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>";
-		if (typeof lastUserRank === 'number' && lastUserRank > 0) {
-			contentElement.querySelectorAll('mark').forEach(u => {
-			const parent = u.parentNode;
-			while (u.firstChild) parent.insertBefore(u.firstChild, u);
-			parent.removeChild(u);
-			});
-			const bolds = contentElement.querySelectorAll('b');
-			bolds.forEach(b => {
-				const txt = b.textContent.trim();
-				const m = txt.match(/^(\d+)\s*.?\s*$/);
-				if (m && Number(m[1]) === lastUserRank) {
-					b.innerHTML = b.innerHTML.replace(
-						/^(\s*)(\d+)(\s*)\.?(\s*)$/, 
-						'$1<mark>$2</mark>$4'
-					);
-				}
-			});
-		}
-		await sequenceCommand(`set board ${window.positionID}`, SequenceTime);
-	} else {
-		contentElement.innerHTML = cubeDatasHint + "</br>" + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>";
-	}
+    const modal = document.getElementById('hintsListModal');
+    const contentElement = document.getElementById('hintsListContent');
+    let board;
+    let keyboard;
+    modal.style.display = 'block';
+    if (IsItCube === 0) {
+        board = document.getElementById('controls');
+        keyboard = document.getElementById('virtual-keyboard');
+    } else {
+        board = document.getElementById('controlscube');
+        keyboard = document.getElementById('virtual-keyboardcube');
+    }
+    const content = document.getElementById('hintscontainer');
+    const subcontent = document.getElementById('hintsListContent');
+    const h2Height = document.querySelector("#hintscontainer h2").offsetHeight;
+    const boardBottom = board.offsetTop;
+    const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
+    content.style.marginTop = boardBottom + "px";
+    const remainingHeight = keyboardBottom - boardBottom;
+    content.style.height = remainingHeight + "px";
+    const subremainingHeight = remainingHeight - h2Height;
+    subcontent.style.height = subremainingHeight + "px";
+    if (IsItCube === 0) {
+        const moveHintsElement = document.getElementById("move_hints");
+        contentElement.innerHTML = moveHintsElement.innerHTML + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>";
+        if (typeof lastUserRank === 'number' && lastUserRank > 0) {
+            contentElement.querySelectorAll('mark').forEach(u => {
+                const parent = u.parentNode;
+                while (u.firstChild) parent.insertBefore(u.firstChild, u);
+                parent.removeChild(u);
+            });
+            const bolds = contentElement.querySelectorAll('b');
+            bolds.forEach(b => {
+                const txt = b.textContent.trim();
+                const m = txt.match(/^(\d+)\s*.?\s*$/);
+                if (m && Number(m[1]) === lastUserRank) {
+                    b.innerHTML = b.innerHTML.replace(
+                        /^(\s*)(\d+)(\s*)\.?(\s*)$/,
+                        '$1<mark>$2</mark>$4'
+                    );
+                }
+            });
+        }
+        await sequenceCommand(`set board ${window.positionID}`, SequenceTime);
+    } else {
+        contentElement.innerHTML = cubeDatasHint + "</br>" + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>";
+    }
 }
 async function hidehintslist() {
     document.getElementById('hintsListModal').style.display = 'none';
@@ -914,55 +976,55 @@ async function hidehintslist() {
 // Game List
 // **********
 async function showGameListReport() {
-	const modal = document.getElementById('gameListModal');
-	modal.style.display = 'block';
-	let board;
-	let keyboard;
-	if ( IsItCube === 0 ) {
-		board = document.getElementById('controls');
-		keyboard = document.getElementById('virtual-keyboard');
-	} else {
-		board = document.getElementById('controlscube');
-		keyboard = document.getElementById('virtual-keyboardcube');
-	}
-	const content = document.getElementById('gameListModalcont');
-	const subcontent = document.getElementById('gameListContent');
-	const h2Height = document.querySelector("#gameListModalcont h2").offsetHeight;
-	const boardBottom = board.offsetTop;
-	const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
-	content.style.marginTop = boardBottom + "px";
-	const remainingHeight = keyboardBottom - boardBottom;
-	content.style.height = remainingHeight + "px";
-	const subremainingHeight = remainingHeight - h2Height;
-	subcontent.style.height = subremainingHeight + "px";
+    const modal = document.getElementById('gameListModal');
+    modal.style.display = 'block';
+    let board;
+    let keyboard;
+    if (IsItCube === 0) {
+        board = document.getElementById('controls');
+        keyboard = document.getElementById('virtual-keyboard');
+    } else {
+        board = document.getElementById('controlscube');
+        keyboard = document.getElementById('virtual-keyboardcube');
+    }
+    const content = document.getElementById('gameListModalcont');
+    const subcontent = document.getElementById('gameListContent');
+    const h2Height = document.querySelector("#gameListModalcont h2").offsetHeight;
+    const boardBottom = board.offsetTop;
+    const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
+    content.style.marginTop = boardBottom + "px";
+    const remainingHeight = keyboardBottom - boardBottom;
+    content.style.height = remainingHeight + "px";
+    const subremainingHeight = remainingHeight - h2Height;
+    subcontent.style.height = subremainingHeight + "px";
 }
-async function copyGameListContentRunner (contentElement,btn) {
-	if (contentElement && btn) {
-		const originalText = btn.innerText;
-		try {
-			await navigator.clipboard.writeText(contentElement);
-			btn.innerText = CopyOk;
-			btn.style.pointerEvents = "none";
-			setTimeout(() => {
-			btn.innerText = originalText;
-			btn.style.pointerEvents = "auto";
-			}, 2000);
-		} catch (err) {
-			btn.innerText = CopyFail;
-			setTimeout(() => {
-			btn.innerText = originalText;
-			btn.style.pointerEvents = "auto";
-		}, 2000);
-		}
-	}
+async function copyGameListContentRunner(contentElement, btn) {
+    if (contentElement && btn) {
+        const originalText = btn.innerText;
+        try {
+            await navigator.clipboard.writeText(contentElement);
+            btn.innerText = CopyOk;
+            btn.style.pointerEvents = "none";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.pointerEvents = "auto";
+            }, 2000);
+        } catch (err) {
+            btn.innerText = CopyFail;
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.pointerEvents = "auto";
+            }, 2000);
+        }
+    }
 }
 async function copyGameListContent(btn) {
-	const contentElement = window.positionID;
-	await copyGameListContentRunner (contentElement,btn);
+    const contentElement = window.positionID;
+    await copyGameListContentRunner(contentElement, btn);
 }
 async function copyGameListContentMatch(btn) {
-	const contentElement = window.positionMatch;
-	await copyGameListContentRunner (contentElement,btn);
+    const contentElement = window.positionMatch;
+    await copyGameListContentRunner(contentElement, btn);
 }
 
 // **********
@@ -993,106 +1055,178 @@ document.addEventListener("DOMContentLoaded", () => {
 // ### SETTINGS ###
 // #############
 
+// ************
+// Player Level
+// ************
+let playerlevel = 0;
+const playerlevel_KEY = 'backgammonplayerlevel';
+let levelThresholdCP = Infinity;
+let levelThresholdCube = Infinity;
+let levelStopProb = 0;
+let levelStopProbMix = 0;
+
+function setPlayerLevel(level) {
+    const playerlevelButtons = document.querySelectorAll('[data-playerlevel-button]');
+    playerlevelButtons.forEach(btn => {
+        btn.disabled = btn.dataset.playerlevel === level;
+    });
+    if (level === 'exp') {
+        playerlevel = 2;
+        levelThresholdCP = 0.03;
+        levelThresholdCube = 0.07;
+        levelStopProb = 2 / 3;
+        levelStopProbMix = 1 / 4;
+    } else if (level === 'int') {
+        playerlevel = 1;
+        levelThresholdCP = 0.06;
+        levelThresholdCube = 0.12;
+        levelStopProb = 2 / 3;
+        levelStopProbMix = 1 / 4;
+    } else {
+        playerlevel = 0;
+        levelThresholdCP = Infinity;
+        levelThresholdCube = Infinity;
+        levelStopProb = 0;
+        levelStopProbMix = 0;
+    }
+}
+async function PlayerLevel(event) {
+    const clickedBtn = event.currentTarget;
+    const selectedplayerlevel = clickedBtn.dataset.playerlevel;
+    if (selectedplayerlevel === "exp") {
+        const confirmExpert = await mbtAlert(AlertMaster, 1);
+        if (!confirmExpert) {
+            return;
+        }
+    }
+    setPlayerLevel(selectedplayerlevel);
+    try {
+        localStorage.setItem(playerlevel_KEY, selectedplayerlevel);
+    } catch (e) {
+    }
+    if (typeof lastBoard !== 'undefined' && lastBoard) {
+        updateBoard(lastBoard);
+    }
+}
+
+function applySavedplayerlevel() {
+    let savedplayerlevel;
+    try {
+        savedplayerlevel = localStorage.getItem(playerlevel_KEY) || 'deb';
+    } catch (e) {
+        savedplayerlevel = 'deb';
+    }
+    setPlayerLevel(savedplayerlevel);
+    if (typeof lastBoard !== 'undefined' && lastBoard) {
+        updateBoard(lastBoard);
+    }
+}
+applySavedplayerlevel();
+
 // *******
 // Theme
 // *******
 let isWhitePlayer = false;
- function updateColorButtonLabels(theme) {
-	const colorButtons = document.querySelectorAll('[data-color-button]');
-	colorButtons.forEach(btn => {
-		const color = btn.dataset.color;
-		if (theme === 'dark') {
-			btn.textContent = (color === 'black') ? TextLight : TextDark;
-		} else {
-			btn.textContent = (color === 'black') ? TextDark : TextLight;
-		}
-	});
+
+function updateColorButtonLabels(theme) {
+    const colorButtons = document.querySelectorAll('[data-color-button]');
+    colorButtons.forEach(btn => {
+        const color = btn.dataset.color;
+        if (theme === 'dark') {
+            btn.textContent = (color === 'black') ? TextLight : TextDark;
+        } else {
+            btn.textContent = (color === 'black') ? TextDark : TextLight;
+        }
+    });
 }
+
 function setThemeButtonsDisabled(theme) {
-	const themeButtons = document.querySelectorAll('[data-theme-button]');
-	themeButtons.forEach(btn => {
-		btn.disabled = btn.dataset.theme === theme;
-	});
+    const themeButtons = document.querySelectorAll('[data-theme-button]');
+    themeButtons.forEach(btn => {
+        btn.disabled = btn.dataset.theme === theme;
+    });
 }
 const THEME_KEY = 'backgammonTheme';
+
 function changetheme() {
-	const clickedBtn = event.target;
-	const selectedTheme = clickedBtn.dataset.theme;
-	const backgammonCanvas = document.getElementById('backgammonBoard');
-	if (!backgammonCanvas) return;
-	const root = document.documentElement;
-	let newColors;
-	if (selectedTheme === 'light') {
-		newColors = {
-			'--color-bg': '#EAEAEA',
-			'--color-light': '#FFFFFF',
-			'--color-medium': '#CCCCCC',
-			'--color-dark': '#666666',
-			'--color-text': '#333333',
-			'--color-accent': '#000000',
-			'--color-error': '#CC0000',
-		};
-		backgammonCanvas.classList.remove('dark-mode-canvas');
-	} else {
-		newColors = {
-			'--color-bg': '#333333',
-			'--color-light': '#151515',
-			'--color-medium': '#444444',
-			'--color-dark': '#B3B3B3',
-			'--color-text': '#EAEAEA',
-			'--color-accent': '#FFFFFF',
-			'--color-error': '#FF5555',
-		};
-		backgammonCanvas.classList.add('dark-mode-canvas');
-	}
-	for (const [key, value] of Object.entries(newColors)) {
-		root.style.setProperty(key, value);
-	}
-	setThemeButtonsDisabled(selectedTheme);
-	try {
-		localStorage.setItem(THEME_KEY, selectedTheme);
-	} catch (e) { }
-	updateColorButtonLabels(selectedTheme);
-	updateDiceColors();
+    const clickedBtn = event.target;
+    const selectedTheme = clickedBtn.dataset.theme;
+    const backgammonCanvas = document.getElementById('backgammonBoard');
+    if (!backgammonCanvas) return;
+    const root = document.documentElement;
+    let newColors;
+    if (selectedTheme === 'light') {
+        newColors = {
+            '--color-bg': '#EAEAEA',
+            '--color-light': '#FFFFFF',
+            '--color-medium': '#CCCCCC',
+            '--color-dark': '#666666',
+            '--color-text': '#333333',
+            '--color-accent': '#000000',
+            '--color-error': '#CC0000',
+        };
+        backgammonCanvas.classList.remove('dark-mode-canvas');
+    } else {
+        newColors = {
+            '--color-bg': '#333333',
+            '--color-light': '#151515',
+            '--color-medium': '#444444',
+            '--color-dark': '#B3B3B3',
+            '--color-text': '#EAEAEA',
+            '--color-accent': '#FFFFFF',
+            '--color-error': '#FF5555',
+        };
+        backgammonCanvas.classList.add('dark-mode-canvas');
+    }
+    for (const [key, value] of Object.entries(newColors)) {
+        root.style.setProperty(key, value);
+    }
+    setThemeButtonsDisabled(selectedTheme);
+    try {
+        localStorage.setItem(THEME_KEY, selectedTheme);
+    } catch (e) {}
+    updateColorButtonLabels(selectedTheme);
+    updateDiceColors();
 }
+
 function applySavedTheme() {
-	let savedTheme;
-	try {
-		savedTheme = localStorage.getItem(THEME_KEY);
-	} catch (e) {
-		savedTheme = null;
-	}
-	if (!savedTheme) return;
-	const root = document.documentElement;
-	const backgammonCanvas = document.getElementById('backgammonBoard');
-	let newColors;
-	if (savedTheme === 'dark') {
-		newColors = {
-			'--color-bg': '#333333',
-			'--color-light': '#151515',
-			'--color-medium': '#444444',
-			'--color-dark': '#B3B3B3',
-			'--color-text': '#EAEAEA',
-			'--color-accent': '#FFFFFF',
-		};
-		backgammonCanvas?.classList.add('dark-mode-canvas');
-	} else {
-		newColors = {
-			'--color-bg': '#EAEAEA',
-			'--color-light': '#FFFFFF',
-			'--color-medium': '#CCCCCC',
-			'--color-dark': '#666666',
-			'--color-text': '#333333',
-			'--color-accent': '#000000',
-		};
-		backgammonCanvas?.classList.remove('dark-mode-canvas');
-	}
-	for (const [k, v] of Object.entries(newColors)) {
-		root.style.setProperty(k, v);
-	}
-	updateColorButtonLabels(savedTheme);
-	setThemeButtonsDisabled(savedTheme);
-	updateDiceColors();
+    let savedTheme;
+    try {
+        savedTheme = localStorage.getItem(THEME_KEY);
+    } catch (e) {
+        savedTheme = null;
+    }
+    if (!savedTheme) return;
+    const root = document.documentElement;
+    const backgammonCanvas = document.getElementById('backgammonBoard');
+    let newColors;
+    if (savedTheme === 'dark') {
+        newColors = {
+            '--color-bg': '#333333',
+            '--color-light': '#151515',
+            '--color-medium': '#444444',
+            '--color-dark': '#B3B3B3',
+            '--color-text': '#EAEAEA',
+            '--color-accent': '#FFFFFF',
+        };
+        backgammonCanvas?.classList.add('dark-mode-canvas');
+    } else {
+        newColors = {
+            '--color-bg': '#EAEAEA',
+            '--color-light': '#FFFFFF',
+            '--color-medium': '#CCCCCC',
+            '--color-dark': '#666666',
+            '--color-text': '#333333',
+            '--color-accent': '#000000',
+        };
+        backgammonCanvas?.classList.remove('dark-mode-canvas');
+    }
+    for (const [k, v] of Object.entries(newColors)) {
+        root.style.setProperty(k, v);
+    }
+    updateColorButtonLabels(savedTheme);
+    setThemeButtonsDisabled(savedTheme);
+    updateDiceColors();
 }
 applySavedTheme();
 
@@ -1100,68 +1234,69 @@ applySavedTheme();
 // PLIES
 // *****
 function changeply(btn) {
-	const plyapply = btn.textContent;
-	if ( plyapply === "3-Ply" ) {
-		runplies = 2;
-		btn.textContent = "2-Ply";
-	}
-	else if ( plyapply === "2-Ply" ) {
-		runplies = 0;
-		btn.textContent = "0-Ply";
-	}
-	else if ( plyapply === "0-Ply" ) {
-		runplies = 3;
-		btn.textContent = "3-Ply";
-	}
+    const plyapply = btn.textContent;
+    if (plyapply === "3-Ply") {
+        runplies = 2;
+        btn.textContent = "2-Ply";
+    } else if (plyapply === "2-Ply") {
+        runplies = 0;
+        btn.textContent = "0-Ply";
+    } else if (plyapply === "0-Ply") {
+        runplies = 3;
+        btn.textContent = "3-Ply";
+    }
 }
 
 // **************
 // ORIENTATION
 // **************
 let isCounterClockwise = true;
+
 function setOrientationButtonsDisabled(clock) {
-	const clockButtons = document.querySelectorAll('[data-clock-button]');
-	clockButtons.forEach(btn => {
-		btn.disabled = btn.dataset.clock === clock;
-	});
+    const clockButtons = document.querySelectorAll('[data-clock-button]');
+    clockButtons.forEach(btn => {
+        btn.disabled = btn.dataset.clock === clock;
+    });
 }
 const CLOCK_KEY = 'backgammonClock';
+
 function orientation() {
-	const clickedBtn = event.target;
-	const selectedclock = clickedBtn.dataset.clock;
-	const backgammonCanvas = document.getElementById('backgammonBoard');
-	if (!backgammonCanvas) return;
-	isCounterClockwise = (selectedclock === 'counter');
-	backgammonCanvas.classList.toggle(
-		'counter-clockwise',
-		isCounterClockwise
-	);
-	setOrientationButtonsDisabled(selectedclock);
-	try {
-		localStorage.setItem(CLOCK_KEY, selectedclock);
-	} catch (e) { }
-	if (lastBoard) {
-		updateBoard(lastBoard);
-	}
+    const clickedBtn = event.target;
+    const selectedclock = clickedBtn.dataset.clock;
+    const backgammonCanvas = document.getElementById('backgammonBoard');
+    if (!backgammonCanvas) return;
+    isCounterClockwise = (selectedclock === 'counter');
+    backgammonCanvas.classList.toggle(
+        'counter-clockwise',
+        isCounterClockwise
+    );
+    setOrientationButtonsDisabled(selectedclock);
+    try {
+        localStorage.setItem(CLOCK_KEY, selectedclock);
+    } catch (e) {}
+    if (lastBoard) {
+        updateBoard(lastBoard);
+    }
 }
+
 function applySavedclock() {
-	let savedclock;
-	try {
-		savedclock = localStorage.getItem(CLOCK_KEY) || 'counter';
-	} catch (e) {
-		savedclock = 'counter';
-	}
-	const backgammonCanvas = document.getElementById('backgammonBoard');
-	if (!backgammonCanvas) return;
-	isCounterClockwise = (savedclock === 'counter');
-	backgammonCanvas.classList.toggle(
-		'counter-clockwise',
-		isCounterClockwise
-	);
-	setOrientationButtonsDisabled(savedclock);
-	if (lastBoard) {
-		updateBoard(lastBoard);
-	}
+    let savedclock;
+    try {
+        savedclock = localStorage.getItem(CLOCK_KEY) || 'counter';
+    } catch (e) {
+        savedclock = 'counter';
+    }
+    const backgammonCanvas = document.getElementById('backgammonBoard');
+    if (!backgammonCanvas) return;
+    isCounterClockwise = (savedclock === 'counter');
+    backgammonCanvas.classList.toggle(
+        'counter-clockwise',
+        isCounterClockwise
+    );
+    setOrientationButtonsDisabled(savedclock);
+    if (lastBoard) {
+        updateBoard(lastBoard);
+    }
 }
 applySavedclock();
 
@@ -1169,80 +1304,83 @@ applySavedclock();
 // CHECKER COLOR
 // *****************
 function setColorButtonsDisabled(color) {
-	const colorButtons = document.querySelectorAll('[data-color-button]');
-	colorButtons.forEach(btn => {
-		btn.disabled = btn.dataset.color === color;
-	});
+    const colorButtons = document.querySelectorAll('[data-color-button]');
+    colorButtons.forEach(btn => {
+        btn.disabled = btn.dataset.color === color;
+    });
 }
 const COLOR_KEY = 'backgammonColor';
+
 function chooseColor() {
-	const clickedBtn = event.target;
-	const selectedColor = clickedBtn.dataset.color;
-	isWhitePlayer = (selectedColor === 'white');
-	if (isWhitePlayer) {
-		playerColor = "#FFFFFF";
-		opponentColor = "#000000";
-	} else {
-		playerColor = "#000000";
-		opponentColor = "#FFFFFF";
-	}
-	setColorButtonsDisabled(selectedColor);
-	try {
-		localStorage.setItem(COLOR_KEY, selectedColor);
-	} catch (e) { }
-	if (lastBoard) {
-		updateBoard(lastBoard);
-	}
-	updateDiceColors();
+    const clickedBtn = event.target;
+    const selectedColor = clickedBtn.dataset.color;
+    isWhitePlayer = (selectedColor === 'white');
+    if (isWhitePlayer) {
+        playerColor = "#FFFFFF";
+        opponentColor = "#000000";
+    } else {
+        playerColor = "#000000";
+        opponentColor = "#FFFFFF";
+    }
+    setColorButtonsDisabled(selectedColor);
+    try {
+        localStorage.setItem(COLOR_KEY, selectedColor);
+    } catch (e) {}
+    if (lastBoard) {
+        updateBoard(lastBoard);
+    }
+    updateDiceColors();
 }
+
 function applySavedColor() {
-	let savedColor;
-	try {
-		savedColor = localStorage.getItem(COLOR_KEY);
-	} catch (e) {
-		savedColor = null;
-	}
-	if (!savedColor) return;
-	isWhitePlayer = (savedColor === 'white');
-	if (isWhitePlayer) {
-		playerColor = "#FFFFFF";
-		opponentColor = "#000000";
-	} else {
-		playerColor = "#000000";
-		opponentColor = "#FFFFFF";
-	}
-	setColorButtonsDisabled(savedColor);
-	if (lastBoard) {
-		updateBoard(lastBoard);
-	}
-	updateDiceColors();
+    let savedColor;
+    try {
+        savedColor = localStorage.getItem(COLOR_KEY);
+    } catch (e) {
+        savedColor = null;
+    }
+    if (!savedColor) return;
+    isWhitePlayer = (savedColor === 'white');
+    if (isWhitePlayer) {
+        playerColor = "#FFFFFF";
+        opponentColor = "#000000";
+    } else {
+        playerColor = "#000000";
+        opponentColor = "#FFFFFF";
+    }
+    setColorButtonsDisabled(savedColor);
+    if (lastBoard) {
+        updateBoard(lastBoard);
+    }
+    updateDiceColors();
 }
 applySavedColor();
+
 function updateDiceColors() {
-	const root = document.documentElement;
-	let currentTheme;
-	try {
-		currentTheme = localStorage.getItem(THEME_KEY) || 'light';
-	} catch (e) {
-		currentTheme = 'light';
-	}
-	if (currentTheme === 'light') {
-		if (isWhitePlayer) {
-			root.style.setProperty('--dice-bg', '#FFFFFF');
-			root.style.setProperty('--dice-color', '#000000');
-		} else {
-			root.style.setProperty('--dice-bg', '#000000');
-			root.style.setProperty('--dice-color', '#FFFFFF');
-		}
-	} else {
-		if (isWhitePlayer) {
-			root.style.setProperty('--dice-bg', '#000000');
-			root.style.setProperty('--dice-color', '#FFFFFF');
-		} else {
-			root.style.setProperty('--dice-bg', '#FFFFFF');
-			root.style.setProperty('--dice-color', '#000000');
-		}
-	}
+    const root = document.documentElement;
+    let currentTheme;
+    try {
+        currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+    } catch (e) {
+        currentTheme = 'light';
+    }
+    if (currentTheme === 'light') {
+        if (isWhitePlayer) {
+            root.style.setProperty('--dice-bg', '#FFFFFF');
+            root.style.setProperty('--dice-color', '#000000');
+        } else {
+            root.style.setProperty('--dice-bg', '#000000');
+            root.style.setProperty('--dice-color', '#FFFFFF');
+        }
+    } else {
+        if (isWhitePlayer) {
+            root.style.setProperty('--dice-bg', '#000000');
+            root.style.setProperty('--dice-color', '#FFFFFF');
+        } else {
+            root.style.setProperty('--dice-bg', '#FFFFFF');
+            root.style.setProperty('--dice-color', '#000000');
+        }
+    }
 }
 
 // ***************************
@@ -1250,21 +1388,23 @@ function updateDiceColors() {
 // ***************************
 let showprobas = 0;
 const showprob_KEY = 'backgammonshowprob';
+
 function setshowproba(showprob) {
-	const showprobButtons = document.querySelectorAll('[data-showprob-button]');
-	showprobButtons.forEach(btn => {
-		btn.disabled = btn.dataset.showprob === showprob;
-	});
-	const touchHideElements = document.querySelectorAll('.touchhide');
-	const touchShowElements = document.querySelectorAll('.touchshow');
-	if (showprob === 'pshow') {
-		showprobas = 2;
-	} else if (showprob === 'pshowe') {
-		showprobas = 1;
-	} else {
-		showprobas = 0;
-	}
+    const showprobButtons = document.querySelectorAll('[data-showprob-button]');
+    showprobButtons.forEach(btn => {
+        btn.disabled = btn.dataset.showprob === showprob;
+    });
+    const touchHideElements = document.querySelectorAll('.touchhide');
+    const touchShowElements = document.querySelectorAll('.touchshow');
+    if (showprob === 'pshow') {
+        showprobas = 2;
+    } else if (showprob === 'pshowe') {
+        showprobas = 1;
+    } else {
+        showprobas = 0;
+    }
 }
+
 function showproba(event) {
     const clickedBtn = event.currentTarget;
     const selectedshowprob = clickedBtn.dataset.showprob;
@@ -1272,23 +1412,23 @@ function showproba(event) {
     try {
         localStorage.setItem(showprob_KEY, selectedshowprob);
     } catch (e) {
-        console.error("Erreur setItem showprob_KEY:", e);
     }
     if (typeof lastBoard !== 'undefined' && lastBoard) {
         updateBoard(lastBoard);
     }
 }
+
 function applySavedshowprob() {
-	let savedshowprob;
-	try {
-		savedshowprob = localStorage.getItem(showprob_KEY) || 'phide';
-	} catch (e) {
-		savedshowprob = 'phide';
-	}
-	setshowproba(savedshowprob);
-	if (typeof lastBoard !== 'undefined' && lastBoard) {
-		updateBoard(lastBoard);
-	}
+    let savedshowprob;
+    try {
+        savedshowprob = localStorage.getItem(showprob_KEY) || 'phide';
+    } catch (e) {
+        savedshowprob = 'phide';
+    }
+    setshowproba(savedshowprob);
+    if (typeof lastBoard !== 'undefined' && lastBoard) {
+        updateBoard(lastBoard);
+    }
 }
 applySavedshowprob();
 
@@ -1297,6 +1437,7 @@ applySavedshowprob();
 // *******************
 let showprobascube = 0;
 const showprobcube_KEY = 'backgammonshowprobcube';
+
 function setshowprobacube(showprobcube) {
     const showprobcubeButtons = document.querySelectorAll('[data-showprobcube-button]');
     showprobcubeButtons.forEach(btn => {
@@ -1310,6 +1451,7 @@ function setshowprobacube(showprobcube) {
         showprobascube = 0;
     }
 }
+
 function showprobacube(event) {
     const clickedBtn = event.currentTarget;
     const selectedshowprobcube = clickedBtn.dataset.showprobcube;
@@ -1317,12 +1459,12 @@ function showprobacube(event) {
     try {
         localStorage.setItem(showprobcube_KEY, selectedshowprobcube);
     } catch (e) {
-        console.error("Erreur setItem showprobcube_KEY:", e);
     }
     if (typeof lastBoard !== 'undefined' && lastBoard) {
         updateBoard(lastBoard);
     }
 }
+
 function applySavedshowprobcube() {
     let savedshowprobcube;
     try {
@@ -1347,22 +1489,24 @@ try {
     keyboardfontsizes = false;
 }
 const keyboardsize_KEY = 'backgammonkeyboardsize';
-function setkeyboardfontsize(keyboardsize) {
-	const keyboardsizeButtons = document.querySelectorAll('[data-keyboardsize-button]');
-	keyboardsizeButtons.forEach(btn => {
-		btn.disabled = btn.dataset.keyboardsize === keyboardsize;
-	});
-	const touchHideElements = document.querySelectorAll('.touchhide');
-	const touchShowElements = document.querySelectorAll('.touchshow');
 
-	if (keyboardsize === 'fontbigger') {
-		keyboardfontsizes = true;
-		document.body.classList.add('kbd-bigger');
-	} else {
-		keyboardfontsizes = false;
-		document.body.classList.remove('kbd-bigger');
-	}
+function setkeyboardfontsize(keyboardsize) {
+    const keyboardsizeButtons = document.querySelectorAll('[data-keyboardsize-button]');
+    keyboardsizeButtons.forEach(btn => {
+        btn.disabled = btn.dataset.keyboardsize === keyboardsize;
+    });
+    const touchHideElements = document.querySelectorAll('.touchhide');
+    const touchShowElements = document.querySelectorAll('.touchshow');
+
+    if (keyboardsize === 'fontbigger') {
+        keyboardfontsizes = true;
+        document.body.classList.add('kbd-bigger');
+    } else {
+        keyboardfontsizes = false;
+        document.body.classList.remove('kbd-bigger');
+    }
 }
+
 function keyboardfontsize(event) {
     const clickedBtn = event.currentTarget;
     const selectedkeyboardsize = clickedBtn.dataset.keyboardsize;
@@ -1371,12 +1515,12 @@ function keyboardfontsize(event) {
     try {
         localStorage.setItem(keyboardsize_KEY, selectedkeyboardsize);
     } catch (e) {
-        console.error("Erreur setItem keyboardsize_KEY:", e);
     }
     if (typeof lastBoard !== 'undefined' && lastBoard) {
         updateBoard(lastBoard);
     }
 }
+
 function applySavedkeyboardsize() {
     let savedkeyboardsize;
     try {
@@ -1397,45 +1541,48 @@ applySavedkeyboardsize();
 // ****************
 let showkeyboard = false;
 const showkey_KEY = 'backgammonshowkey';
+
 function setshowkeyboard(showkey) {
-	const showkeyButtons = document.querySelectorAll('[data-showkey-button]');
-	showkeyButtons.forEach(btn => {
-		btn.disabled = btn.dataset.showkey === showkey;
-	});
-	const touchHideElements = document.querySelectorAll('.touchhide');
-	const touchShowElements = document.querySelectorAll('.touchshow');
-	if (showkey === 'sshow') {
-		touchHideElements.forEach(el => el.style.display = 'flex');
-		touchShowElements.forEach(el => el.style.display = 'none');
-	} else {
-		touchHideElements.forEach(el => el.style.display = 'none');
-		touchShowElements.forEach(el => el.style.display = 'block');
-	}
+    const showkeyButtons = document.querySelectorAll('[data-showkey-button]');
+    showkeyButtons.forEach(btn => {
+        btn.disabled = btn.dataset.showkey === showkey;
+    });
+    const touchHideElements = document.querySelectorAll('.touchhide');
+    const touchShowElements = document.querySelectorAll('.touchshow');
+    if (showkey === 'sshow') {
+        touchHideElements.forEach(el => el.style.display = 'flex');
+        touchShowElements.forEach(el => el.style.display = 'none');
+    } else {
+        touchHideElements.forEach(el => el.style.display = 'none');
+        touchShowElements.forEach(el => el.style.display = 'block');
+    }
 }
+
 function showkeyornot() {
-	const clickedBtn = event.currentTarget;
-	const selectedshowkey = clickedBtn.dataset.showkey;
-	showkeyboard = (selectedshowkey === 'sshow');
-	setshowkeyboard(selectedshowkey);
-	try {
-		localStorage.setItem(showkey_KEY, selectedshowkey);
-	} catch (e) { }
-	if (typeof lastBoard !== 'undefined' && lastBoard) {
-		updateBoard(lastBoard);
-	}
+    const clickedBtn = event.currentTarget;
+    const selectedshowkey = clickedBtn.dataset.showkey;
+    showkeyboard = (selectedshowkey === 'sshow');
+    setshowkeyboard(selectedshowkey);
+    try {
+        localStorage.setItem(showkey_KEY, selectedshowkey);
+    } catch (e) {}
+    if (typeof lastBoard !== 'undefined' && lastBoard) {
+        updateBoard(lastBoard);
+    }
 }
+
 function applySavedshowkey() {
-	let savedshowkey;
-	try {
-		savedshowkey = localStorage.getItem(showkey_KEY) || 'sshow';
-	} catch (e) {
-		savedshowkey = 'sshow';
-	}
-	showkeyboard = (savedshowkey === 'sshow');
-	setshowkeyboard(savedshowkey);
-	if (typeof lastBoard !== 'undefined' && lastBoard) {
-		updateBoard(lastBoard);
-	}
+    let savedshowkey;
+    try {
+        savedshowkey = localStorage.getItem(showkey_KEY) || 'sshow';
+    } catch (e) {
+        savedshowkey = 'sshow';
+    }
+    showkeyboard = (savedshowkey === 'sshow');
+    setshowkeyboard(savedshowkey);
+    if (typeof lastBoard !== 'undefined' && lastBoard) {
+        updateBoard(lastBoard);
+    }
 }
 applySavedshowkey();
 
@@ -1444,43 +1591,46 @@ applySavedshowkey();
 // ****************
 let showclassboard = false;
 const showclass_KEY = 'backgammonshowclass';
+
 function setshowclassboard(showclass) {
-	const showclassButtons = document.querySelectorAll('[data-showclass-button]');
-	showclassButtons.forEach(btn => {
-		btn.disabled = btn.dataset.showclass === showclass;
-	});
-	const touchHideElements = document.querySelectorAll('.touchhide');
-	const touchShowElements = document.querySelectorAll('.touchshow');
-	if (showclass === 'scshow') {
-		showclassboard = true;
-	} else {
-		showclassboard = false;
-	}
+    const showclassButtons = document.querySelectorAll('[data-showclass-button]');
+    showclassButtons.forEach(btn => {
+        btn.disabled = btn.dataset.showclass === showclass;
+    });
+    const touchHideElements = document.querySelectorAll('.touchhide');
+    const touchShowElements = document.querySelectorAll('.touchshow');
+    if (showclass === 'scshow') {
+        showclassboard = true;
+    } else {
+        showclassboard = false;
+    }
 }
+
 function showclassornot() {
-	const clickedBtn = event.currentTarget;
-	const selectedshowclass = clickedBtn.dataset.showclass;
-	showclassboard = (selectedshowclass === 'scshow');
-	setshowclassboard(selectedshowclass);
-	try {
-		localStorage.setItem(showclass_KEY, selectedshowclass);
-	} catch (e) { }
-	if (typeof lastBoard !== 'undefined' && lastBoard) {
-		updateBoard(lastBoard);
-	}
+    const clickedBtn = event.currentTarget;
+    const selectedshowclass = clickedBtn.dataset.showclass;
+    showclassboard = (selectedshowclass === 'scshow');
+    setshowclassboard(selectedshowclass);
+    try {
+        localStorage.setItem(showclass_KEY, selectedshowclass);
+    } catch (e) {}
+    if (typeof lastBoard !== 'undefined' && lastBoard) {
+        updateBoard(lastBoard);
+    }
 }
+
 function applySavedshowclass() {
-	let savedshowclass;
-	try {
-		savedshowclass = localStorage.getItem(showclass_KEY) || 'scshow';
-	} catch (e) {
-		savedshowclass = 'scshow';
-	}
-	showclassboard = (savedshowclass === 'scshow');
-	setshowclassboard(savedshowclass);
-	if (typeof lastBoard !== 'undefined' && lastBoard) {
-		updateBoard(lastBoard);
-	}
+    let savedshowclass;
+    try {
+        savedshowclass = localStorage.getItem(showclass_KEY) || 'scshow';
+    } catch (e) {
+        savedshowclass = 'scshow';
+    }
+    showclassboard = (savedshowclass === 'scshow');
+    setshowclassboard(savedshowclass);
+    if (typeof lastBoard !== 'undefined' && lastBoard) {
+        updateBoard(lastBoard);
+    }
 }
 applySavedshowclass();
 
@@ -1489,6 +1639,7 @@ applySavedshowclass();
 // ****************
 let backnackmode = false;
 const backnack_KEY = 'backgammonbacknack';
+
 function resetInterface() {
     if (typeof lastBoard !== 'undefined' && lastBoard) {
         updateBoard(lastBoard);
@@ -1503,19 +1654,20 @@ function resetInterface() {
     document.getElementById('hintslistcube').disabled = true;
     hideAllDiceDots();
     document.querySelector('#dice1cube i').textContent = '64';
-    document.getElementById("cubeMatch").innerHTML = "GNUbg 0 - 0 " + TextMe +" [0]";
-	  document.getElementById('btncube1').classList.remove('selected');
-	  document.getElementById('btncube2').classList.remove('selected');
-	  document.getElementById('hintsListModal').style.display = 'none';
-	  document.getElementById('gameListModal').style.display = 'none';
-	  setSubmitButtonState(true);
+    document.getElementById("cubeMatch").innerHTML = "GNUbg 0 - 0 " + TextMe + " [0]";
+    document.getElementById('btncube1').classList.remove('selected');
+    document.getElementById('btncube2').classList.remove('selected');
+    document.getElementById('hintsListModal').style.display = 'none';
+    document.getElementById('gameListModal').style.display = 'none';
+    setSubmitButtonState(true);
     document.getElementById('btncube1').disabled = true;
-	  document.getElementById('btncube2').disabled = true;
+    document.getElementById('btncube2').disabled = true;
     boardReadyForInput = false;
     moveDraft.from = null;
     moveDraft.moves = [];
     updateCommandText();
 }
+
 function setbacknack(backnackval) {
     const backnackButtons = document.querySelectorAll('[data-backnack-button]');
     backnackButtons.forEach(btn => {
@@ -1535,6 +1687,7 @@ function setbacknack(backnackval) {
         }
     }
 }
+
 function backnack(event) {
     const clickedBtn = event.currentTarget;
     const selectedbacknack = clickedBtn.dataset.backnack;
@@ -1542,7 +1695,7 @@ function backnack(event) {
     setbacknack(selectedbacknack);
     try {
         localStorage.setItem(backnack_KEY, selectedbacknack);
-    } catch (e) { }
+    } catch (e) {}
     if (backnackmode) {
         sequenceCommand("set variation nackgammon", SequenceTimeMove);
         sequenceCommand("new session", SequenceTimeMove);
@@ -1554,6 +1707,7 @@ function backnack(event) {
         resetInterface();
     }
 }
+
 function applySavedbacknack() {
     let savedbacknack;
     try {
@@ -1579,140 +1733,139 @@ applySavedbacknack();
 // **************
 let keySequenceBuffer = '';
 const MAX_BUFFER_LENGTH = 12;
+
 function setupVirtualKeyboard() {
-	const keys = document.querySelectorAll('.key-button');
-	const commandInput = document.getElementById('command_text');
-	if (!commandInput) return;
-	keys.forEach(button => {
-		const key = button.getAttribute('data-key');
-		if (key === 'clear') {
-			let pressTimer;
-			let longPressTriggered = false;
-			button.addEventListener('mousedown', e => {
-				longPressTriggered = false;
-				pressTimer = setTimeout(() => {
-					commandInput.value = '';
-					keySequenceBuffer = '';
-					longPressTriggered = true;
-					syncPreviewFromCommandText(); 
-				}, 600);
-			});
-			button.addEventListener('mouseup', e => {
-				if ( keytouch === 1 ) {
-					moveDraft.from = null;
-					moveDraft.moves = [];
-					updateCommandText();
-					resetPreviewBoard();
-				}
-				else {
-					clearTimeout(pressTimer);
-					if (longPressTriggered) {
-						commandInput.focus();
-						return;
-					}
-					let currentValue = commandInput.value;
-					if (currentValue.toUpperCase().endsWith('OFF')) {
-						currentValue = currentValue.slice(0, -3);
-						if (keySequenceBuffer.toLowerCase().endsWith('off')) {
-							keySequenceBuffer = keySequenceBuffer.slice(0, -3);
-						}
-					} else if (currentValue.toUpperCase().endsWith('BAR')) {
-						currentValue = currentValue.slice(0, -3);
-						if (keySequenceBuffer.toLowerCase().endsWith('bar')) {
-							keySequenceBuffer = keySequenceBuffer.slice(0, -3);
-						}
-					} else {
-						currentValue = currentValue.slice(0, -1);
-						keySequenceBuffer = keySequenceBuffer.slice(0, -1);
-					}
-					commandInput.value = currentValue;
-					syncPreviewFromCommandText(); 
-					commandInput.focus();
-				}
-			});
-			button.addEventListener('touchstart', e => {
-				e.preventDefault();
-				longPressTriggered = false;
-				pressTimer = setTimeout(() => {
-					commandInput.value = '';
-					keySequenceBuffer = '';
-					longPressTriggered = true;
-					syncPreviewFromCommandText(); 
-				}, 600);
-			});
-			button.addEventListener('touchend', e => {
-				if ( keytouch === 1 ) {
-					moveDraft.from = null;
-					moveDraft.moves = [];
-					updateCommandText();
-					resetPreviewBoard();
-				}
-				else {
-					clearTimeout(pressTimer);
-					if (longPressTriggered) {
-						commandInput.focus();
-						return;
-					}
-					let currentValue = commandInput.value;
-					if (currentValue.toUpperCase().endsWith('OFF')) {
-						currentValue = currentValue.slice(0, -3);
-						if (keySequenceBuffer.toLowerCase().endsWith('off')) {
-							keySequenceBuffer = keySequenceBuffer.slice(0, -3);
-						}
-					} else if (currentValue.toUpperCase().endsWith('BAR')) {
-						currentValue = currentValue.slice(0, -3);
-						if (keySequenceBuffer.toLowerCase().endsWith('bar')) {
-							keySequenceBuffer = keySequenceBuffer.slice(0, -3);
-						}
-					} else {
-						currentValue = currentValue.slice(0, -1);
-						keySequenceBuffer = keySequenceBuffer.slice(0, -1);
-					}
-					commandInput.value = currentValue;
-					syncPreviewFromCommandText(); 
-					commandInput.focus();
-				}
-			});
-			return;
-		}
-		button.addEventListener('click', () => {
-			keytouch = 0;
-			let valueToAppend = key;
-			if (key === 'bar') {
-				valueToAppend = 'bar';
-			}
-			commandInput.value += valueToAppend;
-			if (key.match(/[0-9\/]/) || key === 'bar') {
-				keySequenceBuffer += (key === 'bar' ? 'bar' : key);
-			} else {
-				keySequenceBuffer = '';
-			}
-			if (keySequenceBuffer.length > MAX_BUFFER_LENGTH) {
-				keySequenceBuffer = keySequenceBuffer.slice(-MAX_BUFFER_LENGTH);
-			}
-			if (keySequenceBuffer.endsWith('6007/bar')) {
-				const logElement = document.getElementById("gnubg_log");
-				if (logElement) {
-					logElement.style.display =
-						(logElement.style.display === 'none' || logElement.style.display === '')
-							? 'block'
-							: 'none';
-				}
-				mbtAlert('Show/hide the GNU Backgammon console', 0);
-				keySequenceBuffer = '';
-			}
-			if (keySequenceBuffer.endsWith('3329/bar')) {
-				const logElement = document.getElementById("ply");
-				if (logElement) {
-					logElement.style.display =
-						(logElement.style.display === 'none' || logElement.style.display === '')
-							? 'block'
-							: 'none';
-				}
-				mbtAlert('Show/hide the analysis depth selector', 0);
-				keySequenceBuffer = '';
-			}
-			syncPreviewFromCommandText(); 
+    const keys = document.querySelectorAll('.key-button');
+    const commandInput = document.getElementById('command_text');
+    if (!commandInput) return;
+    keys.forEach(button => {
+        const key = button.getAttribute('data-key');
+        if (key === 'clear') {
+            let pressTimer;
+            let longPressTriggered = false;
+            button.addEventListener('mousedown', e => {
+                longPressTriggered = false;
+                pressTimer = setTimeout(() => {
+                    commandInput.value = '';
+                    keySequenceBuffer = '';
+                    longPressTriggered = true;
+                    syncPreviewFromCommandText();
+                }, 600);
+            });
+            button.addEventListener('mouseup', e => {
+                if (keytouch === 1) {
+                    moveDraft.from = null;
+                    moveDraft.moves = [];
+                    updateCommandText();
+                    resetPreviewBoard();
+                } else {
+                    clearTimeout(pressTimer);
+                    if (longPressTriggered) {
+                        commandInput.focus();
+                        return;
+                    }
+                    let currentValue = commandInput.value;
+                    if (currentValue.toUpperCase().endsWith('OFF')) {
+                        currentValue = currentValue.slice(0, -3);
+                        if (keySequenceBuffer.toLowerCase().endsWith('off')) {
+                            keySequenceBuffer = keySequenceBuffer.slice(0, -3);
+                        }
+                    } else if (currentValue.toUpperCase().endsWith('BAR')) {
+                        currentValue = currentValue.slice(0, -3);
+                        if (keySequenceBuffer.toLowerCase().endsWith('bar')) {
+                            keySequenceBuffer = keySequenceBuffer.slice(0, -3);
+                        }
+                    } else {
+                        currentValue = currentValue.slice(0, -1);
+                        keySequenceBuffer = keySequenceBuffer.slice(0, -1);
+                    }
+                    commandInput.value = currentValue;
+                    syncPreviewFromCommandText();
+                    commandInput.focus();
+                }
+            });
+            button.addEventListener('touchstart', e => {
+                e.preventDefault();
+                longPressTriggered = false;
+                pressTimer = setTimeout(() => {
+                    commandInput.value = '';
+                    keySequenceBuffer = '';
+                    longPressTriggered = true;
+                    syncPreviewFromCommandText();
+                }, 600);
+            });
+            button.addEventListener('touchend', e => {
+                if (keytouch === 1) {
+                    moveDraft.from = null;
+                    moveDraft.moves = [];
+                    updateCommandText();
+                    resetPreviewBoard();
+                } else {
+                    clearTimeout(pressTimer);
+                    if (longPressTriggered) {
+                        commandInput.focus();
+                        return;
+                    }
+                    let currentValue = commandInput.value;
+                    if (currentValue.toUpperCase().endsWith('OFF')) {
+                        currentValue = currentValue.slice(0, -3);
+                        if (keySequenceBuffer.toLowerCase().endsWith('off')) {
+                            keySequenceBuffer = keySequenceBuffer.slice(0, -3);
+                        }
+                    } else if (currentValue.toUpperCase().endsWith('BAR')) {
+                        currentValue = currentValue.slice(0, -3);
+                        if (keySequenceBuffer.toLowerCase().endsWith('bar')) {
+                            keySequenceBuffer = keySequenceBuffer.slice(0, -3);
+                        }
+                    } else {
+                        currentValue = currentValue.slice(0, -1);
+                        keySequenceBuffer = keySequenceBuffer.slice(0, -1);
+                    }
+                    commandInput.value = currentValue;
+                    syncPreviewFromCommandText();
+                    commandInput.focus();
+                }
+            });
+            return;
+        }
+        button.addEventListener('click', () => {
+            keytouch = 0;
+            let valueToAppend = key;
+            if (key === 'bar') {
+                valueToAppend = 'bar';
+            }
+            commandInput.value += valueToAppend;
+            if (key.match(/[0-9\/]/) || key === 'bar') {
+                keySequenceBuffer += (key === 'bar' ? 'bar' : key);
+            } else {
+                keySequenceBuffer = '';
+            }
+            if (keySequenceBuffer.length > MAX_BUFFER_LENGTH) {
+                keySequenceBuffer = keySequenceBuffer.slice(-MAX_BUFFER_LENGTH);
+            }
+            if (keySequenceBuffer.endsWith('6007/bar')) {
+                const logElement = document.getElementById("gnubg_log");
+                if (logElement) {
+                    logElement.style.display =
+                        (logElement.style.display === 'none' || logElement.style.display === '') ?
+                        'block' :
+                        'none';
+                }
+                mbtAlert('Show/hide the GNU Backgammon console', 0);
+                keySequenceBuffer = '';
+            }
+            if (keySequenceBuffer.endsWith('3329/bar')) {
+                const logElement = document.getElementById("ply");
+                if (logElement) {
+                    logElement.style.display =
+                        (logElement.style.display === 'none' || logElement.style.display === '') ?
+                        'block' :
+                        'none';
+                }
+                mbtAlert('Show/hide the analysis depth selector', 0);
+                keySequenceBuffer = '';
+            }
+			syncPreviewFromCommandText();
 			commandInput.focus();
 		});
 	});
@@ -1723,281 +1876,287 @@ document.addEventListener('DOMContentLoaded', setupVirtualKeyboard);
 // Clavier physique
 //******************
 function setupPhysicalKeyboard() {
-	const commandInput = document.getElementById('command_text');
-	if (!commandInput) return;
-	const allowedNumbers = ['0','1','2','3','4','5','6','7','8','9'];
-	const keyMap = {
-		'b': 'bar',
-		'o': 'off',
-		'/': '/',
-		' ': ' ',
-		'backspace': 'clear',
-		'enter': 'enter',
-		'0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9'
-	};
-	function highlightVirtualKey(key) {
-		const mappedKey = keyMap[key.toLowerCase()] || key.toLowerCase();
-		const virtualKey = document.querySelector(`.key-button[data-key="${mappedKey}"]`);
-		if (virtualKey) {
-			virtualKey.classList.add('active');
-			setTimeout(() => virtualKey.classList.remove('active'), 150);
-		}
-	}
-	document.addEventListener('keydown', async function(event) {
-		if (document.activeElement !== commandInput) {
-			commandInput.focus();
-		}
-		const key = event.key.toLowerCase();
-		if (key === 'backspace') {
-			event.preventDefault();
-			if ( keytouch === 1 ) {
-				moveDraft.from = null;
-				moveDraft.moves = [];
-				updateCommandText();
-				resetPreviewBoard();
-			}
-			else {
-				let currentValue = commandInput.value;
-				if (currentValue.endsWith('off')) {
-					currentValue = currentValue.slice(0, -3);
-					if (keySequenceBuffer.toLowerCase().endsWith('off')) {
-						keySequenceBuffer = keySequenceBuffer.slice(0, -3);
-					}
-				} else if (currentValue.endsWith('bar')) {
-					currentValue = currentValue.slice(0, -3);
-					if (keySequenceBuffer.toLowerCase().endsWith('bar')) {
-						keySequenceBuffer = keySequenceBuffer.slice(0, -3);
-					}
-				} else {
-					currentValue = currentValue.slice(0, -1);
-					keySequenceBuffer = keySequenceBuffer.slice(0, -1);
-				}
-				commandInput.value = currentValue;
-				syncPreviewFromCommandText(); 
-				highlightVirtualKey('backspace');
-				return;
-			}
-		}
-		if (key === 'enter') {
-			event.preventDefault();
-				try {
-					const modal = document.getElementById('mbt-modal-alert');
-					if (modal && modal.style.display === 'flex') {
-						const buttons = modal.querySelectorAll('button');
-						const btnOk = buttons[buttons.length - 1]; 
-						if (btnOk) {
-							btnOk.click();
-							highlightVirtualKey('enter');
-							return;
-						}
-					}
-					if ( IsItMix === 0 ) {
-						if ( IsItCube === 0 ) {
-							const submitButton = document.getElementById("key-button-submit");
-							const isSubmitActive = submitButton && !submitButton.disabled;
-							const form = document.getElementById("command_form");
-							if (isSubmitActive && form && actionButton.value != TextRetry) {
-								form.requestSubmit();
-							} else if (typeof runSimulation === 'function') {
-								runSimulation();
-							}
-						}
-						else if ( IsItCube === 1 ) {
-							runSimulationcube();
-						}
-					}
-					else {
-						if ( IsItCube === 0 ) {
-							const submitButton = document.getElementById("key-button-submit");
-							const isSubmitActive = submitButton && !submitButton.disabled;
-							const form = document.getElementById("command_form");
-							if (isSubmitActive && form && actionButton.value != TextRetry) {
-								form.requestSubmit();
-							} else if (typeof runSimulation === 'function') {
-								CheckerCubeMix();
-							}
-						}
-						else if ( IsItCube === 1 ) {
-							CheckerCubeMix();;
-						}
-					}
-				} catch (err) { }
-				highlightVirtualKey('enter');
-				return;
-		}
-		if (key === 'a') {
-			event.preventDefault();
-			(async () => {
-				try {
-					if (actionButton.value === TextRetry) {
-						document.querySelector('button[data-key="clear"]').disabled = false;
-						await sequenceCommand(`set board ${window.positionID}`, SequenceTime);
-						await sequenceCommand("set turn somebody", SequenceTime);
-						await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
-						await sequenceCommand("show board", SequenceTime);
-						boardReadyForInput = true;
-						const commandInput = document.getElementById('command_text');
-						if (commandInput) commandInput.value = '';
-						moveDraft.from = null;
-						moveDraft.moves = [];
-						initDice(finalDice1, finalDice2);
-						resetPreviewBoard();
-						updateCommandText();
-						customplay = 1;
-						const hintsList = document.getElementById('hintslist');
-						if (hintsList) hintsList.disabled = true;
-						const run_anwserSpan2 = document.getElementById("run_anwser");
-						if (run_anwserSpan2) run_anwserSpan2.innerHTML = TextTurn;
-						setSubmitMode();
-					}
-				} catch (err) { }
-				highlightVirtualKey('enter');
-			})();
-			return;
-		}
-		if (allowedNumbers.includes(key) || event.code.startsWith('Numpad')) {
-			keytouch = 0;
-			event.preventDefault();
-			const number = key.match(/[0-9]/) ? key : event.code.replace('Numpad', '');
-			commandInput.value += number;
-			keySequenceBuffer += number;
-			syncPreviewFromCommandText(); 
-			highlightVirtualKey(number);
-			return;
-		}
-		if (key === 'b') {
-			keytouch = 0;
-			event.preventDefault();
-			commandInput.value += 'bar';
-			keySequenceBuffer += 'bar';
-			syncPreviewFromCommandText(); 
-			highlightVirtualKey('b');
-			return;
-		}
-		if (key === 'y') {
-			event.preventDefault();
-			const btn1 = document.getElementById('btncube1');
-			if (btn1 && !btn1.disabled) {
-				btn1.click();
-			}
-			return;
-		}
-		if (key === 'n') {
-			event.preventDefault();
-			const btn2 = document.getElementById('btncube2');
-			if (btn2 && !btn2.disabled) {
-				btn2.click();
-			}
-			return;
-		}
-		if (key === 'o') {
-			keytouch = 0;
-			event.preventDefault();
-			commandInput.value += 'off';
-			keySequenceBuffer += 'off';
-			syncPreviewFromCommandText(); 
-			highlightVirtualKey('o');
-			return;
-		}
-		if (key === 'm') {
-			event.preventDefault();
-			if (dailyCheckInActive) {
-				mbtversion();
-				return;
-			}
-			const btnSubmit = document.getElementById("run_simulation");
-			const btnSimuCube = document.getElementById('run_simulationcube');
-			const isBusy = (btnSubmit && btnSubmit.disabled) || (btnSimuCube && btnSimuCube.disabled);
-			if (isBusy) {
-				return;
-			}
-			mbtversion();
-			return;
-		}
-		const key2 = event.key;
-		const code = event.code;
-		if (key2 === '/' || code === 'NumpadDivide' || key2 === 'Divide') {
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			keytouch = 0;
-			commandInput.value += '/';
-			keySequenceBuffer += '/';
-			syncPreviewFromCommandText(); 
-			highlightVirtualKey('/');
-			return;
-		}
-		if (key === ' ') {
-			keytouch = 0;
-			event.preventDefault();
-			commandInput.value += ' ';
-			keySequenceBuffer = '';
-			syncPreviewFromCommandText(); 
-			highlightVirtualKey(' ');
-			return;
-		}
-		if (!event.ctrlKey && !event.metaKey) {
-			event.preventDefault();
-		}
-		if (keySequenceBuffer.length > MAX_BUFFER_LENGTH) {
-			keySequenceBuffer = keySequenceBuffer.slice(-MAX_BUFFER_LENGTH);
-		}
-	});
+    const commandInput = document.getElementById('command_text');
+    if (!commandInput) return;
+    const allowedNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const keyMap = {
+        'b': 'bar',
+        'o': 'off',
+        '/': '/',
+        ' ': ' ',
+        'backspace': 'clear',
+        'enter': 'enter',
+        '0': '0',
+        '1': '1',
+        '2': '2',
+        '3': '3',
+        '4': '4',
+        '5': '5',
+        '6': '6',
+        '7': '7',
+        '8': '8',
+        '9': '9'
+    };
+
+    function highlightVirtualKey(key) {
+        const mappedKey = keyMap[key.toLowerCase()] || key.toLowerCase();
+        const virtualKey = document.querySelector(`.key-button[data-key="${mappedKey}"]`);
+        if (virtualKey) {
+            virtualKey.classList.add('active');
+            setTimeout(() => virtualKey.classList.remove('active'), 150);
+        }
+    }
+    document.addEventListener('keydown', async function(event) {
+        if (document.activeElement !== commandInput) {
+            commandInput.focus();
+        }
+        const key = event.key.toLowerCase();
+        if (key === 'backspace') {
+            event.preventDefault();
+            if (keytouch === 1) {
+                moveDraft.from = null;
+                moveDraft.moves = [];
+                updateCommandText();
+                resetPreviewBoard();
+            } else {
+                let currentValue = commandInput.value;
+                if (currentValue.endsWith('off')) {
+                    currentValue = currentValue.slice(0, -3);
+                    if (keySequenceBuffer.toLowerCase().endsWith('off')) {
+                        keySequenceBuffer = keySequenceBuffer.slice(0, -3);
+                    }
+                } else if (currentValue.endsWith('bar')) {
+                    currentValue = currentValue.slice(0, -3);
+                    if (keySequenceBuffer.toLowerCase().endsWith('bar')) {
+                        keySequenceBuffer = keySequenceBuffer.slice(0, -3);
+                    }
+                } else {
+                    currentValue = currentValue.slice(0, -1);
+                    keySequenceBuffer = keySequenceBuffer.slice(0, -1);
+                }
+                commandInput.value = currentValue;
+                syncPreviewFromCommandText();
+                highlightVirtualKey('backspace');
+                return;
+            }
+        }
+        if (key === 'enter') {
+            event.preventDefault();
+            try {
+                const modal = document.getElementById('mbt-modal-alert');
+                if (modal && modal.style.display === 'flex') {
+                    const buttons = modal.querySelectorAll('button');
+                    const btnOk = buttons[buttons.length - 1];
+                    if (btnOk) {
+                        btnOk.click();
+                        highlightVirtualKey('enter');
+                        return;
+                    }
+                }
+                if (IsItMix === 0) {
+                    if (IsItCube === 0) {
+                        const submitButton = document.getElementById("key-button-submit");
+                        const isSubmitActive = submitButton && !submitButton.disabled;
+                        const form = document.getElementById("command_form");
+                        if (isSubmitActive && form && actionButton.value != TextRetry) {
+                            form.requestSubmit();
+                        } else if (typeof runSimulation === 'function') {
+                            runSimulation();
+                        }
+                    } else if (IsItCube === 1) {
+                        runSimulationcube();
+                    }
+                } else {
+                    if (IsItCube === 0) {
+                        const submitButton = document.getElementById("key-button-submit");
+                        const isSubmitActive = submitButton && !submitButton.disabled;
+                        const form = document.getElementById("command_form");
+                        if (isSubmitActive && form && actionButton.value != TextRetry) {
+                            form.requestSubmit();
+                        } else if (typeof runSimulation === 'function') {
+                            CheckerCubeMix();
+                        }
+                    } else if (IsItCube === 1) {
+                        CheckerCubeMix();;
+                    }
+                }
+            } catch (err) {}
+            highlightVirtualKey('enter');
+            return;
+        }
+        if (key === 'a') {
+            event.preventDefault();
+            (async () => {
+                try {
+                    if (actionButton.value === TextRetry) {
+                        document.querySelector('button[data-key="clear"]').disabled = false;
+                        await sequenceCommand(`set board ${window.positionID}`, SequenceTime);
+                        await sequenceCommand("set turn somebody", SequenceTime);
+                        await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
+                        await sequenceCommand("show board", SequenceTime);
+                        boardReadyForInput = true;
+                        const commandInput = document.getElementById('command_text');
+                        if (commandInput) commandInput.value = '';
+                        moveDraft.from = null;
+                        moveDraft.moves = [];
+                        initDice(finalDice1, finalDice2);
+                        resetPreviewBoard();
+                        updateCommandText();
+                        customplay = 1;
+                        const hintsList = document.getElementById('hintslist');
+                        if (hintsList) hintsList.disabled = true;
+                        const run_anwserSpan2 = document.getElementById("run_anwser");
+                        if (run_anwserSpan2) run_anwserSpan2.innerHTML = TextTurn;
+                        setSubmitMode();
+                    }
+                } catch (err) {}
+                highlightVirtualKey('enter');
+            })();
+            return;
+        }
+        if (allowedNumbers.includes(key) || event.code.startsWith('Numpad')) {
+            keytouch = 0;
+            event.preventDefault();
+            const number = key.match(/[0-9]/) ? key : event.code.replace('Numpad', '');
+            commandInput.value += number;
+            keySequenceBuffer += number;
+            syncPreviewFromCommandText();
+            highlightVirtualKey(number);
+            return;
+        }
+        if (key === 'b') {
+            keytouch = 0;
+            event.preventDefault();
+            commandInput.value += 'bar';
+            keySequenceBuffer += 'bar';
+            syncPreviewFromCommandText();
+            highlightVirtualKey('b');
+            return;
+        }
+        if (key === 'y') {
+            event.preventDefault();
+            const btn1 = document.getElementById('btncube1');
+            if (btn1 && !btn1.disabled) {
+                btn1.click();
+            }
+            return;
+        }
+        if (key === 'n') {
+            event.preventDefault();
+            const btn2 = document.getElementById('btncube2');
+            if (btn2 && !btn2.disabled) {
+                btn2.click();
+            }
+            return;
+        }
+        if (key === 'o') {
+            keytouch = 0;
+            event.preventDefault();
+            commandInput.value += 'off';
+            keySequenceBuffer += 'off';
+            syncPreviewFromCommandText();
+            highlightVirtualKey('o');
+            return;
+        }
+        if (key === 'm') {
+            event.preventDefault();
+            if (dailyCheckInActive) {
+                mbtversion();
+                return;
+            }
+            const btnSubmit = document.getElementById("run_simulation");
+            const btnSimuCube = document.getElementById('run_simulationcube');
+            const isBusy = (btnSubmit && btnSubmit.disabled) || (btnSimuCube && btnSimuCube.disabled);
+            if (isBusy) {
+                return;
+            }
+            mbtversion();
+            return;
+        }
+        const key2 = event.key;
+        const code = event.code;
+        if (key2 === '/' || code === 'NumpadDivide' || key2 === 'Divide') {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            keytouch = 0;
+            commandInput.value += '/';
+            keySequenceBuffer += '/';
+            syncPreviewFromCommandText();
+            highlightVirtualKey('/');
+            return;
+        }
+        if (key === ' ') {
+            keytouch = 0;
+            event.preventDefault();
+            commandInput.value += ' ';
+            keySequenceBuffer = '';
+            syncPreviewFromCommandText();
+            highlightVirtualKey(' ');
+            return;
+        }
+        if (!event.ctrlKey && !event.metaKey) {
+            event.preventDefault();
+        }
+        if (keySequenceBuffer.length > MAX_BUFFER_LENGTH) {
+            keySequenceBuffer = keySequenceBuffer.slice(-MAX_BUFFER_LENGTH);
+        }
+    });
 }
 document.addEventListener('DOMContentLoaded', setupPhysicalKeyboard);
 document.addEventListener('keydown', async (event) => {
-	const activeElement = document.activeElement;
-	if (event.key.toLowerCase() === 'g') {
-		event.preventDefault();
-		const btnGameChecker = document.getElementById('gamelist');
-		const btnGameCube = document.getElementById('gamelistcube');
-		const isBusy = (btnGameChecker && btnGameChecker.disabled) || (btnGameCube && btnGameCube.disabled);
-		if (isBusy) {
-			return;
-		}
-		const activeBtn = (btnGameChecker && !btnGameChecker.disabled) ? btnGameChecker : 
-						  (btnGameCube && !btnGameCube.disabled) ? btnGameCube : null;
-		if (!activeBtn) return;
-		const modal = document.getElementById('gameListModal');
-		if (modal) {
-			if (modal.style.display === 'block') {
-				modal.style.display = 'none';
-			} else {
-				showGameListReport(); 
-			}
-		}
-		return;
-	}
-	if (event.key.toLowerCase() === 'h') {
-		event.preventDefault();
-		const btnChecker = document.getElementById('hintslist');
-		const btnCube = document.getElementById('hintslistcube');
-		const isBusy = (btnChecker && btnChecker.disabled) || (btnCube && btnCube.disabled);
-		if (isBusy) {
-			return;
-		}
-		const activeBtn = (btnChecker && !btnChecker.disabled) ? btnChecker : 
-						  (btnCube && !btnCube.disabled) ? btnCube : null;
-		if (!activeBtn) return;
-		const modal = document.getElementById('hintsListModal');
-		if (modal) {
-			if (modal.style.display === 'block') {
-				modal.style.display = 'none';
-			} else {
-				showhintslist(); 
-			}
-		}
-		return;
-	}
-	if (event.key.toLowerCase() === 'c') {
-		event.preventDefault();
-		const button = document.getElementById('single-gametype-selector');
-		if (button) {
-			const nextType = GAME_TYPES[activeGameType].next;
-			activeGameType = nextType;
-			updateGameTypeButton(button);
-		}
-		return;
-	}
+    const activeElement = document.activeElement;
+    if (event.key.toLowerCase() === 'g') {
+        event.preventDefault();
+        const btnGameChecker = document.getElementById('gamelist');
+        const btnGameCube = document.getElementById('gamelistcube');
+        const isBusy = (btnGameChecker && btnGameChecker.disabled) || (btnGameCube && btnGameCube.disabled);
+        if (isBusy) {
+            return;
+        }
+        const activeBtn = (btnGameChecker && !btnGameChecker.disabled) ? btnGameChecker :
+            (btnGameCube && !btnGameCube.disabled) ? btnGameCube : null;
+        if (!activeBtn) return;
+        const modal = document.getElementById('gameListModal');
+        if (modal) {
+            if (modal.style.display === 'block') {
+                modal.style.display = 'none';
+            } else {
+                showGameListReport();
+            }
+        }
+        return;
+    }
+    if (event.key.toLowerCase() === 'h') {
+        event.preventDefault();
+        const btnChecker = document.getElementById('hintslist');
+        const btnCube = document.getElementById('hintslistcube');
+        const isBusy = (btnChecker && btnChecker.disabled) || (btnCube && btnCube.disabled);
+        if (isBusy) {
+            return;
+        }
+        const activeBtn = (btnChecker && !btnChecker.disabled) ? btnChecker :
+            (btnCube && !btnCube.disabled) ? btnCube : null;
+        if (!activeBtn) return;
+        const modal = document.getElementById('hintsListModal');
+        if (modal) {
+            if (modal.style.display === 'block') {
+                modal.style.display = 'none';
+            } else {
+                showhintslist();
+            }
+        }
+        return;
+    }
+    if (event.key.toLowerCase() === 'c') {
+        event.preventDefault();
+        const button = document.getElementById('single-gametype-selector');
+        if (button) {
+            const nextType = GAME_TYPES[activeGameType].next;
+            activeGameType = nextType;
+            updateGameTypeButton(button);
+        }
+        return;
+    }
 });
 
 
@@ -2009,26 +2168,26 @@ document.addEventListener('keydown', async (event) => {
 // Capture CheckerPlay and Cube
 // *******************************
 function capture() {
-	const sandbox = document.getElementById("capture-sandbox");
-	const boardCanvas = document.getElementById("backgammonBoard");
-	const btn = document.getElementById("screenshots");
-	let CubeOrDice;
-	let TitleCapture;
-	if (!sandbox || !boardCanvas || !btn) return;
-	const originalText = TextScreenshot;
-	const hintsHTML = document.getElementById("hintsListContent").innerHTML;
-	let truncatedHintsHTML = hintsHTML.slice(0, hintsHTML.indexOf("<button"));
-	truncatedHintsHTML = truncatedHintsHTML.replace(/<mark[^>]*>/g, '<mark style="background: transparent !important; text-decoration: underline !important; color: inherit !important;padding: 0 !important; margin: 0 !important;">');	
-	truncatedHintsHTML = truncatedHintsHTML.replace(/\s*<\/mark>/g, '.</mark>');
-	truncatedHintsHTML = truncatedHintsHTML.replace(/<u[^>]*>/g, '<u style="background: transparent !important; text-decoration: none !important; color: inherit !important; opacity:0.5; font-size:18px;">');
-	if ( showprobas === 1 || showprobas === 2 ) {
-		const parts = truncatedHintsHTML.split(/6\./);
-		if (parts.length > 1) {
-			truncatedHintsHTML = parts[0];
-		}
-	}
-	btn.disabled = true;
-	btn.innerHTML = originalText + '<span class=\"dot\">.</span><span class=\"dot\">.</span><span class=\"dot\">.</span>';
+    const sandbox = document.getElementById("capture-sandbox");
+    const boardCanvas = document.getElementById("backgammonBoard");
+    const btn = document.getElementById("screenshots");
+    let CubeOrDice;
+    let TitleCapture;
+    if (!sandbox || !boardCanvas || !btn) return;
+    const originalText = TextScreenshot;
+    const hintsHTML = document.getElementById("hintsListContent").innerHTML;
+    let truncatedHintsHTML = hintsHTML.slice(0, hintsHTML.indexOf("<button"));
+    truncatedHintsHTML = truncatedHintsHTML.replace(/<mark[^>]*>/g, '<mark style="background: transparent !important; text-decoration: underline !important; color: inherit !important;padding: 0 !important; margin: 0 !important;">');
+    truncatedHintsHTML = truncatedHintsHTML.replace(/\s*<\/mark>/g, '.</mark>');
+    truncatedHintsHTML = truncatedHintsHTML.replace(/<u[^>]*>/g, '<u style="background: transparent !important; text-decoration: none !important; color: inherit !important; opacity:0.5; font-size:18px;">');
+    if (showprobas === 1 || showprobas === 2) {
+        const parts = truncatedHintsHTML.split(/6\./);
+        if (parts.length > 1) {
+            truncatedHintsHTML = parts[0];
+        }
+    }
+    btn.disabled = true;
+    btn.innerHTML = originalText + '<span class=\"dot\">.</span><span class=\"dot\">.</span><span class=\"dot\">.</span>';
     let boardImgData;
     let colorBg;
     const isDarkCanvas = boardCanvas.classList.contains('dark-mode-canvas');
@@ -2048,21 +2207,21 @@ function capture() {
     }
     tempCtx.drawImage(boardCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
     boardImgData = tempCanvas.toDataURL("image/png", 1.0);
-	const style = getComputedStyle(document.documentElement);
-	const text = style.getPropertyValue('--color-text').trim();
-	const accent = style.getPropertyValue('--color-accent').trim();
-	const isCounterClockwise = boardCanvas.classList.contains('counter-clockwise');
-	const dice1HTML = document.getElementById("dice1top").innerHTML;
-	const dice2HTML = document.getElementById("dice2top").innerHTML;
-	if ( IsItCube === 0 ) {
-		TitleCapture = "Moves";
-		CubeOrDice = `<span class="dice1" style="height:44px;width:44px;">${dice1HTML}</span><span class="dice2" style="height:44px;width:44px;margin-left:0px;">${dice2HTML}</span>`;
-	} else {
-		TitleCapture = "Decision";
-		CubeOrDice = document.getElementById('cubeMatch').textContent.replace("[", "<br>[").replace(TextMe, "ME");
-		CubeOrDice = `<p style="margin:5px 0 8px 0; font-size:14px; line-height:14px;width:120px; color:${colorBg} !important;background:${accent} !important;padding:3px 4px 4px 4px;border-radius:8px;text-align:center;">${CubeOrDice}</p>`;
-	}
-	sandbox.innerHTML = `
+    const style = getComputedStyle(document.documentElement);
+    const text = style.getPropertyValue('--color-text').trim();
+    const accent = style.getPropertyValue('--color-accent').trim();
+    const isCounterClockwise = boardCanvas.classList.contains('counter-clockwise');
+    const dice1HTML = document.getElementById("dice1top").innerHTML;
+    const dice2HTML = document.getElementById("dice2top").innerHTML;
+    if (IsItCube === 0) {
+        TitleCapture = "Moves";
+        CubeOrDice = `<span class="dice1" style="height:44px;width:44px;">${dice1HTML}</span><span class="dice2" style="height:44px;width:44px;margin-left:0px;">${dice2HTML}</span>`;
+    } else {
+        TitleCapture = "Decision";
+        CubeOrDice = document.getElementById('cubeMatch').textContent.replace("[", "<br>[").replace(TextMe, "ME");
+        CubeOrDice = `<p style="margin:5px 0 8px 0; font-size:14px; line-height:14px;width:120px; color:${colorBg} !important;background:${accent} !important;padding:3px 4px 4px 4px;border-radius:8px;text-align:center;">${CubeOrDice}</p>`;
+    }
+    sandbox.innerHTML = `
 	<div style="width:500px; height:815px; background:${colorBg} !important; color:${text} !important; position:relative; font-family:'Afacad Flux', sans-serif; overflow:hidden; display:flex; flex-direction:column; filter: none !important; opacity: 1 !important;">
 	<header style="width:480px;margin-left:10px;padding:10px 20px 14px 20px; display:flex; justify-content:space-between; align-items:center; background: transparent;font-weight:300;border-bottom: 1px solid ${text};">
 	<div style="font-size:28px;">M<span style="opacity:0.6">inimalist</span> B<span style="opacity:0.6">ackgammon</span> T<span style="opacity:0.6">rainer</span></div>
@@ -2082,25 +2241,29 @@ function capture() {
 	<div style="transform: rotate(-90deg); white-space: nowrap; font-size: 18px; color:${text}; opacity:0.6; font-style: italic; letter-spacing: 1px; transform-origin: center; width: 250px; text-align: right;">https://backgammon-trainer.ovh</div>
 	</div>
 	</div>`;
-	sandbox.style.display = "block";
-	setTimeout(() => {
-		html2canvas(sandbox, {
-			width: 500, height: 815, scale: 2, useCORS: true, backgroundColor: colorBg
-		}).then(canvas => {
-			const link = document.createElement("a");
-			link.href = canvas.toDataURL("image/png");
-			link.download = `Mbt-${new Date().getTime()}.png`;
-			link.click();
-			btn.disabled = false;
-			btn.innerHTML = originalText;
-			sandbox.style.display = "none";
-			sandbox.innerHTML = "";
-		}).catch(err => {
-			btn.disabled = false;
-			btn.innerHTML = originalText;
-			sandbox.style.display = "none";
-		});
-	}, 200);
+    sandbox.style.display = "block";
+    setTimeout(() => {
+        html2canvas(sandbox, {
+            width: 500,
+            height: 815,
+            scale: 2,
+            useCORS: true,
+            backgroundColor: colorBg
+        }).then(canvas => {
+            const link = document.createElement("a");
+            link.href = canvas.toDataURL("image/png");
+            link.download = `Mbt-${new Date().getTime()}.png`;
+            link.click();
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            sandbox.style.display = "none";
+            sandbox.innerHTML = "";
+        }).catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            sandbox.style.display = "none";
+        });
+    }, 200);
 }
 
 // *******************************
@@ -2108,267 +2271,266 @@ function capture() {
 // *******************************
 let hints = [];
 async function shareid(btn) {
-	let shareURL;
-	let contentElement;
-	if ( IsItCube === 0 ) {
-		contentElement = window.positionID;
-		const dice1Value = document.getElementById('dice-1-final').textContent;
-		const dice2Value = document.getElementById('dice-2-final').textContent;
-		shareURL = "https://backgammon-trainer.ovh?" + encodeURIComponent(contentElement) + dice1Value + dice2Value;
-	}
-	else {
-		contentElement = window.positionID;
-		const contentMatch = window.positionMatch;
-		let contentWhat = (what === "double/no double") ? "D" : "T";
-		shareURL = "https://backgammon-trainer.ovh?" + encodeURIComponent(contentMatch) + "." + encodeURIComponent(contentElement) + "." + window.gnubgScore + "," + window.somebodyScore + "." + limitLength + "." + contentWhat;
-	}
-	const shareData = {
-		title: 'Minimalist Backgammon Trainer',
-		text: TextShareID,
-		url: shareURL
-	};
-	const trackShare = (method) => {
-		if (window.goatcounter && window.goatcounter.count) {
-			window.goatcounter.count({
-				path: 'share-' + method,
-				title: 'Position Shared via ' + method,
-				event: true
-			});
-		}
-	};
-	try {
-		if (navigator.share) {
-			trackShare('native');
-			await navigator.share(shareData);
-		} else {
-			if (shareURL && btn) {
-				const originalText = btn.innerText;
-				try {
-					await navigator.clipboard.writeText(shareURL);
-					btn.innerText = URLCopy;
-					trackShare('copy');
-					btn.style.pointerEvents = "none";
-					setTimeout(() => {
-						btn.innerText = originalText;
-						btn.style.pointerEvents = "auto";
-					}, 2000);
-				} catch (err) {
-					btn.innerText = CopyFail;
-					setTimeout(() => {
-						btn.innerText = originalText;
-					}, 2000);
-				}
-			}
-		}
-	} catch (err) { }
+    let shareURL;
+    let contentElement;
+    if (IsItCube === 0) {
+        contentElement = window.positionID;
+        const dice1Value = document.getElementById('dice-1-final').textContent;
+        const dice2Value = document.getElementById('dice-2-final').textContent;
+        shareURL = "https://backgammon-trainer.ovh?" + encodeURIComponent(contentElement) + dice1Value + dice2Value;
+    } else {
+        contentElement = window.positionID;
+        const contentMatch = window.positionMatch;
+        let contentWhat = (what === "double/no double") ? "D" : "T";
+        shareURL = "https://backgammon-trainer.ovh?" + encodeURIComponent(contentMatch) + "." + encodeURIComponent(contentElement) + "." + window.gnubgScore + "," + window.somebodyScore + "." + limitLength + "." + contentWhat;
+    }
+    const shareData = {
+        title: 'Minimalist Backgammon Trainer',
+        text: TextShareID,
+        url: shareURL
+    };
+    const trackShare = (method) => {
+        if (window.goatcounter && window.goatcounter.count) {
+            window.goatcounter.count({
+                path: 'share-' + method,
+                title: 'Position Shared via ' + method,
+                event: true
+            });
+        }
+    };
+    try {
+        if (navigator.share) {
+            trackShare('native');
+            await navigator.share(shareData);
+        } else {
+            if (shareURL && btn) {
+                const originalText = btn.innerText;
+                try {
+                    await navigator.clipboard.writeText(shareURL);
+                    btn.innerText = URLCopy;
+                    trackShare('copy');
+                    btn.style.pointerEvents = "none";
+                    setTimeout(() => {
+                        btn.innerText = originalText;
+                        btn.style.pointerEvents = "auto";
+                    }, 2000);
+                } catch (err) {
+                    btn.innerText = CopyFail;
+                    setTimeout(() => {
+                        btn.innerText = originalText;
+                    }, 2000);
+                }
+            }
+        }
+    } catch (err) {}
 }
-async function PlayShareCP (d1,d2,positionID) {
-	// --- 0. reset touch
-	moveDraft.from = null;
-	moveDraft.moves = [];
-	updateCommandText();
-	// --- 1. reset interface
-	document.getElementById('run_simulation').disabled = true;
-	customplay = 1;
-	document.getElementById('gnubg_log').innerHTML = "";
-	document.getElementById('hintslist').disabled = true;
-	const run_anwserSpan2 = document.getElementById("run_anwser");
-	if (run_anwserSpan2) {
-		run_anwserSpan2.innerHTML = TextWait;
-	}
-	// --- 2. const dé
-	const cDicePlus = parseInt(d1, 10);
-	const cDiceMoins = parseInt(d2, 10);
-	d1 = Math.max(cDicePlus, cDiceMoins);
-	d2 = Math.min(cDicePlus, cDiceMoins);
-	// --- 3. init GNU
-	await sequenceCommand("new game", SequenceTime);
-	await sequenceCommand("copy", SequenceTime);
-	await sequenceCommand("set turn somebody", SequenceTime);
-	await sequenceCommand(`set board ${positionID}`, SequenceTime);
-	if (lastCommandOutput.toLowerCase().includes("illegal position")) {
-		mbtAlert(AlertIDFalse, 0);
-		return;
-	}
-	await sequenceCommand(`set dice ${d1} ${d2}`, SequenceTime);
-	// --- 4. affichage des dés
-	document.getElementById('dice-1-final').innerHTML = d1;
-	document.getElementById('dice-2-final').innerHTML = d2;
-	initDice(d1, d2);
-	updateDiceDisplay('.dice1', d1);
-	updateDiceDisplay('.dice2', d2);
-	// --- 5. hints
-	await sequenceCommand("set evaluation chequerplay evaluation plies " + runplies + " ", SequenceTime);
-	await sequenceCommand("hint 10", SequenceTime);
-	const finalkoOutput = lastCommandOutput;
-	window.lastHintOutput = finalkoOutput;
-	const rawAvailableMoves = parseHintMoves(finalkoOutput);
-	hints = rawAvailableMoves;
-	const hintsSpan = document.getElementById("move_hints");
-	displayMoveHints(rawAvailableMoves);
-	// --- 6. your turn
-	const run_anwserSpan = document.getElementById("run_anwser");
-	if (run_anwserSpan) {
-		run_anwserSpan.innerHTML = TextTurn;
-	}
-	// --- 7. PIP
-	await sequenceCommand("copy", SequenceTime);
-	const finalcopyOutput = lastCommandOutput;
-	window.lastCopyOutput = finalcopyOutput;
-	const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
-	let pipCountsFormatted = "";
-	const match = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-	if (match) {
-		const oCount = match[1];
-		const xCount = match[2];
-		pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
-	}
-	const contentElement2 = document.getElementById('gameListContent');
-	contentElement2.style.fontFamily = '\'Afacad Flux\'';
-	contentElement2.style.whiteSpace = 'pre';
-	contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/>...<br/><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
-	document.getElementById('gamelist').disabled = false;
-	// --- 8. Position Id
-	const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
-	if (positionMatch) {
-		window.positionID = positionMatch[1].trim();
-	}
-	// --- 9. submit actif
-	setSubmitButtonState(false);
-	boardReadyForInput = true;
-	if (!dailyCheckInActive) document.getElementById('run_simulation').disabled = false;
-	// --- 10. vider commande
-	const command_textSpan = document.getElementById("command_text");
-	if (command_textSpan) {
-		command_textSpan.value = "";
-	}
+async function PlayShareCP(d1, d2, positionID) {
+    // --- 0. reset touch
+    moveDraft.from = null;
+    moveDraft.moves = [];
+    updateCommandText();
+    // --- 1. reset interface
+    document.getElementById('run_simulation').disabled = true;
+    customplay = 1;
+    document.getElementById('gnubg_log').innerHTML = "";
+    document.getElementById('hintslist').disabled = true;
+    const run_anwserSpan2 = document.getElementById("run_anwser");
+    if (run_anwserSpan2) {
+        run_anwserSpan2.innerHTML = TextWait;
+    }
+    // --- 2. const dé
+    const cDicePlus = parseInt(d1, 10);
+    const cDiceMoins = parseInt(d2, 10);
+    d1 = Math.max(cDicePlus, cDiceMoins);
+    d2 = Math.min(cDicePlus, cDiceMoins);
+    // --- 3. init GNU
+    await sequenceCommand("new game", SequenceTime);
+    await sequenceCommand("copy", SequenceTime);
+    await sequenceCommand("set turn somebody", SequenceTime);
+    await sequenceCommand(`set board ${positionID}`, SequenceTime);
+    if (lastCommandOutput.toLowerCase().includes("illegal position")) {
+        mbtAlert(AlertIDFalse, 0);
+        return;
+    }
+    await sequenceCommand(`set dice ${d1} ${d2}`, SequenceTime);
+    // --- 4. affichage des dés
+    document.getElementById('dice-1-final').innerHTML = d1;
+    document.getElementById('dice-2-final').innerHTML = d2;
+    initDice(d1, d2);
+    updateDiceDisplay('.dice1', d1);
+    updateDiceDisplay('.dice2', d2);
+    // --- 5. hints
+    await sequenceCommand("set evaluation chequerplay evaluation plies " + runplies + " ", SequenceTime);
+    await sequenceCommand("hint 10", SequenceTime);
+    const finalkoOutput = lastCommandOutput;
+    window.lastHintOutput = finalkoOutput;
+    const rawAvailableMoves = parseHintMoves(finalkoOutput);
+    hints = rawAvailableMoves;
+    const hintsSpan = document.getElementById("move_hints");
+    displayMoveHints(rawAvailableMoves);
+    // --- 6. your turn
+    const run_anwserSpan = document.getElementById("run_anwser");
+    if (run_anwserSpan) {
+        run_anwserSpan.innerHTML = TextTurn;
+    }
+    // --- 7. PIP
+    await sequenceCommand("copy", SequenceTime);
+    const finalcopyOutput = lastCommandOutput;
+    window.lastCopyOutput = finalcopyOutput;
+    const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
+    let pipCountsFormatted = "";
+    const match = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
+    if (match) {
+        const oCount = match[1];
+        const xCount = match[2];
+        pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
+    }
+    const contentElement2 = document.getElementById('gameListContent');
+    contentElement2.style.fontFamily = '\'Afacad Flux\'';
+    contentElement2.style.whiteSpace = 'pre';
+    contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/>...<br/><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
+    document.getElementById('gamelist').disabled = false;
+    // --- 8. Position Id
+    const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
+    if (positionMatch) {
+        window.positionID = positionMatch[1].trim();
+    }
+    // --- 9. submit actif
+    setSubmitButtonState(false);
+    boardReadyForInput = true;
+    if (!dailyCheckInActive) document.getElementById('run_simulation').disabled = false;
+    // --- 10. vider commande
+    const command_textSpan = document.getElementById("command_text");
+    if (command_textSpan) {
+        command_textSpan.value = "";
+    }
 }
 async function PlayShareCube(ShareMatchId, SharePositionId, ShareScoreOponent, ShareScoreCurrent, ShareMatchLenght, ShareWhat) {
-	document.getElementById('run_simulationcube').disabled = true;
-	window.positionMatch = ShareMatchId;
+    document.getElementById('run_simulationcube').disabled = true;
+    window.positionMatch = ShareMatchId;
     window.positionID = SharePositionId;
     window.gnubgScore = ShareScoreOponent;
     window.somebodyScore = ShareScoreCurrent;
     limitLength = ShareMatchLenght;
-	what = ShareWhat === "D" ? "double/no double" : "take/pass";
-	IsItCube = 1;
-	const bouton = document.getElementById("mbt-button");
-	mbtCube();
-	moveDraft.from = null;
-	moveDraft.moves = [];
-	updateCommandText();
-	document.getElementById('mbt-button').disabled = true;
-	document.getElementById('btncube1').disabled = true;
-	document.getElementById('btncube2').disabled = true;
-	document.getElementById('btncube1').classList.remove('selected');
-	document.getElementById('btncube2').classList.remove('selected');
-	document.getElementById('run_simulationcube').disabled = true;
-	document.getElementById('single-match-selector').disabled = true;
-	document.getElementById('gamelistcube').disabled = true;
-	document.getElementById('hintslistcube').disabled = true;
-	document.getElementById('gnubg_log').innerHTML = "";
-	const cube_anwserSpan = document.getElementById("cube_anwser");
-	cube_anwserSpan.innerHTML = TextWait;
-	document.querySelector('#dice1cube i').textContent = '64';
-	customplay = 1;
-	await sequenceCommand("set cube use on", SequenceTime);
-	await sequenceCommand("set beavers 0", SequenceTime);
-	if (ShareMatchLenght === 0 || ShareMatchLenght === "0") {
-		await sequenceCommand("set jacoby on", SequenceTime);
-		await sequenceCommand("new game", SequenceTime);
-		await sequenceCommand(`set matchid ${ShareMatchId}`, SequenceTime);
-		await sequenceCommand(`set board ${SharePositionId}`, SequenceTime);
-	} else {
-		await sequenceCommand("set jacoby off", SequenceTime);
-		await sequenceCommand(`set matchid ${ShareMatchId}`, SequenceTime);
-		await sequenceCommand(`set board ${SharePositionId}`, SequenceTime);
-		await sequenceCommand(`set score ${ShareScoreOponent} ${ShareScoreCurrent}`, SequenceTime);
-		await sequenceCommand("set crawford off", SequenceTime);
-	}
-	await sequenceCommand("set player gnubg human", SequenceTimeMove);
-	await sequenceCommand("set player somebody human", SequenceTimeMove);
-	await sequenceCommand("copy", SequenceTime);
-	if (ShareWhat === "D") {
-		await sequenceCommand("set cube value 1", SequenceTime);
-		await sequenceCommand("set cube center", SequenceTime);
-		await sequenceCommand("set turn somebody", SequenceTime);
-		what = "double/no double";
-	} else {
-		await sequenceCommand("set cube center", SequenceTime);
-		await sequenceCommand("set cube value 1", SequenceTime);
-		await sequenceCommand("set turn gnubg", SequenceTime);
-		await sequenceCommand("double", SequenceTime);
-		what = "take/pass";
-	}
-	await sequenceCommand("hint", SequenceTime);
-	const cubeDatas = lastCommandOutput;
-	const cubeData = parseCubeHint(cubeDatas);
-	cubeDatasHint = formatCubeHint(cubeDatas, what);
-	const lines = cubeDatas.trim().split('\n');
-	const properActionLine = lines[lines.length - 1].toLowerCase();
-	const btn1 = document.getElementById('btncube1');
-	const btn2 = document.getElementById('btncube2');
-	let correctKey = "";
-	let isOptional = properActionLine.includes("optional");
-	if (what === "double/no double") {
-		btn1.textContent = "Double";
-		btn1.dataset.key = "double";
-		btn2.textContent = "No Double";
-		btn2.dataset.key = "nodouble";
-		if (properActionLine.includes("no double") || properActionLine.includes("too good")) {
-			correctKey = "nodouble";
-		} else if (properActionLine.includes("double")) {
-			correctKey = "double";
-		}
-	} else {
-		btn1.textContent = "Take";
-		btn1.dataset.key = "take";
-		btn2.textContent = "Pass";
-		btn2.dataset.key = "pass";
-		document.querySelector('#dice1cube i').textContent = '2';
-		if (properActionLine.includes("pass")) {
-			correctKey = "pass";
-		} else if (properActionLine.includes("take")) {
-			correctKey = "take";
-		}
-	}
-	if (isOptional && what === "double/no double") {
-		btn1.dataset.cubeEquity = "0";
-		btn2.dataset.cubeEquity = "0";
-	} else {
-		btn1.dataset.cubeEquity = (btn1.dataset.key === correctKey) ? "0" : "1";
-		btn2.dataset.cubeEquity = (btn2.dataset.key === correctKey) ? "0" : "1";
-	}
-	document.getElementById("cubeMatch").innerHTML = "GNUbg " + ShareScoreOponent + " - " + ShareScoreCurrent + " " + TextMe + " [" + ShareMatchLenght + "]";
-	document.getElementById('btncube1').disabled = false;
-	document.getElementById('btncube2').disabled = false;
-	document.getElementById('run_simulationcube').disabled = false;
-	document.getElementById('single-match-selector').disabled = false;
-	document.getElementById('gamelistcube').disabled = false;
-	cube_anwserSpan.innerHTML = TextTurnCube;
-	document.getElementById('mbt-button').disabled = false;
-	// --- 7. PIP
-	await sequenceCommand("copy", SequenceTime);
-	const finalcopyOutput = lastCommandOutput;
-	const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
-	let pipCountsFormatted = "";
-	const match = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-	if (match) {
-		const oCount = match[1];
-		const xCount = match[2];
-		pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
-	}
-	const contentElement2 = document.getElementById('gameListContent');
-	contentElement2.style.fontFamily = '\'Afacad Flux\'';
-	contentElement2.style.whiteSpace = 'pre';	
-	contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/>...<br/><button class=\"copygame\" onclick=\"copyGameListContentMatch(this)\">" + CopyMatchId + "</button><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
-	document.getElementById('gamelist').disabled = false;
-	document.getElementById('run_simulationcube').disabled = false;
+    what = ShareWhat === "D" ? "double/no double" : "take/pass";
+    IsItCube = 1;
+    const bouton = document.getElementById("mbt-button");
+    mbtCube();
+    moveDraft.from = null;
+    moveDraft.moves = [];
+    updateCommandText();
+    document.getElementById('mbt-button').disabled = true;
+    document.getElementById('btncube1').disabled = true;
+    document.getElementById('btncube2').disabled = true;
+    document.getElementById('btncube1').classList.remove('selected');
+    document.getElementById('btncube2').classList.remove('selected');
+    document.getElementById('run_simulationcube').disabled = true;
+    document.getElementById('single-match-selector').disabled = true;
+    document.getElementById('gamelistcube').disabled = true;
+    document.getElementById('hintslistcube').disabled = true;
+    document.getElementById('gnubg_log').innerHTML = "";
+    const cube_anwserSpan = document.getElementById("cube_anwser");
+    cube_anwserSpan.innerHTML = TextWait;
+    document.querySelector('#dice1cube i').textContent = '64';
+    customplay = 1;
+    await sequenceCommand("set cube use on", SequenceTime);
+    await sequenceCommand("set beavers 0", SequenceTime);
+    if (ShareMatchLenght === 0 || ShareMatchLenght === "0") {
+        await sequenceCommand("set jacoby on", SequenceTime);
+        await sequenceCommand("new game", SequenceTime);
+        await sequenceCommand(`set matchid ${ShareMatchId}`, SequenceTime);
+        await sequenceCommand(`set board ${SharePositionId}`, SequenceTime);
+    } else {
+        await sequenceCommand("set jacoby off", SequenceTime);
+        await sequenceCommand(`set matchid ${ShareMatchId}`, SequenceTime);
+        await sequenceCommand(`set board ${SharePositionId}`, SequenceTime);
+        await sequenceCommand(`set score ${ShareScoreOponent} ${ShareScoreCurrent}`, SequenceTime);
+        await sequenceCommand("set crawford off", SequenceTime);
+    }
+    await sequenceCommand("set player gnubg human", SequenceTimeMove);
+    await sequenceCommand("set player somebody human", SequenceTimeMove);
+    await sequenceCommand("copy", SequenceTime);
+    if (ShareWhat === "D") {
+        await sequenceCommand("set cube value 1", SequenceTime);
+        await sequenceCommand("set cube center", SequenceTime);
+        await sequenceCommand("set turn somebody", SequenceTime);
+        what = "double/no double";
+    } else {
+        await sequenceCommand("set cube center", SequenceTime);
+        await sequenceCommand("set cube value 1", SequenceTime);
+        await sequenceCommand("set turn gnubg", SequenceTime);
+        await sequenceCommand("double", SequenceTime);
+        what = "take/pass";
+    }
+    await sequenceCommand("hint", SequenceTime);
+    const cubeDatas = lastCommandOutput;
+    const cubeData = parseCubeHint(cubeDatas);
+    cubeDatasHint = formatCubeHint(cubeDatas, what);
+    const lines = cubeDatas.trim().split('\n');
+    const properActionLine = lines[lines.length - 1].toLowerCase();
+    const btn1 = document.getElementById('btncube1');
+    const btn2 = document.getElementById('btncube2');
+    let correctKey = "";
+    let isOptional = properActionLine.includes("optional");
+    if (what === "double/no double") {
+        btn1.textContent = "Double";
+        btn1.dataset.key = "double";
+        btn2.textContent = "No Double";
+        btn2.dataset.key = "nodouble";
+        if (properActionLine.includes("no double") || properActionLine.includes("too good")) {
+            correctKey = "nodouble";
+        } else if (properActionLine.includes("double")) {
+            correctKey = "double";
+        }
+    } else {
+        btn1.textContent = "Take";
+        btn1.dataset.key = "take";
+        btn2.textContent = "Pass";
+        btn2.dataset.key = "pass";
+        document.querySelector('#dice1cube i').textContent = '2';
+        if (properActionLine.includes("pass")) {
+            correctKey = "pass";
+        } else if (properActionLine.includes("take")) {
+            correctKey = "take";
+        }
+    }
+    if (isOptional && what === "double/no double") {
+        btn1.dataset.cubeEquity = "0";
+        btn2.dataset.cubeEquity = "0";
+    } else {
+        btn1.dataset.cubeEquity = (btn1.dataset.key === correctKey) ? "0" : "1";
+        btn2.dataset.cubeEquity = (btn2.dataset.key === correctKey) ? "0" : "1";
+    }
+    document.getElementById("cubeMatch").innerHTML = "GNUbg " + ShareScoreOponent + " - " + ShareScoreCurrent + " " + TextMe + " [" + ShareMatchLenght + "]";
+    document.getElementById('btncube1').disabled = false;
+    document.getElementById('btncube2').disabled = false;
+    document.getElementById('run_simulationcube').disabled = false;
+    document.getElementById('single-match-selector').disabled = false;
+    document.getElementById('gamelistcube').disabled = false;
+    cube_anwserSpan.innerHTML = TextTurnCube;
+    document.getElementById('mbt-button').disabled = false;
+    // --- 7. PIP
+    await sequenceCommand("copy", SequenceTime);
+    const finalcopyOutput = lastCommandOutput;
+    const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
+    let pipCountsFormatted = "";
+    const match = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
+    if (match) {
+        const oCount = match[1];
+        const xCount = match[2];
+        pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
+    }
+    const contentElement2 = document.getElementById('gameListContent');
+    contentElement2.style.fontFamily = '\'Afacad Flux\'';
+    contentElement2.style.whiteSpace = 'pre';
+    contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/>...<br/><button class=\"copygame\" onclick=\"copyGameListContentMatch(this)\">" + CopyMatchId + "</button><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
+    document.getElementById('gamelist').disabled = false;
+    document.getElementById('run_simulationcube').disabled = false;
 }
 window.shareposition = function(fullID) {
-	if (!fullID) return;
-	const cleanID = decodeURIComponent(fullID).replace(/^\?/, '').trim();
-	const regexChecker = /^[A-Za-z0-9+/]{8,14}\d{2}$/;
+    if (!fullID) return;
+    const cleanID = decodeURIComponent(fullID).replace(/^\?/, '').trim();
+    const regexChecker = /^[A-Za-z0-9+/]{8,14}\d{2}$/;
     const regexCube = /^[A-Za-z0-9+/]{8,14}\.[A-Za-z0-9+/]{8,14}\.(?:1[01]|[0-9]),(?:1[01]|[0-9])\.(?:1[01]|[0-9])\.[DT]$/;
     let formatValide = false;
     if (regexChecker.test(cleanID)) {
@@ -2380,45 +2542,45 @@ window.shareposition = function(fullID) {
         mbtAlert(AlertIDFalse, 0);
         return;
     }
-	const lastChar = cleanID.slice(-1);
-	const secondLastChar = cleanID.slice(-2, -1);
-	const isDiceFormat = /^[1-6]$/.test(lastChar) && /^[1-6]$/.test(secondLastChar);
-	if (!isDiceFormat) {
-		try {
-			const segments = cleanID.split('.');
-			if (segments.length >= 4) {
-				const ShareMatchId      = segments[0];
-				const SharePositionId   = segments[1];
-				const ShareScoreOponent = parseInt(segments[2].split(',')[0]);
-				const ShareScoreCurrent = parseInt(segments[2].split(',')[1]);
-				const ShareMatchLenght  = parseInt(segments[3]);
-				const ShareWhat         = segments[4];
-				let bouton = document.getElementById("mbt-button");
-				bouton.innerHTML = "64";
-				bouton.dataset.state = "64";
-				PlayShareCube(ShareMatchId, SharePositionId, ShareScoreOponent, ShareScoreCurrent, ShareMatchLenght, ShareWhat);
-			} else {
-				mbtAlert(AlertIDFalse, 0);
-			}
-		} catch (e) {
-			mbtAlert(AlertIDFalse, 0);
-		}
-	} else {
-		try {
-			const d2 = lastChar;
-			const d1 = secondLastChar;
-			finalDice1 = parseInt(d1);
-			finalDice2 = parseInt(d2);
-			const positionID = cleanID.slice(0, -2);
-			if (positionID.length > 5) {
-				PlayShareCP(d1, d2, positionID);
-			} else {
-				mbtAlert(AlertIDFalse, 0);
-			}
-		} catch (e) {
-			mbtAlert(AlertIDFalse, 0);
-		}
-	}
+    const lastChar = cleanID.slice(-1);
+    const secondLastChar = cleanID.slice(-2, -1);
+    const isDiceFormat = /^[1-6]$/.test(lastChar) && /^[1-6]$/.test(secondLastChar);
+    if (!isDiceFormat) {
+        try {
+            const segments = cleanID.split('.');
+            if (segments.length >= 4) {
+                const ShareMatchId = segments[0];
+                const SharePositionId = segments[1];
+                const ShareScoreOponent = parseInt(segments[2].split(',')[0]);
+                const ShareScoreCurrent = parseInt(segments[2].split(',')[1]);
+                const ShareMatchLenght = parseInt(segments[3]);
+                const ShareWhat = segments[4];
+                let bouton = document.getElementById("mbt-button");
+                bouton.innerHTML = "64";
+                bouton.dataset.state = "64";
+                PlayShareCube(ShareMatchId, SharePositionId, ShareScoreOponent, ShareScoreCurrent, ShareMatchLenght, ShareWhat);
+            } else {
+                mbtAlert(AlertIDFalse, 0);
+            }
+        } catch (e) {
+            mbtAlert(AlertIDFalse, 0);
+        }
+    } else {
+        try {
+            const d2 = lastChar;
+            const d1 = secondLastChar;
+            finalDice1 = parseInt(d1);
+            finalDice2 = parseInt(d2);
+            const positionID = cleanID.slice(0, -2);
+            if (positionID.length > 5) {
+                PlayShareCP(d1, d2, positionID);
+            } else {
+                mbtAlert(AlertIDFalse, 0);
+            }
+        } catch (e) {
+            mbtAlert(AlertIDFalse, 0);
+        }
+    }
 };
 
 
@@ -2431,6 +2593,7 @@ window.shareposition = function(fullID) {
 // ************
 const STATS_KEY = 'backgammonRankStats';
 const MAX_RATING_SLOT = 80;
+
 function getInitialStats() {
     const createNewStatsObject = () => ({
         totalRunsPlayed: 0,
@@ -2439,32 +2602,77 @@ function getInitialStats() {
         equityLossCount: 0,
         totalrunplayedblunder: 0,
         amountblunder: 0,
-		errorCategories: {
-		  "Best move":                    { count: 0, subs: {} },
-		  "Minor optimization":           { count: 0, subs: {} },
-		  "Safety error":                 { count: 0, subs: {} },
-		  "Missed attacking opportunity": { count: 0, subs: {} },
-		  "Structural miss":              { count: 0, subs: {} },
-		  "Racing inefficiency":          { count: 0, subs: {} },
-		  "Passive error":                { count: 0, subs: {} },
-		  "Positional mis-evaluation":    { count: 0, subs: {} },
-		}
+        errorCategories: {
+            "Best move": {
+                count: 0,
+                subs: {}
+            },
+            "Minor optimization": {
+                count: 0,
+                subs: {}
+            },
+            "Safety error": {
+                count: 0,
+                subs: {}
+            },
+            "Missed attacking opportunity": {
+                count: 0,
+                subs: {}
+            },
+            "Structural miss": {
+                count: 0,
+                subs: {}
+            },
+            "Racing inefficiency": {
+                count: 0,
+                subs: {}
+            },
+            "Passive error": {
+                count: 0,
+                subs: {}
+            },
+            "Positional mis-evaluation": {
+                count: 0,
+                subs: {}
+            },
+        }
     });
     const createNewCubeStatsObject = () => ({
-        doubleTotal: 0, doubleCorrect: 0,
-        noDoubleTotal: 0, noDoubleCorrect: 0,
-        takeTotal: 0, takeCorrect: 0,
-        passTotal: 0, passCorrect: 0,
-        equityLossDoubleAvg: 0, equityLossDoubleCount: 0,
-        equityLossTakeAvg: 0, equityLossTakeCount: 0,
+        doubleTotal: 0,
+        doubleCorrect: 0,
+        noDoubleTotal: 0,
+        noDoubleCorrect: 0,
+        takeTotal: 0,
+        takeCorrect: 0,
+        passTotal: 0,
+        passCorrect: 0,
+        equityLossDoubleAvg: 0,
+        equityLossDoubleCount: 0,
+        equityLossTakeAvg: 0,
+        equityLossTakeCount: 0,
         cubeBlunderCount: 0,
         cubeBlunderTotal: 0,
         cubeErrorCategories: {
-            "Minor cube optimization":    { count: 0, subs: {} },
-            "Double window error":        { count: 0, subs: {} },
-            "Take/Pass error":            { count: 0, subs: {} },
-            "Evaluation error":           { count: 0, subs: {} },
-            "Match score error":          { count: 0, subs: {} }
+            "Minor cube optimization": {
+                count: 0,
+                subs: {}
+            },
+            "Double window error": {
+                count: 0,
+                subs: {}
+            },
+            "Take/Pass error": {
+                count: 0,
+                subs: {}
+            },
+            "Evaluation error": {
+                count: 0,
+                subs: {}
+            },
+            "Match score error": {
+                count: 0,
+                subs: {}
+            }
         }
     });
     return {
@@ -2486,6 +2694,7 @@ function getInitialStats() {
 }
 let percentBef = "";
 let percentAft = "%";
+
 function displayStats() {
     const statsid = document.getElementById("stats");
     const statscubeid = document.getElementById("statscube");
@@ -2499,79 +2708,111 @@ function displayStats() {
     }
     const storedLang = localStorage.getItem('langPref');
     if (storedLang && ['tr'].includes(storedLang.toLowerCase())) {
-      percentBef = "%";
-      percentAft = "";
+        percentBef = "%";
+        percentAft = "";
     }
     // --- CHECKERPLAY ---
     if (statsid) {
-		let html = "<br/>";
-		const CAT_KEYS = [
-		  "Best move", "Minor optimization", "Safety error",
-		  "Missed attacking opportunity", "Structural miss",
-		  "Racing inefficiency", "Passive error", "Positional mis-evaluation"
-		];
-		const globalCats = {};
-		CAT_KEYS.forEach(k => globalCats[k] = { count: 0, subs: {} });
-		["opening","middle","bearoff"].forEach(phase => {
-		  const ec = (stats[phase] && stats[phase].errorCategories) || {};
-		  CAT_KEYS.forEach(k => {
-			  if (ec[k]) {
-				  globalCats[k].count += ec[k].count || 0;
-				  Object.entries(ec[k].subs || {}).forEach(([sub, cnt]) => {
-					  globalCats[k].subs[sub] = (globalCats[k].subs[sub] || 0) + cnt;
-				  });
-			  }
-		  });
-		});
-		const totalCatMoves = CAT_KEYS.reduce((s,k) => s + globalCats[k].count, 0);
-		if (totalCatMoves > 0) {
-		  html += "<h4>" + AnalTitle + "</h4>";
-		  CAT_KEYS.filter(k => k !== "Best move" && k !== "Positional mis-evaluation").forEach(k => {
-			  const cnt  = globalCats[k].count;
-			  const pct  = ((cnt / totalCatMoves) * 100).toFixed(1);
-			  const subs = globalCats[k].subs;
-			  const subEntries = Object.entries(subs).sort((a,b) => b[1]-a[1]);
-			  const wordingMap2 = {
-					"Slight positional adjustment": AnalSub1,
-					"Major strategic error": AnalSub2,
-					"Gives up initiative / Overly cautious": AnalSub3,
-					"Unnecessary blot": AnalSub4,
-					"Vulnerable to hit": AnalSub5,
-					"Missed obvious hit": AnalSub6,
-					"Passive in dynamic position": AnalSub7,
-					"Breaks prime": AnalSub8,
-					"Missed point consolidation": AnalSub9,
-					"Loss of defensive point": AnalSub10,
-					"Non-optimal pip gain": AnalSub11,
-					"Slight pip adjustment": AnalSub12,
-					"Equivalent move": AnalSub13,
-					"Significant pip loss": AnalSub14,
-					"Inefficient bearing off": AnalSub15,
-					"Missed tactical hit": AnalSub16,
-					"Loss of timing": AnalSub17,
-					"Loss of containment": AnalSub18,
-					"Suboptimal hit / Wrong target": AnalSub19,
-					"Failed escape / Loss of anchor": AnalSub20,
-					"Missed prime consolidation": AnalSub21,
-					"Loss of structural point": AnalSub22,
-					"Missed attacking opportunity": AnalSub23
-				};
-				const subDetail = subEntries.length > 0
-					? subEntries.map(([s, c]) => {
-						const sp = ((c / cnt) * 100).toFixed(1);
-						const translatedSub = wordingMap2[s] || s; 
-						return `• ${translatedSub}: ${c} (${percentBef}${sp}${percentAft})`;
-					}).join('\n')
-					: "";
-			  if ( k === "Minor optimization" ) { k = AnalCat1; }
-			  else if ( k === "Safety error" ) { k = AnalCat2; }
-			  else if ( k === "Missed attacking opportunity" ) { k = AnalCat3; }
-			  else if ( k === "Structural miss" ) { k = AnalCat4; }
-			  else if ( k === "Racing inefficiency" ) { k = AnalCat5; }
-			  else if ( k === "Passive error" ) { k = AnalCat6; }
-			  else if ( k === "Positional mis-evaluation" ) { k = AnalCat7; }
-			  const alertMsg = `${k}: ${cnt} (${percentBef}${pct}${percentAft})\n\n${subDetail}`;
-			  html += `<div style="display:flex;align-items:center;gap:6px;margin:4px 0;">
+        let html = "<br/>";
+        const CAT_KEYS = [
+            "Best move", "Minor optimization", "Safety error",
+            "Missed attacking opportunity", "Structural miss",
+            "Racing inefficiency", "Passive error", "Positional mis-evaluation"
+        ];
+        const globalCats = {};
+        CAT_KEYS.forEach(k => globalCats[k] = {
+            count: 0,
+            subs: {}
+        });
+        ["opening", "middle", "bearoff"].forEach(phase => {
+            const ec = (stats[phase] && stats[phase].errorCategories) || {};
+            CAT_KEYS.forEach(k => {
+                if (ec[k]) {
+                    globalCats[k].count += ec[k].count || 0;
+                    Object.entries(ec[k].subs || {}).forEach(([sub, cnt]) => {
+                        globalCats[k].subs[sub] = (globalCats[k].subs[sub] || 0) + cnt;
+                    });
+                }
+            });
+        });
+        const totalCatMoves = CAT_KEYS.reduce((s, k) => s + globalCats[k].count, 0);
+        if (totalCatMoves > 0) {
+            html += "<h4>" + AnalTitle + "</h4>";
+            CAT_KEYS.filter(k => k !== "Best move" && k !== "Positional mis-evaluation").forEach(k => {
+                const cnt = globalCats[k].count;
+                const pct = ((cnt / totalCatMoves) * 100).toFixed(1);
+                const subs = globalCats[k].subs;
+                const subEntries = Object.entries(subs).sort((a, b) => b[1] - a[1]);
+                const wordingMap2 = {
+                    "Slight positional adjustment": AnalSub1,
+                    "Major strategic error": AnalSub2,
+                    "Gives up initiative / Overly cautious": AnalSub3,
+                    "Unnecessary blot": AnalSub4,
+                    "Vulnerable to hit": AnalSub5,
+                    "Missed obvious hit": AnalSub6,
+                    "Passive in dynamic position": AnalSub7,
+                    "Breaks prime": AnalSub8,
+                    "Missed point consolidation": AnalSub9,
+                    "Loss of defensive point": AnalSub10,
+                    "Non-optimal pip gain": AnalSub11,
+                    "Slight pip adjustment": AnalSub12,
+                    "Equivalent move": AnalSub13,
+                    "Significant pip loss": AnalSub14,
+                    "Inefficient bearing off": AnalSub15,
+                    "Missed tactical hit": AnalSub16,
+                    "Loss of timing": AnalSub17,
+                    "Loss of containment": AnalSub18,
+                    "Suboptimal hit / Wrong target": AnalSub19,
+                    "Failed escape / Loss of anchor": AnalSub20,
+                    "Missed prime consolidation": AnalSub21,
+                    "Loss of structural point": AnalSub22,
+                    "Missed attacking opportunity": AnalSub23,
+                    "Suboptimal hit / Incomplete attack": AnalSub24,
+                    "Preserves prime structure": AnalSub25,
+                    "Preserves key structure": AnalSub26,
+                    "Builds the prime": AnalSub27,
+                    "Builds the key point": AnalSub28,
+                    "Secures the anchor": AnalSub29,
+                    "Escapes safely": AnalSub30,
+                    "Plays it safe": AnalSub31,
+                    "Avoids unnecessary risk": AnalSub32,
+                    "Seizes the attack": AnalSub33,
+                    "Finds the right target": AnalSub34,
+                    "Completes the attack": AnalSub35,
+                    "Maximizes racing efficiency": AnalSub36,
+                    "Optimal bear-off": AnalSub37,
+                    "Maintains containment": AnalSub38,
+                    "Preserves timing": AnalSub39,
+                    "Seizes the initiative": AnalSub40,
+                    "Reads the position correctly": AnalSub41,
+                    "No single dominant reason — just the best overall balance": AnalSub42,
+                    "Solid all-round choice": AnalSub43,
+                    "Too few alternatives to draw a clear lesson from": AnalSub44
+                };
+                const subDetail = subEntries.length > 0 ?
+                    subEntries.map(([s, c]) => {
+                        const sp = ((c / cnt) * 100).toFixed(1);
+                        const translatedSub = wordingMap2[s] || s;
+                        return `• ${translatedSub}: ${c} (${percentBef}${sp}${percentAft})`;
+                    }).join('\n') :
+                    "";
+                if (k === "Minor optimization") {
+                    k = AnalCat1;
+                } else if (k === "Safety error") {
+                    k = AnalCat2;
+                } else if (k === "Missed attacking opportunity") {
+                    k = AnalCat3;
+                } else if (k === "Structural miss") {
+                    k = AnalCat4;
+                } else if (k === "Racing inefficiency") {
+                    k = AnalCat5;
+                } else if (k === "Passive error") {
+                    k = AnalCat6;
+                } else if (k === "Positional mis-evaluation") {
+                    k = AnalCat7;
+                }
+                const alertMsg = `${k}: ${cnt} (${percentBef}${pct}${percentAft})\n\n${subDetail}`;
+                html += `<div style="display:flex;align-items:center;gap:6px;margin:4px 0;">
 				  <span style="min-width:250px;">${k}</span>
 				  <div style="flex:1;background:#eee;border-radius:4px;height:12px;">
 					  <div style="width:${pct}%;background:var(--color-medium);height:12px;border-radius:4px;
@@ -2585,10 +2826,19 @@ function displayStats() {
 						  .replace(/\s*\n\s*/g, "\\n")
 						}', 0)">+</span>
 			  </div>`;
-		  });
-		  html += "<br/>";
-		}
-        const categories = [{ key: "opening", title: "1. " + TypeOpen }, { key: "middle", title: "2. " + TypeMid }, { key: "bearoff", title: "3. " + TypeEnd }];
+            });
+            html += "<br/>";
+        }
+        const categories = [{
+            key: "opening",
+            title: "1. " + TypeOpen
+        }, {
+            key: "middle",
+            title: "2. " + TypeMid
+        }, {
+            key: "bearoff",
+            title: "3. " + TypeEnd
+        }];
         categories.forEach(cat => {
             if (!stats[cat.key]) stats[cat.key] = getInitialStats()[cat.key];
             const cs = stats[cat.key];
@@ -2613,8 +2863,11 @@ function displayStats() {
             "Take/Pass error", "Evaluation error", "Match score error"
         ];
         const globalCubeCats = {};
-        CUBE_CAT_KEYS.forEach(k => globalCubeCats[k] = { count: 0, subs: {} });
-        ["money","match5","match11"].forEach(phase => {
+        CUBE_CAT_KEYS.forEach(k => globalCubeCats[k] = {
+            count: 0,
+            subs: {}
+        });
+        ["money", "match5", "match11"].forEach(phase => {
             const ec = (stats[phase] && stats[phase].cubeErrorCategories) || {};
             CUBE_CAT_KEYS.forEach(k => {
                 if (ec[k]) {
@@ -2625,44 +2878,62 @@ function displayStats() {
                 }
             });
         });
-        const totalCubeCatMoves = CUBE_CAT_KEYS.reduce((s,k) => s + globalCubeCats[k].count, 0);
+        const totalCubeCatMoves = CUBE_CAT_KEYS.reduce((s, k) => s + globalCubeCats[k].count, 0);
         if (totalCubeCatMoves > 0) {
             htmlCube += "<h4>" + AnalCubeTitleGlobal + "</h4>";
-            CUBE_CAT_KEYS.filter(k => k !== "Evaluation error" ).forEach(k => {
-                const cnt  = globalCubeCats[k].count;
-                const pct  = ((cnt / totalCubeCatMoves) * 100).toFixed(1);
+            CUBE_CAT_KEYS.filter(k => k !== "Evaluation error").forEach(k => {
+                const cnt = globalCubeCats[k].count;
+                const pct = ((cnt / totalCubeCatMoves) * 100).toFixed(1);
                 const subs = globalCubeCats[k].subs;
-                const subEntries = Object.entries(subs).sort((a,b) => b[1]-a[1]);
+                const subEntries = Object.entries(subs).sort((a, b) => b[1] - a[1]);
                 const wordingMapCube = {
-                    "Borderline decision":                     AnalCubeSub1,
-                    "Slight timing issue":                     AnalCubeSub2,
-                    "Dead Cube misread":                        AnalCubeSub3,
-                    "Post-Crawford missed mandatory double":          AnalCubeSub4,
-                    "Gammon-Go tactical misread":                         AnalCubeSub5,
-                    "Gammon-Save defensive misread":                         AnalCubeSub6,
-                    "Wrong match point take/pass adjustment":                 AnalCubeSub7,
-                    "Missed too good":                           AnalCubeSub8,
-                    "Premature double":                       AnalCubeSub9,
-                    "Late double":            AnalCubeSub10,
-                    "Missed double / Loss of market":                 AnalCubeSub11,
-                    "Wrong gammon evaluation":                   AnalCubeSub12,
-                    "Too bold take":                  AnalCubeSub13,
-                    "Gammon fear":                 AnalCubeSub14,
-                    "Too cautious pass":                  AnalCubeSub15
+                    "Borderline decision": AnalCubeSub1,
+                    "Slight timing issue": AnalCubeSub2,
+                    "Dead Cube misread": AnalCubeSub3,
+                    "Post-Crawford missed mandatory double": AnalCubeSub4,
+                    "Gammon-Go tactical misread": AnalCubeSub5,
+                    "Gammon-Save defensive misread": AnalCubeSub6,
+                    "Wrong match point take/pass adjustment": AnalCubeSub7,
+                    "Missed too good": AnalCubeSub8,
+                    "Premature double": AnalCubeSub9,
+                    "Late double": AnalCubeSub10,
+                    "Missed double / Loss of market": AnalCubeSub11,
+                    "Wrong gammon evaluation": AnalCubeSub12,
+                    "Too bold take": AnalCubeSub13,
+                    "Gammon fear": AnalCubeSub14,
+                    "Too cautious pass": AnalCubeSub15,
+                    "Doubled into too good position": AnalCubeSub16,
+                    "Crawford rule misapplication": AnalCubeSub17,
+                    "Waits for the right moment": AnalCubeSub18,
+                    "Seizes the market window": AnalCubeSub19,
+                    "Doubles at the right time": AnalCubeSub20,
+                    "Doubles before it's too good": AnalCubeSub21,
+                    "Holds the cube to play for more": AnalCubeSub22,
+                    "Reads the match score correctly": AnalCubeSub23,
+                    "Applies the post-Crawford rule correctly": AnalCubeSub24,
+                    "Respects the Crawford rule": AnalCubeSub25,
+                    "Reads the gammon-go situation correctly": AnalCubeSub26,
+                    "Plays the gammon-save correctly": AnalCubeSub27,
+                    "Adjusts correctly for the match score": AnalCubeSub28,
+                    "Takes only when justified": AnalCubeSub29,
+                    "Takes the calculated risk": AnalCubeSub30,
+                    "Doesn't overweight gammon risk": AnalCubeSub31,
+                    "Evaluates gammon chances correctly": AnalCubeSub32,
+                    "No clear-cut reason — just the soundest decision": AnalCubeSub33
                 };
-                const subDetail = subEntries.length > 0
-                    ? subEntries.map(([s, c]) => {
+                const subDetail = subEntries.length > 0 ?
+                    subEntries.map(([s, c]) => {
                         const sp = ((c / cnt) * 100).toFixed(1);
                         const translatedSub = wordingMapCube[s] || s;
                         return `• ${translatedSub}: ${c} (${percentBef}${sp}${percentAft})`;
-                    }).join('\n')
-                    : "";
+                    }).join('\n') :
+                    "";
                 let kDisplay = k;
-                if (k === "Minor cube optimization")    kDisplay = AnalCubeCat1;
-                else if (k === "Double window error")   kDisplay = AnalCubeCat2;
-                else if (k === "Take/Pass error")       kDisplay = AnalCubeCat3;
-                else if (k === "Evaluation error")      kDisplay = AnalCubeCat4;
-                else if (k === "Match score error")     kDisplay = AnalCubeCat5;
+                if (k === "Minor cube optimization") kDisplay = AnalCubeCat1;
+                else if (k === "Double window error") kDisplay = AnalCubeCat2;
+                else if (k === "Take/Pass error") kDisplay = AnalCubeCat3;
+                else if (k === "Evaluation error") kDisplay = AnalCubeCat4;
+                else if (k === "Match score error") kDisplay = AnalCubeCat5;
                 const alertMsg = `${kDisplay}: ${cnt} (${percentBef}${pct}${percentAft})\n\n${subDetail}`;
                 htmlCube += `<div style="display:flex;align-items:center;gap:6px;margin:4px 0;">
                     <span style="min-width:250px;">${kDisplay}</span>
@@ -2681,7 +2952,16 @@ function displayStats() {
             });
             htmlCube += "<br/>";
         }
-        const cubeCategories = [{ key: "money", title: "1. " + TextMatchMG }, { key: "match5", title: "2. " + TextMatch5P }, { key: "match11", title: "3. " + TextMatch11P }];
+        const cubeCategories = [{
+            key: "money",
+            title: "1. " + TextMatchMG
+        }, {
+            key: "match5",
+            title: "2. " + TextMatch5P
+        }, {
+            key: "match11",
+            title: "3. " + TextMatch11P
+        }];
         cubeCategories.forEach(cat => {
             if (!stats[cat.key]) stats[cat.key] = getInitialStats()[cat.key];
             const cs = stats[cat.key];
@@ -2696,14 +2976,29 @@ function displayStats() {
             htmlCube += "Take/Pass: <strong>" + (cs.equityLossTakeAvg || 0).toFixed(3) + "</strong><br/>";
             htmlCube += "Blunders: <strong>" + percentBef + bPct + percentAft + "</strong></p>";
             htmlCube += "<table><thead><tr><th style=\"border:none\"></th><th>" + TextCorrect + "</th><th>" + TextFalse + "</th></tr></thead><tbody>";
-            [
-                { label: "Double", tot: cs.doubleTotal || 0, corr: cs.doubleCorrect || 0 },
-                { label: "No Double", tot: cs.noDoubleTotal || 0, corr: cs.noDoubleCorrect || 0 },
-                { label: "Take", tot: cs.takeTotal || 0, corr: cs.takeCorrect || 0 },
-                { label: "Pass", tot: cs.passTotal || 0, corr: cs.passCorrect || 0 }
+            [{
+                    label: "Double",
+                    tot: cs.doubleTotal || 0,
+                    corr: cs.doubleCorrect || 0
+                },
+                {
+                    label: "No Double",
+                    tot: cs.noDoubleTotal || 0,
+                    corr: cs.noDoubleCorrect || 0
+                },
+                {
+                    label: "Take",
+                    tot: cs.takeTotal || 0,
+                    corr: cs.takeCorrect || 0
+                },
+                {
+                    label: "Pass",
+                    tot: cs.passTotal || 0,
+                    corr: cs.passCorrect || 0
+                }
             ].forEach(row => {
                 let falesCount = row.tot - row.corr;
-                htmlCube += "<tr><td>" + row.label + "</td><td>" + row.corr + " (" + percentBef + getPct(row.corr, row.tot) + percentAft + ")</td><td>" + falesCount + " (" + percentBef +  getPct(falesCount, row.tot) + percentAft + ")</td></tr>";
+                htmlCube += "<tr><td>" + row.label + "</td><td>" + row.corr + " (" + percentBef + getPct(row.corr, row.tot) + percentAft + ")</td><td>" + falesCount + " (" + percentBef + getPct(falesCount, row.tot) + percentAft + ")</td></tr>";
             });
             htmlCube += "</tbody></table>";
         });
@@ -2713,6 +3008,7 @@ function displayStats() {
     displayBlunders();
     updateBlunderBadge();
 }
+
 function updateStats(userRank, gameTypeKey, equityLossValue, isCube = false) {
     let finalKey = gameTypeKey;
     if (isCube) {
@@ -2755,21 +3051,27 @@ function updateStats(userRank, gameTypeKey, equityLossValue, isCube = false) {
         if (isBlunder) cs.amountblunder++;
         let index = (userRank >= 1 && userRank <= 10) ? userRank - 1 : 10;
         cs.rankCounts[index]++;
-		if (!isCube && window.lastErrorClassification) {
-		  const { main, sub } = window.lastErrorClassification;
-		  if (!cs.errorCategories) cs.errorCategories = {};
-		  if (!cs.errorCategories[main]) {
-			  cs.errorCategories[main] = { count: 0, subs: {} };
-		  }
-		  cs.errorCategories[main].count++;
-		  if (sub) {
-			  if (!cs.errorCategories[main].subs[sub]) {
-				  cs.errorCategories[main].subs[sub] = 0;
-			  }
-			  cs.errorCategories[main].subs[sub]++;
-		  }
-		  window.lastErrorClassification = null;
-		}
+        if (!isCube && window.lastErrorClassification) {
+            const {
+                main,
+                sub
+            } = window.lastErrorClassification;
+            if (!cs.errorCategories) cs.errorCategories = {};
+            if (!cs.errorCategories[main]) {
+                cs.errorCategories[main] = {
+                    count: 0,
+                    subs: {}
+                };
+            }
+            cs.errorCategories[main].count++;
+            if (sub) {
+                if (!cs.errorCategories[main].subs[sub]) {
+                    cs.errorCategories[main].subs[sub] = 0;
+                }
+                cs.errorCategories[main].subs[sub]++;
+            }
+            window.lastErrorClassification = null;
+        }
         const oldAvg = cs.equityLossAvg || 0;
         const oldCount = cs.equityLossCount || 0;
         cs.equityLossAvg = ((oldAvg * oldCount) + val) / (oldCount + 1);
@@ -2787,18 +3089,39 @@ function updateStats(userRank, gameTypeKey, equityLossValue, isCube = false) {
         if (isBlunder) cs.cubeBlunderCount = (cs.cubeBlunderCount || 0) + 1;
         // --- Enregistrement classification cube ---
         if (window.lastCubeClassification) {
-            const { main, sub } = window.lastCubeClassification;
+            const {
+                main,
+                sub
+            } = window.lastCubeClassification;
             if (!cs.cubeErrorCategories) {
                 cs.cubeErrorCategories = {
-                    "Minor cube optimization":    { count: 0, subs: {} },
-                    "Double window error":        { count: 0, subs: {} },
-                    "Take/Pass error":            { count: 0, subs: {} },
-                    "Evaluation error":           { count: 0, subs: {} },
-                    "Match score error":          { count: 0, subs: {} }
+                    "Minor cube optimization": {
+                        count: 0,
+                        subs: {}
+                    },
+                    "Double window error": {
+                        count: 0,
+                        subs: {}
+                    },
+                    "Take/Pass error": {
+                        count: 0,
+                        subs: {}
+                    },
+                    "Evaluation error": {
+                        count: 0,
+                        subs: {}
+                    },
+                    "Match score error": {
+                        count: 0,
+                        subs: {}
+                    }
                 };
             }
             if (!cs.cubeErrorCategories[main]) {
-                cs.cubeErrorCategories[main] = { count: 0, subs: {} };
+                cs.cubeErrorCategories[main] = {
+                    count: 0,
+                    subs: {}
+                };
             }
             cs.cubeErrorCategories[main].count++;
             if (sub) {
@@ -2811,15 +3134,25 @@ function updateStats(userRank, gameTypeKey, equityLossValue, isCube = false) {
         }
         const isCorrect = (val === 0);
         if (userRank === 'double' || userRank === 'nodouble') {
-            if (userRank === 'double') { cs.doubleTotal++; if(isCorrect) cs.doubleCorrect++; }
-            else { cs.noDoubleTotal++; if(isCorrect) cs.noDoubleCorrect++; }
+            if (userRank === 'double') {
+                cs.doubleTotal++;
+                if (isCorrect) cs.doubleCorrect++;
+            } else {
+                cs.noDoubleTotal++;
+                if (isCorrect) cs.noDoubleCorrect++;
+            }
             const oldAvg = cs.equityLossDoubleAvg || 0;
             const oldCount = cs.equityLossDoubleCount || 0;
             cs.equityLossDoubleAvg = ((oldAvg * oldCount) + val) / (oldCount + 1);
             cs.equityLossDoubleCount = oldCount + 1;
         } else if (userRank === 'take' || userRank === 'pass') {
-            if (userRank === 'take') { cs.takeTotal++; if(isCorrect) cs.takeCorrect++; }
-            else { cs.passTotal++; if(isCorrect) cs.passCorrect++; }
+            if (userRank === 'take') {
+                cs.takeTotal++;
+                if (isCorrect) cs.takeCorrect++;
+            } else {
+                cs.passTotal++;
+                if (isCorrect) cs.passCorrect++;
+            }
             const oldAvg = cs.equityLossTakeAvg || 0;
             const oldCount = cs.equityLossTakeCount || 0;
             cs.equityLossTakeAvg = ((oldAvg * oldCount) + val) / (oldCount + 1);
@@ -2828,7 +3161,7 @@ function updateStats(userRank, gameTypeKey, equityLossValue, isCube = false) {
     }
     try {
         localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-    } catch (e) {  }
+    } catch (e) {}
     if (dailyCheckInActive && !isCube && typeof equityLossValue === 'number' && !isNaN(equityLossValue)) {
         dailyCheckInEquitySum += equityLossValue;
         dailyCheckInCollected++;
@@ -2842,26 +3175,30 @@ function updateStats(userRank, gameTypeKey, equityLossValue, isCube = false) {
     }
     displayStats();
 }
+
 function exportStatsToJson() {
-	let stats;
-	try {
-		const storedStats = localStorage.getItem(STATS_KEY);
-		stats = storedStats ? JSON.parse(storedStats) : getInitialStats();
-	} catch (e) {
-		mbtAlert(AlertSErrorExport, 0);
-		return;
-	}
-	const dataStr = JSON.stringify(stats, null, 2);
-	const blob = new Blob([dataStr], { type: 'application/json' });
-	const url = URL.createObjectURL(blob);
-	const downloadLink = document.createElement('a');
-	downloadLink.download = `backgammon_stats_export_${new Date().toISOString().slice(0, 10)}.json`;
-	downloadLink.href = url;
-	document.body.appendChild(downloadLink);
-	downloadLink.click();
-	document.body.removeChild(downloadLink);
-	URL.revokeObjectURL(url);
+    let stats;
+    try {
+        const storedStats = localStorage.getItem(STATS_KEY);
+        stats = storedStats ? JSON.parse(storedStats) : getInitialStats();
+    } catch (e) {
+        mbtAlert(AlertSErrorExport, 0);
+        return;
+    }
+    const dataStr = JSON.stringify(stats, null, 2);
+    const blob = new Blob([dataStr], {
+        type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const downloadLink = document.createElement('a');
+    downloadLink.download = `backgammon_stats_export_${new Date().toISOString().slice(0, 10)}.json`;
+    downloadLink.href = url;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+    URL.revokeObjectURL(url);
 }
+
 function importStatsFromJson() {
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -2878,24 +3215,51 @@ function importStatsFromJson() {
                     if (!importedStats[k]) {
                         if (['money', 'match5', 'match11'].includes(k)) {
                             importedStats[k] = {
-                                doubleTotal: 0, doubleCorrect: 0, noDoubleTotal: 0, noDoubleCorrect: 0,
-                                takeTotal: 0, takeCorrect: 0, passTotal: 0, passCorrect: 0,
-                                equityLossDoubleAvg: 0, equityLossDoubleCount: 0,
-                                equityLossTakeAvg: 0, equityLossTakeCount: 0,
-                                cubeBlunderCount: 0, cubeBlunderTotal: 0,
+                                doubleTotal: 0,
+                                doubleCorrect: 0,
+                                noDoubleTotal: 0,
+                                noDoubleCorrect: 0,
+                                takeTotal: 0,
+                                takeCorrect: 0,
+                                passTotal: 0,
+                                passCorrect: 0,
+                                equityLossDoubleAvg: 0,
+                                equityLossDoubleCount: 0,
+                                equityLossTakeAvg: 0,
+                                equityLossTakeCount: 0,
+                                cubeBlunderCount: 0,
+                                cubeBlunderTotal: 0,
                                 cubeErrorCategories: {
-                                    "Minor cube optimization":    { count: 0, subs: {} },
-                                    "Double window error":        { count: 0, subs: {} },
-                                    "Take/Pass error":            { count: 0, subs: {} },
-                                    "Evaluation error":           { count: 0, subs: {} },
-                                    "Match score error":          { count: 0, subs: {} }
+                                    "Minor cube optimization": {
+                                        count: 0,
+                                        subs: {}
+                                    },
+                                    "Double window error": {
+                                        count: 0,
+                                        subs: {}
+                                    },
+                                    "Take/Pass error": {
+                                        count: 0,
+                                        subs: {}
+                                    },
+                                    "Evaluation error": {
+                                        count: 0,
+                                        subs: {}
+                                    },
+                                    "Match score error": {
+                                        count: 0,
+                                        subs: {}
+                                    }
                                 }
                             };
                         } else {
                             importedStats[k] = {
-                                totalRunsPlayed: 0, rankCounts: new Array(11).fill(0),
-                                equityLossAvg: 0, equityLossCount: 0,
-                                totalrunplayedblunder: 0, amountblunder: 0
+                                totalRunsPlayed: 0,
+                                rankCounts: new Array(11).fill(0),
+                                equityLossAvg: 0,
+                                equityLossCount: 0,
+                                totalrunplayedblunder: 0,
+                                amountblunder: 0
                             };
                         }
                     } else {
@@ -2907,11 +3271,26 @@ function importStatsFromJson() {
                         // Rétrocompatibilité : cubeErrorCategories absent des anciens exports
                         if (['money', 'match5', 'match11'].includes(k) && !importedStats[k].cubeErrorCategories) {
                             importedStats[k].cubeErrorCategories = {
-                                "Minor cube optimization":    { count: 0, subs: {} },
-                                "Double window error":        { count: 0, subs: {} },
-                                "Take/Pass error":            { count: 0, subs: {} },
-                                "Evaluation error":           { count: 0, subs: {} },
-                                "Match score error":          { count: 0, subs: {} }
+                                "Minor cube optimization": {
+                                    count: 0,
+                                    subs: {}
+                                },
+                                "Double window error": {
+                                    count: 0,
+                                    subs: {}
+                                },
+                                "Take/Pass error": {
+                                    count: 0,
+                                    subs: {}
+                                },
+                                "Evaluation error": {
+                                    count: 0,
+                                    subs: {}
+                                },
+                                "Match score error": {
+                                    count: 0,
+                                    subs: {}
+                                }
                             };
                         }
                     }
@@ -2943,25 +3322,24 @@ function importStatsFromJson() {
                     }).slice(0, 40);
                 }
                 if (!importedStats.dailyCheckInLastAttempt) {
-					importedStats.dailyCheckInLastAttempt = '';
-				}
+                    importedStats.dailyCheckInLastAttempt = '';
+                }
                 localStorage.setItem(STATS_KEY, JSON.stringify(importedStats));
                 displayStats();
-				mbtAlert(AlertSSuccessImport,0);
-            } catch (error) { 
-				mbtAlert(AlertSErrorImportTwo,0);
+                mbtAlert(AlertSSuccessImport, 0);
+            } catch (error) {
+                mbtAlert(AlertSErrorImportTwo, 0);
             }
         };
         reader.readAsText(file);
     };
     fileInput.click();
 }
-
 async function FusionStatsJson() {
     const confirmed = await mbtAlert(AlertFusionConfirm, 1);
     if (!confirmed) return;
     const fileInput = document.createElement('input');
-    fileInput.type  = 'file';
+    fileInput.type = 'file';
     fileInput.accept = 'application/json';
     fileInput.onchange = (event) => {
         const file = event.target.files[0];
@@ -2981,7 +3359,8 @@ async function FusionStatsJson() {
                     return;
                 }
                 const knownKeys = ['opening', 'middle', 'bearoff', 'money', 'match5', 'match11',
-                   'checkerBlunderLogs', 'cubeBlunderLogs', 'dailyCheckInLogs'];
+                    'checkerBlunderLogs', 'cubeBlunderLogs', 'dailyCheckInLogs'
+                ];
                 const hasAny = knownKeys.some(k => k in imported);
                 if (!hasAny) {
                     mbtAlert(AlertSErrorImportOne, 0);
@@ -2994,17 +3373,22 @@ async function FusionStatsJson() {
                 } catch (_) {
                     current = getInitialStats();
                 }
+
                 function weightedAvg(avg1, count1, avg2, count2) {
                     const c1 = count1 || 0;
                     const c2 = count2 || 0;
                     if (c1 + c2 === 0) return 0;
                     return ((avg1 || 0) * c1 + (avg2 || 0) * c2) / (c1 + c2);
                 }
+
                 function mergeErrorCategories(dest, src) {
                     if (!src || typeof src !== 'object') return dest;
                     dest = dest || {};
                     Object.entries(src).forEach(([cat, data]) => {
-                        if (!dest[cat]) dest[cat] = { count: 0, subs: {} };
+                        if (!dest[cat]) dest[cat] = {
+                            count: 0,
+                            subs: {}
+                        };
                         dest[cat].count = (dest[cat].count || 0) + (data.count || 0);
                         const subs = data.subs || {};
                         Object.entries(subs).forEach(([sub, cnt]) => {
@@ -3016,28 +3400,35 @@ async function FusionStatsJson() {
                 ['opening', 'middle', 'bearoff'].forEach(phase => {
                     const cur = current[phase] || getInitialStats()[phase];
                     const imp = imported[phase];
-                    if (!imp) { current[phase] = cur; return; }
-                    const ranksCur = cur.rankCounts  || new Array(11).fill(0);
-                    const ranksImp = imp.rankCounts   || new Array(11).fill(0);
+                    if (!imp) {
+                        current[phase] = cur;
+                        return;
+                    }
+                    const ranksCur = cur.rankCounts || new Array(11).fill(0);
+                    const ranksImp = imp.rankCounts || new Array(11).fill(0);
                     cur.rankCounts = ranksCur.map((v, i) => (v || 0) + (ranksImp[i] || 0));
                     cur.equityLossAvg = weightedAvg(
-                        cur.equityLossAvg,  cur.equityLossCount,
-                        imp.equityLossAvg,  imp.equityLossCount
+                        cur.equityLossAvg, cur.equityLossCount,
+                        imp.equityLossAvg, imp.equityLossCount
                     );
                     cur.equityLossCount = (cur.equityLossCount || 0) + (imp.equityLossCount || 0);
-                    cur.totalRunsPlayed      = (cur.totalRunsPlayed      || 0) + (imp.totalRunsPlayed      || 0);
+                    cur.totalRunsPlayed = (cur.totalRunsPlayed || 0) + (imp.totalRunsPlayed || 0);
                     cur.totalrunplayedblunder = (cur.totalrunplayedblunder || 0) + (imp.totalrunplayedblunder || 0);
-                    cur.amountblunder        = (cur.amountblunder        || 0) + (imp.amountblunder        || 0);
+                    cur.amountblunder = (cur.amountblunder || 0) + (imp.amountblunder || 0);
                     cur.errorCategories = mergeErrorCategories(cur.errorCategories, imp.errorCategories);
                     current[phase] = cur;
                 });
                 ['money', 'match5', 'match11'].forEach(key => {
                     const cur = current[key] || getInitialStats()[key];
                     const imp = imported[key];
-                    if (!imp) { current[key] = cur; return; }
-                    ['doubleTotal','doubleCorrect','noDoubleTotal','noDoubleCorrect',
-                     'takeTotal','takeCorrect','passTotal','passCorrect',
-                     'cubeBlunderCount','cubeBlunderTotal'].forEach(prop => {
+                    if (!imp) {
+                        current[key] = cur;
+                        return;
+                    }
+                    ['doubleTotal', 'doubleCorrect', 'noDoubleTotal', 'noDoubleCorrect',
+                        'takeTotal', 'takeCorrect', 'passTotal', 'passCorrect',
+                        'cubeBlunderCount', 'cubeBlunderTotal'
+                    ].forEach(prop => {
                         cur[prop] = (cur[prop] || 0) + (imp[prop] || 0);
                     });
                     cur.equityLossDoubleAvg = weightedAvg(
@@ -3047,7 +3438,7 @@ async function FusionStatsJson() {
                     cur.equityLossDoubleCount = (cur.equityLossDoubleCount || 0) + (imp.equityLossDoubleCount || 0);
                     cur.equityLossTakeAvg = weightedAvg(
                         cur.equityLossTakeAvg, cur.equityLossTakeCount,
-                        imp.equityLossTakeAvg,  imp.equityLossTakeCount
+                        imp.equityLossTakeAvg, imp.equityLossTakeCount
                     );
                     cur.equityLossTakeCount = (cur.equityLossTakeCount || 0) + (imp.equityLossTakeCount || 0);
                     cur.cubeErrorCategories = mergeErrorCategories(cur.cubeErrorCategories, imp.cubeErrorCategories);
@@ -3069,23 +3460,25 @@ async function FusionStatsJson() {
                     current.cubeStreakHigh || 0,
                     imported.cubeStreakHigh || 0
                 );
+
                 function parseBlunderDate(logStr, dateFieldIndex) {
                     try {
                         const parts = logStr.split(' / ');
                         const dateStr = parts[dateFieldIndex].trim();
                         const [datePart, timePart] = dateStr.split(' - ');
-                        const [day, month, year]   = datePart.split('/');
-                        const [hour, minute]        = timePart.replace('h', ':').split(':');
+                        const [day, month, year] = datePart.split('/');
+                        const [hour, minute] = timePart.replace('h', ':').split(':');
                         return new Date(year, month - 1, day, hour, minute, 0).getTime();
                     } catch (_) {
                         return 0;
                     }
                 }
+
                 function mergeBlunderLogs(curLogs, impLogs, dateFieldIndex) {
                     const cur = Array.isArray(curLogs) ? curLogs : [];
                     const imp = Array.isArray(impLogs) ? impLogs : [];
                     const seen = new Set();
-                    const all  = [];
+                    const all = [];
                     [...cur, ...imp].forEach(log => {
                         if (!seen.has(log)) {
                             seen.add(log);
@@ -3111,17 +3504,20 @@ async function FusionStatsJson() {
                 const toAdd = (imported.dailyCheckInLogs || []).filter(e => {
                     return e && typeof e.date === 'string' && !currentDates.has(e.date);
                 });
+
                 function parseDailyDate(dateStr) {
                     try {
                         const [day, month, year] = dateStr.split('/');
                         return new Date(year, month - 1, day).getTime();
-                    } catch (_) { return 0; }
+                    } catch (_) {
+                        return 0;
+                    }
                 }
                 const mergedDaily = [...(current.dailyCheckInLogs || []), ...toAdd];
                 mergedDaily.sort((a, b) => parseDailyDate(b.date) - parseDailyDate(a.date));
                 current.dailyCheckInLogs = mergedDaily;
                 const lastCur = parseDailyDate(current.dailyCheckInLastAttempt || '');
-                const lastImp = parseDailyDate(imported.dailyCheckInLastAttempt  || '');
+                const lastImp = parseDailyDate(imported.dailyCheckInLastAttempt || '');
                 if (lastImp > lastCur) {
                     current.dailyCheckInLastAttempt = imported.dailyCheckInLastAttempt;
                 }
@@ -3146,20 +3542,20 @@ async function FusionStatsJson() {
     fileInput.click();
 }
 async function clearStats() {
-	const confirmReset = await mbtAlert(AlertSReset, 1);
-	if (confirmReset) {
-		try {
-			localStorage.removeItem(STATS_KEY);
-		} catch (e) { }
-		displayStats();
-	}
+    const confirmReset = await mbtAlert(AlertSReset, 1);
+    if (confirmReset) {
+        try {
+            localStorage.removeItem(STATS_KEY);
+        } catch (e) {}
+        displayStats();
+    }
 }
 displayStats();
 
 // **********
 // ER Grade
 // **********
-	function updateOverallRating() {
+function updateOverallRating() {
     let stats;
     try {
         const storedStats = localStorage.getItem(STATS_KEY);
@@ -3172,23 +3568,31 @@ displayStats();
     if (IsItCube === 0) {
         // --- MODE CHECKERPLAY ---
         ['opening', 'middle', 'bearoff'].forEach(key => {
-            const cs = stats[key] || { equityLossCount: 0, equityLossAvg: 0 };
-            const validCount = (cs.equityLossCount !== undefined && cs.equityLossCount > 0)
-                ? cs.equityLossCount 
-                : (cs.totalRunsPlayed || 0);
+            const cs = stats[key] || {
+                equityLossCount: 0,
+                equityLossAvg: 0
+            };
+            const validCount = (cs.equityLossCount !== undefined && cs.equityLossCount > 0) ?
+                cs.equityLossCount :
+                (cs.totalRunsPlayed || 0);
             weightedSum += validCount * (cs.equityLossAvg || 0);
             totalGamesCount += validCount;
         });
     } else {
         // --- MODE CUBE ---
         ['money', 'match5', 'match11'].forEach(key => {
-            const cs = stats[key] || { equityLossDoubleCount: 0, equityLossDoubleAvg: 0, equityLossTakeCount: 0, equityLossTakeAvg: 0 };
-            const validDoubleCount = (cs.equityLossDoubleCount !== undefined && cs.equityLossDoubleCount > 0)
-                ? cs.equityLossDoubleCount
-                : ((cs.doubleTotal || 0) + (cs.noDoubleTotal || 0));
-            const validTakeCount = (cs.equityLossTakeCount !== undefined && cs.equityLossTakeCount > 0)
-                ? cs.equityLossTakeCount
-                : ((cs.takeTotal || 0) + (cs.passTotal || 0));
+            const cs = stats[key] || {
+                equityLossDoubleCount: 0,
+                equityLossDoubleAvg: 0,
+                equityLossTakeCount: 0,
+                equityLossTakeAvg: 0
+            };
+            const validDoubleCount = (cs.equityLossDoubleCount !== undefined && cs.equityLossDoubleCount > 0) ?
+                cs.equityLossDoubleCount :
+                ((cs.doubleTotal || 0) + (cs.noDoubleTotal || 0));
+            const validTakeCount = (cs.equityLossTakeCount !== undefined && cs.equityLossTakeCount > 0) ?
+                cs.equityLossTakeCount :
+                ((cs.takeTotal || 0) + (cs.passTotal || 0));
             weightedSum += (validDoubleCount * (cs.equityLossDoubleAvg || 0)) + (validTakeCount * (cs.equityLossTakeAvg || 0));
             totalGamesCount += validDoubleCount + validTakeCount;
         });
@@ -3200,7 +3604,6 @@ displayStats();
         if (existingSpan) existingSpan.remove();
     }
     const statusElement = document.getElementById("status");
-    // --- 100 before ---
     if (totalGamesCount < 100) {
         if (statusElement) {
             statusElement.innerHTML = totalGamesCount === 0 ? TextPlay : TextSoon + totalGamesCountMinus + TextSoon2;
@@ -3243,41 +3646,43 @@ displayStats();
 // Dés CheckerPlay
 // *****************
 function parseDicemoves(output) {
-	const diceListMatch = output.match(/=> dicerolls 50\n([\s\S]*)/);
-	if (!diceListMatch) return [];
-	const diceList = diceListMatch[1];
-	const matches = diceList.match(/(\d\s\d)/g);
-	if (!matches) return [];
-	const dice = matches.map(d => d.trim().replace(/\s/g, '')).filter(d => d.length === 2);
-	while (dice.length && dice[0][0] === dice[0][1]) {
-		dice.shift();
-	}
-	return dice;
+    const diceListMatch = output.match(/=> dicerolls 50\n([\s\S]*)/);
+    if (!diceListMatch) return [];
+    const diceList = diceListMatch[1];
+    const matches = diceList.match(/(\d\s\d)/g);
+    if (!matches) return [];
+    const dice = matches.map(d => d.trim().replace(/\s/g, '')).filter(d => d.length === 2);
+    while (dice.length && dice[0][0] === dice[0][1]) {
+        dice.shift();
+    }
+    return dice;
 }
+
 function updateDiceDisplay(diceContainerSelector, diceValue) {
-	const container = document.querySelector(diceContainerSelector);
-	if (!container) return;
-	for (let i = 1; i <= 6; i++) {
-		const dotElement = container.querySelector('.d_' + (i === 1 ? 'one' : i === 2 ? 'two' : i === 3 ? 'three' : i === 4 ? 'four' : i === 5 ? 'five' : 'six'));
-		if (dotElement) {
-			dotElement.style.display = (i === diceValue) ? 'grid' : 'none';
-		}
-	}
+    const container = document.querySelector(diceContainerSelector);
+    if (!container) return;
+    for (let i = 1; i <= 6; i++) {
+        const dotElement = container.querySelector('.d_' + (i === 1 ? 'one' : i === 2 ? 'two' : i === 3 ? 'three' : i === 4 ? 'four' : i === 5 ? 'five' : 'six'));
+        if (dotElement) {
+            dotElement.style.display = (i === diceValue) ? 'grid' : 'none';
+        }
+    }
 }
+
 function hideAllDiceDots() {
-	const diceContainers = ['.dice1', '.dice2'];
-	const dotClasses = ['d_one', 'd_two', 'd_three', 'd_four', 'd_five', 'd_six'];
-	diceContainers.forEach(selector => {
-		const container = document.querySelector(selector);
-		if (container) {
-			dotClasses.forEach(dotClass => {
-				const dotElement = container.querySelector('.' + dotClass);
-				if (dotElement) {
-					dotElement.style.display = 'none';
-				}
-			});
-		}
-	});
+    const diceContainers = ['.dice1', '.dice2'];
+    const dotClasses = ['d_one', 'd_two', 'd_three', 'd_four', 'd_five', 'd_six'];
+    diceContainers.forEach(selector => {
+        const container = document.querySelector(selector);
+        if (container) {
+            dotClasses.forEach(dotClass => {
+                const dotElement = container.querySelector('.' + dotClass);
+                if (dotElement) {
+                    dotElement.style.display = 'none';
+                }
+            });
+        }
+    });
 }
 
 // ******************
@@ -3285,57 +3690,60 @@ function hideAllDiceDots() {
 // ******************
 let rawHintsForEquity = [];
 const getPointValue = (point) => {
-	if (point === 'BAR') return 25;
-	if (point === 'OFF') return 0;
-	return parseInt(point, 10);
+    if (point === 'BAR') return 25;
+    if (point === 'OFF') return 0;
+    return parseInt(point, 10);
 };
+
 function normalizeMove(moveString) {
-	const cleanedString = moveString.trim().toUpperCase();
-	let allMoves = [];
-	const stringWithoutAsterisks = cleanedString.replace(/\*/g, '');
-	const blocks = stringWithoutAsterisks.split(/\s+/).filter(b => b.length > 0);
-	for (const block of blocks) {
-		const sequentialParser = /^([1-9]|1[0-9]|2[0-4]|BAR)\/((?:[1-9]|1[0-9]|2[0-4]|OFF)\/)*((?:[1-9]|1[0-9]|2[0-4]|OFF))(?:\((\d)\))?$/i;
-		const match = block.match(sequentialParser);
-		if (match) {
-			const startPoint = match[1];
-			const intermediateAndEndPoints = match[2] ? (match[2] + match[3]).split('/').filter(p => p.length > 0) : [match[3]];
-			const count = parseInt(match[4] || '1', 10);
-			let currentStart = startPoint;
-			let sequentialMoves = [];
-			for (let i = 0; i < intermediateAndEndPoints.length; i++) {
-				const currentEnd = intermediateAndEndPoints[i];
-				sequentialMoves.push(currentStart + '/' + currentEnd);
-				currentStart = currentEnd;
-			}
-			for (let j = 0; j < count; j++) {
-				allMoves.push(...sequentialMoves);
-			}
-		} else {
-			allMoves.push(block);
-		}
-	}
-	allMoves.sort((a, b) => {
-		const [startA, endA] = a.split('/');
-		const [startB, endB] = b.split('/');
-		const sortStartA = getPointValue(startA);
-		const sortStartB = getPointValue(startB);
-		if (sortStartA !== sortStartB) {
-			return sortStartB - sortStartA;
-		}
-		const sortEndA = getPointValue(endA);
-		const sortEndB = getPointValue(endB);
-		return sortEndB - sortEndA;
-	});
-	return allMoves.join(' ');
+    const cleanedString = moveString.trim().toUpperCase();
+    let allMoves = [];
+    const stringWithoutAsterisks = cleanedString.replace(/\*/g, '');
+    const blocks = stringWithoutAsterisks.split(/\s+/).filter(b => b.length > 0);
+    for (const block of blocks) {
+        const sequentialParser = /^([1-9]|1[0-9]|2[0-4]|BAR)\/((?:[1-9]|1[0-9]|2[0-4]|OFF)\/)*((?:[1-9]|1[0-9]|2[0-4]|OFF))(?:\((\d)\))?$/i;
+        const match = block.match(sequentialParser);
+        if (match) {
+            const startPoint = match[1];
+            const intermediateAndEndPoints = match[2] ? (match[2] + match[3]).split('/').filter(p => p.length > 0) : [match[3]];
+            const count = parseInt(match[4] || '1', 10);
+            let currentStart = startPoint;
+            let sequentialMoves = [];
+            for (let i = 0; i < intermediateAndEndPoints.length; i++) {
+                const currentEnd = intermediateAndEndPoints[i];
+                sequentialMoves.push(currentStart + '/' + currentEnd);
+                currentStart = currentEnd;
+            }
+            for (let j = 0; j < count; j++) {
+                allMoves.push(...sequentialMoves);
+            }
+        } else {
+            allMoves.push(block);
+        }
+    }
+    allMoves.sort((a, b) => {
+        const [startA, endA] = a.split('/');
+        const [startB, endB] = b.split('/');
+        const sortStartA = getPointValue(startA);
+        const sortStartB = getPointValue(startB);
+        if (sortStartA !== sortStartB) {
+            return sortStartB - sortStartA;
+        }
+        const sortEndA = getPointValue(endA);
+        const sortEndB = getPointValue(endB);
+        return sortEndB - sortEndA;
+    });
+    return allMoves.join(' ');
 }
+
 function parseBestMove(hintOutput) {
-	const bestMoveLineMatch = hintOutput.match(/^\s+1\. Cubeful [0-9]-ply\s+(.*?)\s+Eq\.:/m);
-	if (bestMoveLineMatch && bestMoveLineMatch[1]) {
-		return bestMoveLineMatch[1].trim();
-	}
-	return null;
+    const bestMoveLineMatch = hintOutput.match(/^\s+1\. Cubeful [0-9]-ply\s+(.*?)\s+Eq\.:/m);
+    if (bestMoveLineMatch && bestMoveLineMatch[1]) {
+        return bestMoveLineMatch[1].trim();
+    }
+    return null;
 }
+
 function parseHintMoves(output) {
     const movePattern = /^\s*(\d+)\.\s+Cubeful\s+(\d+)-ply\s+\*?\s*(.*?)\s{2,}Eq\.\s*:\s*([+-]?\d+\.\d+)(?:\s*\(([^)]+)\))?\n\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+-\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/gm;
     const cleanMoves = [];
@@ -3350,11 +3758,11 @@ function parseHintMoves(output) {
             ply: ply,
             eqmain: eqMain,
             eq: eqParen,
-            MeWin:  parseFloat(match[6]),
-            MeGam:  parseFloat(match[7]),
+            MeWin: parseFloat(match[6]),
+            MeGam: parseFloat(match[7]),
             MeBack: parseFloat(match[8]),
-            AdWin:  parseFloat(match[9]),
-            AdGam:  parseFloat(match[10]),
+            AdWin: parseFloat(match[9]),
+            AdGam: parseFloat(match[10]),
             AdBack: parseFloat(match[11])
         });
     }
@@ -3362,162 +3770,184 @@ function parseHintMoves(output) {
 }
 let normalizedComparisonHints = [];
 let fullproba;
+
 function displayMoveHints(rawHints) {
-	const hintsSpan = document.getElementById("move_hints");
-	if (!hintsSpan) return;
-	if (!rawHints || rawHints.length <= 1 && customplay === 0 ) {
-	  if ( IsItMix === 1 ) {
-      window.setTimeout(CheckerCubeMix, 2);
-	  } else {
-		  window.setTimeout(runSimulation, 100);
-	  }
-		return;
-	}
-	const storedLang = localStorage.getItem('langPref');
-    if (storedLang && ['tr'].includes(storedLang.toLowerCase())) {
-      percentBef = "%";
-      percentAft = "";
+    const hintsSpan = document.getElementById("move_hints");
+    if (!hintsSpan) return;
+    if (!rawHints || rawHints.length <= 1 && customplay === 0) {
+        if (IsItMix === 1) {
+            window.setTimeout(lastMixWasCube ? runSimulationcube : runSimulation, 2);
+        } else {
+            window.setTimeout(runSimulation, 100);
+        }
+        return;
     }
-	let htmlList = "";
-	const limit = Math.min(10, rawHints.length);
-	normalizedComparisonHints = [];
-	rawHintsForEquity = [];
-	for (let i = 0; i < limit; i++) {
-		const item = rawHints[i];
-		if (!item || typeof item.move !== "string") continue;
-    const hasAsterisk = item.move.includes('*');
-		const moveWithoutAsterisks = item.move.replace(/\*/g, '').trim();
-		const condensedHint = condenseMove(moveWithoutAsterisks);
-		const baseNormalizedHint = normalizeMove(condensedHint);
-		let normalizedHint = baseNormalizedHint;
-		if (hasAsterisk) {
-			const blocks = item.move.split(' ');
-			const hitPairs = [];
-			blocks.forEach(block => {
-				if (!block.includes('*')) return;
-				const cleanBlock = block.replace(/\(\d\)/, '');
-				const parts = cleanBlock.replace(/\*/g, '').split('/');
-				if (parts.length >= 2) {
-					const start = parts[0];
-					const end = parts[parts.length - 1];
-					hitPairs.push({ start, end });
-				}
-			});
-			if (hitPairs.length > 0) {
-				hitPairs.forEach(pair => {
-					const pairReg = new RegExp("((?<=^| )" + pair.start + "\\/" + pair.end + ")(?!\\*)", "i");
-					normalizedHint = normalizedHint.replace(pairReg, "$1*");
-				});
-			} else {
-				normalizedHint += '*';
-			}
-		}
-		normalizedHint = normalizedHint.replace(/\*(\d+)/g, '$1*');
-		normalizedComparisonHints.push(normalizedHint);
-		rawHintsForEquity.push(item);
-		if ( item.eq === '0' ) { item.eq = "0.000"; }
-		const displayMove = normalizedHint + " <i>(" + item.ply + ":" + item.eq + ")</i>";
-		if ( showprobas === 2 ) {
-			fullproba =  "<u>" + item.MeWin + " " + item.MeGam + " " + item.MeBack + " - " + item.AdWin + " " + item.AdGam + " " + item.AdBack + " (" + item.eqmain + ")</br></u>";
-		}	else if ( showprobas === 1 ) {
-			fullproba =  "<u>Win:" + percentBef + (item.MeWin * 100).toFixed(1) + percentAft + " · G:" + percentBef + (item.MeGam * 100).toFixed(1) + percentAft + " · BG:" + percentBef + (item.MeBack * 100).toFixed(1) + percentAft + " [Eq:" + item.eqmain + "]</br></u>";
-		} else {
-			fullproba = "";
-		}
-		htmlList += "<b>" + (i + 1) + ".</b> " + displayMove + "</br>" + fullproba;
-	}
-	hintsSpan.innerHTML = htmlList;
+    const storedLang = localStorage.getItem('langPref');
+    if (storedLang && ['tr'].includes(storedLang.toLowerCase())) {
+        percentBef = "%";
+        percentAft = "";
+    }
+    let htmlList = "";
+    const limit = Math.min(10, rawHints.length);
+    normalizedComparisonHints = [];
+    rawHintsForEquity = [];
+    for (let i = 0; i < limit; i++) {
+        const item = rawHints[i];
+        if (!item || typeof item.move !== "string") continue;
+        const hasAsterisk = item.move.includes('*');
+        const moveWithoutAsterisks = item.move.replace(/\*/g, '').trim();
+        const condensedHint = condenseMove(moveWithoutAsterisks);
+        const baseNormalizedHint = normalizeMove(condensedHint);
+        let normalizedHint = baseNormalizedHint;
+        if (hasAsterisk) {
+            const blocks = item.move.split(' ');
+            const hitPairs = [];
+            blocks.forEach(block => {
+                if (!block.includes('*')) return;
+                const cleanBlock = block.replace(/\(\d\)/, '');
+                const parts = cleanBlock.replace(/\*/g, '').split('/');
+                if (parts.length >= 2) {
+                    const start = parts[0];
+                    const end = parts[parts.length - 1];
+                    hitPairs.push({
+                        start,
+                        end
+                    });
+                }
+            });
+            if (hitPairs.length > 0) {
+                hitPairs.forEach(pair => {
+                    const pairReg = new RegExp("((?<=^| )" + pair.start + "\\/" + pair.end + ")(?!\\*)", "i");
+                    normalizedHint = normalizedHint.replace(pairReg, "$1*");
+                });
+            } else {
+                normalizedHint += '*';
+            }
+        }
+        normalizedHint = normalizedHint.replace(/\*(\d+)/g, '$1*');
+        normalizedComparisonHints.push(normalizedHint);
+        rawHintsForEquity.push(item);
+        if (item.eq === '0') {
+            item.eq = "0.000";
+        }
+        const displayMove = normalizedHint + " <i>(" + item.ply + ":" + item.eq + ")</i>";
+        if (showprobas === 2) {
+            fullproba = "<u>" + item.MeWin + " " + item.MeGam + " " + item.MeBack + " - " + item.AdWin + " " + item.AdGam + " " + item.AdBack + " (" + item.eqmain + ")</br></u>";
+        } else if (showprobas === 1) {
+            fullproba = "<u>Win:" + percentBef + (item.MeWin * 100).toFixed(1) + percentAft + " · G:" + percentBef + (item.MeGam * 100).toFixed(1) + percentAft + " · BG:" + percentBef + (item.MeBack * 100).toFixed(1) + percentAft + " [Eq:" + item.eqmain + "]</br></u>";
+        } else {
+            fullproba = "";
+        }
+        htmlList += "<b>" + (i + 1) + ".</b> " + displayMove + "</br>" + fullproba;
+    }
+    hintsSpan.innerHTML = htmlList;
 }
+
 function condenseMove(moveString) {
-	if (!moveString || typeof moveString !== "string") return moveString;
-	let normalizedString = moveString.trim().toUpperCase().replace(/\*/g, '').replace(/\s+/g, ' ');
-	const separatedString = normalizedString.replace(/([0-9A-Z]+)\/([0-9A-Z]+)\/([0-9A-Z]+)/g, (match, p1, p2, p3) => {
-		return `${p1}/${p2} ${p2}/${p3}`;
-	});
-	const blocks = separatedString.split(/\s+/).filter(b => b.length > 0);
-	if (blocks.length === 0) return "";
-	const pairs = blocks.map(b => {
-		const parts = b.split('/');
-		if (parts.length !== 2) {
-			 return { start: null, end: null, raw: b };
-		}
-		return { start: parts[0], end: parts[1], raw: b };
-	}).filter(p => p.start !== null);
-	if (pairs.length <= 1) {
-		return blocks.join(" ");
-	}
-	function permutations(arr) {
-		const res = [];
-		const used = Array(arr.length).fill(false);
-		const cur = [];
-		function dfs() {
-			if (cur.length === arr.length) {
-				res.push(cur.slice());
-				return;
-			}
-			for (let i = 0; i < arr.length; i++) {
-				if (used[i]) continue;
-				used[i] = true;
-				cur.push(arr[i]);
-				dfs();
-				cur.pop();
-				used[i] = false;
-			}
-		}
-		dfs();
-		return res;
-	}
-	const idxs = pairs.map((_, i) => i);
-	const perms = permutations(idxs);
-	let bestChains = null;
-	let bestScore = -1;
-	for (const perm of perms) {
-		const chains = [];
-		let i = 0;
-		while (i < perm.length) {
-			const startIdx = perm[i];
-			let curStart = pairs[startIdx].start;
-			let curEnd = pairs[startIdx].end;
-			let len = 1;
-			let j = i + 1;
-			while (j < perm.length) {
-				const nextIdx = perm[j];
-				const next = pairs[nextIdx];
-				if (next.start === curEnd) {
-					curEnd = next.end;
-					len++;
-					j++;
-				} else {
-					break;
-				}
-			}
-			chains.push({ start: curStart, end: curEnd, len });
-			i = j;
-		}
-		const score = chains.reduce((s, c) => s + Math.max(0, c.len - 1), 0);
-		if (score > bestScore) {
-			bestScore = score;
-			bestChains = chains;
-			if (bestScore === pairs.length - 1) break;
-		}
-	}
-	if (!bestChains || bestChains.length === 0) {
-		return blocks.join(" ");
-	}
-	bestChains.sort((a, b) => {
-		const sa = getPointValue(a.start);
-		const sb = getPointValue(b.start);
-		if (sa !== sb) return sb - sa;
-		const ea = getPointValue(a.end);
-		const eb = getPointValue(b.end);
-		return eb - ea;
-	});
-	const result = bestChains.map(c => `${c.start}/${c.end}`).join(" ");
-	return result;
+    if (!moveString || typeof moveString !== "string") return moveString;
+    let normalizedString = moveString.trim().toUpperCase().replace(/\*/g, '').replace(/\s+/g, ' ');
+    const separatedString = normalizedString.replace(/([0-9A-Z]+)\/([0-9A-Z]+)\/([0-9A-Z]+)/g, (match, p1, p2, p3) => {
+        return `${p1}/${p2} ${p2}/${p3}`;
+    });
+    const blocks = separatedString.split(/\s+/).filter(b => b.length > 0);
+    if (blocks.length === 0) return "";
+    const pairs = blocks.map(b => {
+        const parts = b.split('/');
+        if (parts.length !== 2) {
+            return {
+                start: null,
+                end: null,
+                raw: b
+            };
+        }
+        return {
+            start: parts[0],
+            end: parts[1],
+            raw: b
+        };
+    }).filter(p => p.start !== null);
+    if (pairs.length <= 1) {
+        return blocks.join(" ");
+    }
+
+    function permutations(arr) {
+        const res = [];
+        const used = Array(arr.length).fill(false);
+        const cur = [];
+
+        function dfs() {
+            if (cur.length === arr.length) {
+                res.push(cur.slice());
+                return;
+            }
+            for (let i = 0; i < arr.length; i++) {
+                if (used[i]) continue;
+                used[i] = true;
+                cur.push(arr[i]);
+                dfs();
+                cur.pop();
+                used[i] = false;
+            }
+        }
+        dfs();
+        return res;
+    }
+    const idxs = pairs.map((_, i) => i);
+    const perms = permutations(idxs);
+    let bestChains = null;
+    let bestScore = -1;
+    for (const perm of perms) {
+        const chains = [];
+        let i = 0;
+        while (i < perm.length) {
+            const startIdx = perm[i];
+            let curStart = pairs[startIdx].start;
+            let curEnd = pairs[startIdx].end;
+            let len = 1;
+            let j = i + 1;
+            while (j < perm.length) {
+                const nextIdx = perm[j];
+                const next = pairs[nextIdx];
+                if (next.start === curEnd) {
+                    curEnd = next.end;
+                    len++;
+                    j++;
+                } else {
+                    break;
+                }
+            }
+            chains.push({
+                start: curStart,
+                end: curEnd,
+                len
+            });
+            i = j;
+        }
+        const score = chains.reduce((s, c) => s + Math.max(0, c.len - 1), 0);
+        if (score > bestScore) {
+            bestScore = score;
+            bestChains = chains;
+            if (bestScore === pairs.length - 1) break;
+        }
+    }
+    if (!bestChains || bestChains.length === 0) {
+        return blocks.join(" ");
+    }
+    bestChains.sort((a, b) => {
+        const sa = getPointValue(a.start);
+        const sb = getPointValue(b.start);
+        if (sa !== sb) return sb - sa;
+        const ea = getPointValue(a.end);
+        const eb = getPointValue(b.end);
+        return eb - ea;
+    });
+    const result = bestChains.map(c => `${c.start}/${c.end}`).join(" ");
+    return result;
 }
+
 function countMoves(moveString) {
-	if (!moveString) return 0;
-	return moveString.toUpperCase().trim().split(/\s+/).filter(m => m.includes('/')).length;
+    if (!moveString) return 0;
+    return moveString.toUpperCase().trim().split(/\s+/).filter(m => m.includes('/')).length;
 }
 
 // ************************
@@ -3532,7 +3962,7 @@ let dailyCheckInCollected = 0;
 let dailyCheckInTotal = 20;
 let dailyCheckInEquitySum = 0;
 let dailyCheckInIndex = 0;
-let dailyCheckInSavedGameType  = 1;
+let dailyCheckInSavedGameType = 1;
 let dailyCheckInSavedMatchType = 1;
 let DAILY_SEQUENCE = [
     true, true, true, true, false,
@@ -3546,331 +3976,390 @@ let finalDice11 = 0;
 let finalDice12 = 0;
 let runplies = 3;
 let gameSettings = 0;
+let finalEquityLoss = 0;
+
 function clearMoveHints() {
-	hideAllDiceDots();
-	const hintsSpan = document.getElementById("move_hints");
-	if (hintsSpan) {
-		hintsSpan.innerHTML = "";
-	}
-	const dice1Span = document.getElementById("dice-1-final");
-	if (dice1Span) {
-		dice1Span.innerHTML = "";
-	}
-	const dice2Span = document.getElementById("dice-2-final");
-	if (dice2Span) {
-		dice2Span.innerHTML = "";
-	}
-	const run_anwserSpan = document.getElementById("run_anwser");
-	if (run_anwserSpan) {
-		run_anwserSpan.innerHTML = TextWait;
-	}
-	const command_textSpan = document.getElementById("command_text");
-	if (command_textSpan) {
-		command_textSpan.value = "";
-	}
+    hideAllDiceDots();
+    const hintsSpan = document.getElementById("move_hints");
+    if (hintsSpan) {
+        hintsSpan.innerHTML = "";
+    }
+    const dice1Span = document.getElementById("dice-1-final");
+    if (dice1Span) {
+        dice1Span.innerHTML = "";
+    }
+    const dice2Span = document.getElementById("dice-2-final");
+    if (dice2Span) {
+        dice2Span.innerHTML = "";
+    }
+    const run_anwserSpan = document.getElementById("run_anwser");
+    if (run_anwserSpan) {
+        run_anwserSpan.innerHTML = TextWait;
+    }
+    const command_textSpan = document.getElementById("command_text");
+    if (command_textSpan) {
+        command_textSpan.value = "";
+    }
 }
+
 function isSomebodyTop(fullOutput) {
-	const startMarker = '=> copy';
-	const marker13 = '+13-';
-	const marker12 = '+12-';
-	const startIndex = fullOutput.lastIndexOf(startMarker);
-	if (startIndex === -1) {
-		return false;
-	}
-	const remainingOutput = fullOutput.substring(startIndex + startMarker.length);
-	const index13 = remainingOutput.indexOf(marker13);
-	const index12 = remainingOutput.indexOf(marker12);
-	if (index13 === -1 || index12 === -1) {
-		return false;
-	}
-	return index12 < index13;
+    const startMarker = '=> copy';
+    const marker13 = '+13-';
+    const marker12 = '+12-';
+    const startIndex = fullOutput.lastIndexOf(startMarker);
+    if (startIndex === -1) {
+        return false;
+    }
+    const remainingOutput = fullOutput.substring(startIndex + startMarker.length);
+    const index13 = remainingOutput.indexOf(marker13);
+    const index12 = remainingOutput.indexOf(marker12);
+    if (index13 === -1 || index12 === -1) {
+        return false;
+    }
+    return index12 < index13;
 }
 let currentReplayData = null;
+
 function runSimulation() {
-	trackActiveSession();
-	moveDraft.from = null;
-	moveDraft.moves = [];
-	updateCommandText();
-	setSubmitButtonState(true);
-	clearMoveHints();
-	setSubmitMode();
-	document.getElementById('mbt-button').disabled = true;
-	document.getElementById('run_simulation').disabled = true;
-	document.getElementById('single-gametype-selector').disabled = true;
-	document.querySelector('button[data-key="clear"]').disabled = false;
-	document.getElementById('gamelist').disabled = true;
-	document.getElementById('hintslist').disabled = true;
-	document.getElementById('gnubg_log').innerHTML = "";
-	customplay = 0;
-	currentReplayData = null;
-	gameSettings = getGameTypeSettings();
-	// --- 1. Vérifier si mode mix
-	if (gameSettings.type === 'classic') {
-		const nonClassicKeys = [2, 3, 4];
-		const randomIndex = Math.floor(Math.random() * nonClassicKeys.length);
-		const randomKey = nonClassicKeys[randomIndex];
-		switch (randomKey) {
-			case 2:
-				gameSettings = { type: 'opening', min: 0, max: 3 };
-				break;
-			case 3:
-				gameSettings = { type: 'middle', min: 4, max: 16 };
-				break;
-			case 4:
-				gameSettings = { type: 'bearoff', min: 17, max: 27 };
-				break;
-		}
-	}
-	// --- 2. Générer un entier aléatoire dans l'intervalle [min, max]
-	let MAX_STEPS = Math.floor(Math.random() * (gameSettings.max - gameSettings.min + 1)) + gameSettings.min;
-	window.currentGameType = gameSettings.type;
-	let currentPlayer = 'gnubg';
-	let opponentPlayer = 'somebody';
-	// --- 3. Démarrage de la simulation
-	(async function() {
-		await sequenceCommand("set evaluation chequerplay evaluation plies 1", SequenceTime);
-		// --- 3.1. tirages des dés ---
-		await sequenceCommand("dicerolls 50", SequenceTime);
-		diceSequence = parseDicemoves(lastCommandOutput);
-		diceIndex = 0;
-		if (diceSequence.length < 29) {
-		  if (!dailyCheckInActive) document.getElementById('run_simulation').disabled = false;
-		  return;
-		}
-		// --- 3.2. Détection du premier joueur
-		await sequenceCommand("new game", SequenceTime);
-		await sequenceCommand("set matchlength 0", SequenceTimeMove);
-		await sequenceCommand("new match", SequenceTimeMove);
-		await sequenceCommand("copy", SequenceTime);
-		let output = lastCommandOutput;
-		let initialRollMatch = output.match(/Rolled (\d\d)/);
-		if (!initialRollMatch) {
-			if (!dailyCheckInActive) document.getElementById('run_simulation').disabled = false;
-			return;
-		}
-		if (output.includes("X: somebody") && output.includes("Rolled")) {
-			currentPlayer = 'somebody';
-			opponentPlayer = 'gnubg';
-		} else if (output.includes("O: gnubg") && output.includes("Rolled")) {
-			currentPlayer = 'gnubg';
-			opponentPlayer = 'somebody';
-		}
-		let firstDice = initialRollMatch[1];
-		// --- 3.3. boucle de jeu
-		for (let step = 1; step <= MAX_STEPS; step++) {
-			let currentDice;
-			if (step === 1) {
-				currentDice = firstDice;
-			} else {
-				if (diceIndex >= diceSequence.length) {
-					break;
-				}
-				currentDice = diceSequence[diceIndex];
-				diceIndex++;
-			}
-			finalDice1 = parseInt(currentDice.charAt(0));
-			finalDice2 = parseInt(currentDice.charAt(1));
-			if (finalDice1 === 0 || isNaN(finalDice1) || finalDice1 < 1 || finalDice1 > 6) {
-				finalDice1 = 1;
-			}
-			if (finalDice2 === 0 || isNaN(finalDice2) || finalDice2 < 1 || finalDice2 > 6) {
-				finalDice2 = 1;
-			}
-			await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
-			// hint 1
-			await sequenceCommand("hint 1", SequenceTime);
-			const hintOutput = lastCommandOutput;
-			const bestMove = parseBestMove(hintOutput);
-			// move
-			if (bestMove) {
-				await sequenceCommand(`move ${bestMove}`, SequenceTimeMove);
-			} else if (hintOutput.includes("There are no legal moves.")) {
-				await sequenceCommand("move", SequenceTimeMove);
-			} else {
-				await sequenceCommand("move", SequenceTimeMove);
-			}
-			await sequenceCommand("", SequenceTime);
-			output = lastCommandOutput;
-			// gérer fin de partie
-			if (output.includes("wins a single game")) {
-				const temp2 = currentPlayer;
-				currentPlayer = opponentPlayer;
-				opponentPlayer = temp2;
-				await sequenceCommand("new game", SequenceTime);
-				await sequenceCommand("copy", SequenceTime);
-				output = lastCommandOutput;
-				const newRollMatch = output.match(/Rolled (\d\d)/);
-				if (output.includes("X: somebody") && newRollMatch) {
-					currentPlayer = 'somebody';
-					opponentPlayer = 'gnubg';
-				} else if (output.includes("O: gnubg") && newRollMatch) {
-					currentPlayer = 'gnubg';
-					opponentPlayer = 'somebody';
-				}
-				if (newRollMatch) {
-					firstDice = newRollMatch[1];
-				}
-				output = "";
-				continue;
-			}
-			output = "";
-		}
-		// 3.4 déterminer qui est le dernier joueur
-		await sequenceCommand("show turn", SequenceTime);
-		const turnOutputAfterSimulation = lastCommandOutput;
-		if (turnOutputAfterSimulation.includes("somebody")) {
-		  currentPlayer = 'somebody';
-		} else if (turnOutputAfterSimulation.includes("gnubg")) {
-			if (turnOutputAfterSimulation.includes("on move")) {
-				// Logique de jeu du coup manquant si somebody dernier joueur
-				if (diceIndex < diceSequence.length) {
-					const correctionDice = diceSequence[diceIndex];
-					const d1 = parseInt(correctionDice.charAt(0));
-					const d2 = parseInt(correctionDice.charAt(1));
-					await sequenceCommand(`set dice ${d1} ${d2}`, SequenceTime);
-					await sequenceCommand("hint 1", SequenceTime);
-					const bestMoveCorrection = parseBestMove(lastCommandOutput);
-					if (bestMoveCorrection) {
-						await sequenceCommand(`move ${bestMoveCorrection}`, SequenceTimeMove);
-					} else {
-						await sequenceCommand("move", SequenceTimeMove);
-					}
-					diceIndex++;
-				}
-			}
-			currentPlayer = 'somebody';
-		}
-		currentPlayer = 'somebody';
-		if (currentPlayer === 'somebody' && turnOutputAfterSimulation.includes("gnubg")) {
-		}
-		// dernière vérification de qui a le tour
-		await sequenceCommand("copy", SequenceTime);
-		const finalcopyOutputplayer = lastCommandOutput;
-		const isSomebodyOnTop = isSomebodyTop(finalcopyOutputplayer);
-		if (isSomebodyOnTop) {
-			// effectue un dernier tour si toujours tour de gnu
-			if (diceIndex < diceSequence.length) {
-				const correctionDice = diceSequence[diceIndex];
-				finalDice1 = parseInt(correctionDice.charAt(0));
-				finalDice2 = parseInt(correctionDice.charAt(1));
-				await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
-				await sequenceCommand("hint 1", SequenceTime);
-				const bestMoveCorrection = parseBestMove(lastCommandOutput);
-				if (bestMoveCorrection) {
-					await sequenceCommand(`move ${bestMoveCorrection}`, SequenceTimeMove);
-				} else {
-					await sequenceCommand("move", SequenceTimeMove);
-				}
-				diceIndex++;
-				await sequenceCommand("set turn somebody", SequenceTime);
-				await sequenceCommand("show turn", SequenceTime);
-				const updatedTurnOutput = lastCommandOutput;
-				if (updatedTurnOutput.toLowerCase().includes("somebody")) {
-				} else {
-					await sequenceCommand("set turn somebody", SequenceTime);
-					await sequenceCommand("show turn", SequenceTime);
-				}
-			}
-			else {
-			}
-		}
-		else {
-		}
-		// --- 4. Phase finale
-		await sequenceCommand("set evaluation chequerplay evaluation plies " + runplies + " ", SequenceTime);
-		// affectation des dés
-		if (diceIndex < diceSequence.length) {
-			const finalHintDice = diceSequence[diceIndex];
-			finalDice1 = parseInt(finalHintDice.charAt(0));
-			finalDice2 = parseInt(finalHintDice.charAt(1));
-			await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
-			document.getElementById('dice-1-final').innerHTML = finalDice1;
-			document.getElementById('dice-2-final').innerHTML = finalDice2;
-			const finalDicePlus = finalDice1;
-			const finalDiceMoins = finalDice2;
-			finalDice11 = Math.max(finalDicePlus, finalDiceMoins);
-			finalDice12 = Math.min(finalDicePlus, finalDiceMoins);
-			updateDiceDisplay('.dice1', finalDice11);
-			updateDiceDisplay('.dice2', finalDice12);
-		} else {
-			document.getElementById('dice-1-final').innerHTML = "?";
-			document.getElementById('dice-2-final').innerHTML = "?";
-		}		
-		await sequenceCommand("copy", SequenceTime);
-		const finalcopyOutput = lastCommandOutput;
-		window.lastCopyOutput = finalcopyOutput;
-		// récupération du pip
-		const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
-		let pipCountsFormatted = "";
-		const match = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-		if (match) {
-			const oCount = match[1];
-			const xCount = match[2];
-			pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
-		}
-		// position id
-		const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
-		if (positionMatch) {
-			window.positionID = positionMatch[1].trim();
-		} else {
-		}
-		// hint 10 (avec chrono pour système lent)
-		const startTime = performance.now();
-		await sequenceCommand("hint 10", SequenceTime);
-		const endTime = performance.now();
-		const elapsedTime = (endTime - startTime) / 1000;
-		if (elapsedTime > 6) {
-      const plyButton = document.getElementById("ply");
-      if (plyButton && plyButton.style.display !== 'block') {
-            mbtAlert(AlertSlow, 0);
-            plyButton.style.display = 'block';
-      }
+    SequenceTimeMove = (playerlevel === 2) ? 0 : 30;
+    if (IsItMix === 1 || dailyCheckInActive) {
+        ['virtual-keyboard', 'virtual-keyboardcube', 'dice1cube', 'cubeMatch', 'dice1top', 'dice2top', 'command_text'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.opacity = '0';
+        });
     }
-		const finalHintOutput = lastCommandOutput;
-		window.lastHintOutput = finalHintOutput;
-		const rawAvailableMoves = parseHintMoves(finalHintOutput);
-		hints = rawAvailableMoves;
-		// --- 5. Affichage
-		// hints
-		displayMoveHints(rawAvailableMoves);
-		// dés
-		document.getElementById('dice-1-final').innerHTML = finalDice1;
-		document.getElementById('dice-2-final').innerHTML = finalDice2;
-		initDice(finalDice1, finalDice2);
-		// éléments interface
-		if (!dailyCheckInActive) document.getElementById('run_simulation').disabled = false;
-		document.getElementById('single-gametype-selector').disabled = false;
-		document.getElementById('gamelist').disabled = false;
-		const run_anwserSpan = document.getElementById("run_anwser");
-		if (run_anwserSpan) {
-			run_anwserSpan.innerHTML = TextTurn;
-		}
-		// game list
-		await gnubgCommand("list game");
-		const logElement = document.getElementById("gnubg_log");
-		const contentElement2 = document.getElementById('gameListContent');
-		let alertContent = logElement.innerText || logElement.textContent;
-		const marker = '=> list game';
-		const lastIndex = alertContent.lastIndexOf(marker);
-		if (lastIndex !== -1) {
-			alertContent = alertContent.substring(lastIndex + marker.length).trim();
-			let lines = alertContent.split('\n');
-			alertContent = lines.map(line => {
-				line = line.replace(/(\d\d|\d\s?)\s+:/g, '$1:');
-				let cleanedLine = line.replace(/ {5,}/, '\n');
-				cleanedLine = cleanedLine.replace(/(\d\d|\d)\s+:/g, '$1:');
-				return cleanedLine.trim();
-			}).join('\n');
-		}
-		contentElement2.style.fontFamily = '\'Afacad Flux\'';
-		contentElement2.style.whiteSpace = 'pre';
-		contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/><br/>" + alertContent + "<br/><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
-		setSubmitButtonState(false);
-		boardReadyForInput = true;
-		document.getElementById('mbt-button').disabled = false;
-		//steps = steps + 1;
-		//if (steps <= 30) { console.log(steps); runSimulation(); }
-	})();
+    trackActiveSession();
+    moveDraft.from = null;
+    moveDraft.moves = [];
+    updateCommandText();
+    setSubmitButtonState(true);
+    clearMoveHints();
+    setSubmitMode();
+    document.getElementById('mbt-button').disabled = true;
+    document.getElementById('submitko').disabled = true;
+    document.getElementById('run_simulation').disabled = true;
+    document.getElementById('single-gametype-selector').disabled = true;
+    document.querySelector('button[data-key="clear"]').disabled = false;
+    document.getElementById('gamelist').disabled = true;
+    document.getElementById('hintslist').disabled = true;
+    document.getElementById('gnubg_log').innerHTML = "";
+    customplay = 0;
+    currentReplayData = null;
+    gameSettings = getGameTypeSettings();
+    // --- 1. Vérifier si mode mix
+    if (gameSettings.type === 'classic') {
+        const nonClassicKeys = [2, 3, 4];
+        const randomIndex = Math.floor(Math.random() * nonClassicKeys.length);
+        const randomKey = nonClassicKeys[randomIndex];
+        switch (randomKey) {
+            case 2:
+                gameSettings = {
+                    type: 'opening',
+                    min: 0,
+                    max: 3
+                };
+                break;
+            case 3:
+                gameSettings = {
+                    type: 'middle',
+                    min: 4,
+                    max: 16
+                };
+                break;
+            case 4:
+                gameSettings = {
+                    type: 'bearoff',
+                    min: 17,
+                    max: 27
+                };
+                break;
+        }
+    }
+    // --- 2. Générer un entier aléatoire dans l'intervalle [min, max]
+    let MAX_STEPS = Math.floor(Math.random() * (gameSettings.max - gameSettings.min + 1)) + gameSettings.min;
+    window.currentGameType = gameSettings.type;
+    let currentPlayer = 'gnubg';
+    let opponentPlayer = 'somebody';
+    // --- 3. Démarrage de la simulation
+    (async function() {
+        await sequenceCommand("set evaluation chequerplay evaluation plies 1", SequenceTime);
+        // --- 3.1. tirages des dés ---
+        await sequenceCommand("dicerolls 50", SequenceTime);
+        diceSequence = parseDicemoves(lastCommandOutput);
+        diceIndex = 0;
+        if (diceSequence.length < 29) {
+            if (!dailyCheckInActive) document.getElementById('run_simulation').disabled = false;
+            return;
+        }
+        // --- 3.2. Détection du premier joueur
+        await sequenceCommand("new game", SequenceTime);
+        await sequenceCommand("set matchlength 0", SequenceTimeMove);
+        await sequenceCommand("new match", SequenceTimeMove);
+        await sequenceCommand("copy", SequenceTime);
+        let output = lastCommandOutput;
+        let initialRollMatch = output.match(/Rolled (\d\d)/);
+        if (!initialRollMatch) {
+            if (!dailyCheckInActive) document.getElementById('run_simulation').disabled = false;
+            return;
+        }
+        if (output.includes("X: somebody") && output.includes("Rolled")) {
+            currentPlayer = 'somebody';
+            opponentPlayer = 'gnubg';
+        } else if (output.includes("O: gnubg") && output.includes("Rolled")) {
+            currentPlayer = 'gnubg';
+            opponentPlayer = 'somebody';
+        }
+        let firstDice = initialRollMatch[1];
+        // --- 3.3. boucle de jeu
+        for (let step = 1; step <= MAX_STEPS; step++) {
+            let currentDice;
+            if (step === 1) {
+                currentDice = firstDice;
+            } else {
+                if (diceIndex >= diceSequence.length) {
+                    break;
+                }
+                currentDice = diceSequence[diceIndex];
+                diceIndex++;
+            }
+            finalDice1 = parseInt(currentDice.charAt(0));
+            finalDice2 = parseInt(currentDice.charAt(1));
+            if (finalDice1 === 0 || isNaN(finalDice1) || finalDice1 < 1 || finalDice1 > 6) {
+                finalDice1 = 1;
+            }
+            if (finalDice2 === 0 || isNaN(finalDice2) || finalDice2 < 1 || finalDice2 > 6) {
+                finalDice2 = 1;
+            }
+            await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
+            if (
+                currentPlayer === 'somebody' &&
+                levelStopProb > 0 &&
+                step >= gameSettings.min + 2
+            ) {
+                await sequenceCommand("hint 2", SequenceTime);
+                const hint2Output = lastCommandOutput;
+                const hint2Moves = parseHintMoves(hint2Output);
+                if (hint2Moves && hint2Moves.length >= 2) {
+                    const equityLoss = Math.abs(parseFloat(hint2Moves[1].eq) || 0);
+                    const ply = parseInt(hint2Moves[0].ply);
+                    if (ply >= 1 && equityLoss <= levelThresholdCP) {
+                        const stepRange = Math.max(1, MAX_STEPS - (gameSettings.min + 2));
+                        const progress = Math.min(1, (step - (gameSettings.min + 2)) / stepRange);
+                        const dynProb = (IsItMix === 1) ?
+                            1 / 3 + (2 / 3) * progress
+                            :
+                            1 / 3 + (2 / 3) * progress;
+                        if (Math.random() < dynProb) {
+                            break;
+                        }
+                    }
+                }
+                const bestMove = parseBestMove(hint2Output);
+                if (bestMove) {
+                    await sequenceCommand(`move ${bestMove}`, SequenceTimeMove);
+                } else if (hint2Output.includes("There are no legal moves.")) {
+                    await sequenceCommand("move", SequenceTimeMove);
+                } else {
+                    await sequenceCommand("move", SequenceTimeMove);
+                }
+            } else {
+                await sequenceCommand("hint 1", SequenceTime);
+                const hintOutput = lastCommandOutput;
+                const bestMove = parseBestMove(hintOutput);
+                if (bestMove) {
+                    await sequenceCommand(`move ${bestMove}`, SequenceTimeMove);
+                } else if (hintOutput.includes("There are no legal moves.")) {
+                    await sequenceCommand("move", SequenceTimeMove);
+                } else {
+                    await sequenceCommand("move", SequenceTimeMove);
+                }
+            }
+            await sequenceCommand("", SequenceTime);
+            output = lastCommandOutput;
+            // gérer fin de partie
+            if (output.includes("wins a single game")) {
+                const temp2 = currentPlayer;
+                currentPlayer = opponentPlayer;
+                opponentPlayer = temp2;
+                await sequenceCommand("new game", SequenceTime);
+                await sequenceCommand("copy", SequenceTime);
+                output = lastCommandOutput;
+                const newRollMatch = output.match(/Rolled (\d\d)/);
+                if (output.includes("X: somebody") && newRollMatch) {
+                    currentPlayer = 'somebody';
+                    opponentPlayer = 'gnubg';
+                } else if (output.includes("O: gnubg") && newRollMatch) {
+                    currentPlayer = 'gnubg';
+                    opponentPlayer = 'somebody';
+                }
+                if (newRollMatch) {
+                    firstDice = newRollMatch[1];
+                }
+                output = "";
+                continue;
+            }
+            output = "";
+        }
+        // 3.4 déterminer qui est le dernier joueur
+        await sequenceCommand("show turn", SequenceTime);
+        const turnOutputAfterSimulation = lastCommandOutput;
+        if (turnOutputAfterSimulation.includes("somebody")) {
+            currentPlayer = 'somebody';
+        } else if (turnOutputAfterSimulation.includes("gnubg")) {
+            if (turnOutputAfterSimulation.includes("on move")) {
+                // Logique de jeu du coup manquant si somebody dernier joueur
+                if (diceIndex < diceSequence.length) {
+                    const correctionDice = diceSequence[diceIndex];
+                    const d1 = parseInt(correctionDice.charAt(0));
+                    const d2 = parseInt(correctionDice.charAt(1));
+                    await sequenceCommand(`set dice ${d1} ${d2}`, SequenceTime);
+                    await sequenceCommand("hint 1", SequenceTime);
+                    const bestMoveCorrection = parseBestMove(lastCommandOutput);
+                    if (bestMoveCorrection) {
+                        await sequenceCommand(`move ${bestMoveCorrection}`, SequenceTimeMove);
+                    } else {
+                        await sequenceCommand("move", SequenceTimeMove);
+                    }
+                    diceIndex++;
+                }
+            }
+            currentPlayer = 'somebody';
+        }
+        currentPlayer = 'somebody';
+        if (currentPlayer === 'somebody' && turnOutputAfterSimulation.includes("gnubg")) {}
+        // dernière vérification de qui a le tour
+        await sequenceCommand("copy", SequenceTime);
+        const finalcopyOutputplayer = lastCommandOutput;
+        const isSomebodyOnTop = isSomebodyTop(finalcopyOutputplayer);
+        if (isSomebodyOnTop) {
+            // effectue un dernier tour si toujours tour de gnu
+            if (diceIndex < diceSequence.length) {
+                const correctionDice = diceSequence[diceIndex];
+                finalDice1 = parseInt(correctionDice.charAt(0));
+                finalDice2 = parseInt(correctionDice.charAt(1));
+                await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
+                await sequenceCommand("hint 1", SequenceTime);
+                const bestMoveCorrection = parseBestMove(lastCommandOutput);
+                if (bestMoveCorrection) {
+                    await sequenceCommand(`move ${bestMoveCorrection}`, SequenceTimeMove);
+                } else {
+                    await sequenceCommand("move", SequenceTimeMove);
+                }
+                diceIndex++;
+                await sequenceCommand("set turn somebody", SequenceTime);
+                await sequenceCommand("show turn", SequenceTime);
+                const updatedTurnOutput = lastCommandOutput;
+                if (updatedTurnOutput.toLowerCase().includes("somebody")) {} else {
+                    await sequenceCommand("set turn somebody", SequenceTime);
+                    await sequenceCommand("show turn", SequenceTime);
+                }
+            } else {}
+        } else {}
+        // --- 4. Phase finale
+        await sequenceCommand("set evaluation chequerplay evaluation plies " + runplies + " ", SequenceTime);
+        // affectation des dés
+        if (diceIndex < diceSequence.length) {
+            const finalHintDice = diceSequence[diceIndex];
+            finalDice1 = parseInt(finalHintDice.charAt(0));
+            finalDice2 = parseInt(finalHintDice.charAt(1));
+            await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
+            document.getElementById('dice-1-final').innerHTML = finalDice1;
+            document.getElementById('dice-2-final').innerHTML = finalDice2;
+            const finalDicePlus = finalDice1;
+            const finalDiceMoins = finalDice2;
+            finalDice11 = Math.max(finalDicePlus, finalDiceMoins);
+            finalDice12 = Math.min(finalDicePlus, finalDiceMoins);
+            updateDiceDisplay('.dice1', finalDice11);
+            updateDiceDisplay('.dice2', finalDice12);
+        } else {
+            document.getElementById('dice-1-final').innerHTML = "?";
+            document.getElementById('dice-2-final').innerHTML = "?";
+        }
+        await sequenceCommand("copy", SequenceTime);
+        const finalcopyOutput = lastCommandOutput;
+        window.lastCopyOutput = finalcopyOutput;
+        // récupération du pip
+        const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
+        let pipCountsFormatted = "";
+        const match = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
+        if (match) {
+            const oCount = match[1];
+            const xCount = match[2];
+            pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
+        }
+        // position id
+        const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
+        if (positionMatch) {
+            window.positionID = positionMatch[1].trim();
+        } else {}
+        // hint 10 (avec chrono pour système lent)
+        const startTime = performance.now();
+        await sequenceCommand("hint 10", SequenceTime);
+        const endTime = performance.now();
+        const elapsedTime = (endTime - startTime) / 1000;
+        if (elapsedTime > 6) {
+            const plyButton = document.getElementById("ply");
+            if (plyButton && plyButton.style.display !== 'block') {
+                mbtAlert(AlertSlow, 0);
+                plyButton.style.display = 'block';
+            }
+        }
+        const finalHintOutput = lastCommandOutput;
+        window.lastHintOutput = finalHintOutput;
+        const rawAvailableMoves = parseHintMoves(finalHintOutput);
+        hints = rawAvailableMoves;
+        if (playerlevel === 2 && rawAvailableMoves.length >= 2) {
+            finalEquityLoss = Math.abs(parseFloat(rawAvailableMoves[1].eq) || 0);
+            if (finalEquityLoss > 0.06) {
+                window.setTimeout(runSimulation, 100);
+                return;
+            }
+        }
+        // --- 5. Affichage
+        // hints
+        displayMoveHints(rawAvailableMoves);
+        // dés
+        document.getElementById('dice-1-final').innerHTML = finalDice1;
+        document.getElementById('dice-2-final').innerHTML = finalDice2;
+        initDice(finalDice1, finalDice2);
+        // éléments interface
+        if (!dailyCheckInActive) document.getElementById('run_simulation').disabled = false;
+        document.getElementById('single-gametype-selector').disabled = false;
+        document.getElementById('gamelist').disabled = false;
+        const run_anwserSpan = document.getElementById("run_anwser");
+        if (run_anwserSpan) {
+            run_anwserSpan.innerHTML = TextTurn;
+        }
+        // game list
+        await gnubgCommand("list game");
+        const logElement = document.getElementById("gnubg_log");
+        const contentElement2 = document.getElementById('gameListContent');
+        let alertContent = logElement.innerText || logElement.textContent;
+        const marker = '=> list game';
+        const lastIndex = alertContent.lastIndexOf(marker);
+        if (lastIndex !== -1) {
+            alertContent = alertContent.substring(lastIndex + marker.length).trim();
+            let lines = alertContent.split('\n');
+            alertContent = lines.map(line => {
+                line = line.replace(/(\d\d|\d\s?)\s+:/g, '$1:');
+                let cleanedLine = line.replace(/ {5,}/, '\n');
+                cleanedLine = cleanedLine.replace(/(\d\d|\d)\s+:/g, '$1:');
+                return cleanedLine.trim();
+            }).join('\n');
+        }
+        contentElement2.style.fontFamily = '\'Afacad Flux\'';
+        contentElement2.style.whiteSpace = 'pre';
+        contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/><br/>" + alertContent + "<br/><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
+        setSubmitButtonState(false);
+        lastTurnMBT = 1;
+        boardReadyForInput = true;
+        document.getElementById('mbt-button').disabled = false;
+        document.getElementById('submitko').disabled = false;
+        ['virtual-keyboard', 'virtual-keyboardcube', 'dice1cube', 'cubeMatch', 'dice1top', 'dice2top', 'command_text'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.opacity = '1';
+        });
+    })();
 }
 
 // **********
@@ -3893,6 +4382,7 @@ function parseCubeHint(output) {
     };
 }
 let CubeEquityLost = 0;
+
 function formatCubeHint(raw, what) {
     if (!raw) return "No data available";
     CubeEquityLost = 0;
@@ -3931,11 +4421,11 @@ function formatCubeHint(raw, what) {
         lines.forEach(l => {
             if (l.match(/^[1-3]\./)) {
                 let formatted = l.replace(/\s+/g, ' ')
-                                 .replace("No double", CubeHintNoDouble)
-                                 .replace("Double, pass", `${CubeHintDouble}, ${CubeHintPass}`)
-                                 .replace("Double, take", `${CubeHintDouble}, ${CubeHintTake}`)
-                                 .replace("Take", CubeHintTake)
-                                 .replace("Pass", CubeHintPass);
+                    .replace("No double", CubeHintNoDouble)
+                    .replace("Double, pass", `${CubeHintDouble}, ${CubeHintPass}`)
+                    .replace("Double, take", `${CubeHintDouble}, ${CubeHintTake}`)
+                    .replace("Take", CubeHintTake)
+                    .replace("Pass", CubeHintPass);
                 output += formatted + "\n";
             }
         });
@@ -3962,9 +4452,9 @@ function formatCubeHint(raw, what) {
                 if (l.match(/^[1-3]\./)) {
                     let matchEq = l.match(/[+-]\d\.\d{3}/);
                     let equity = matchEq ? parseFloat(matchEq[0]) : 0;
-                    let actionLabel = l.includes("No double") ? CubeHintNoDouble : 
-                                     (l.includes("Double, pass") ? `${CubeHintDouble}, ${CubeHintPass}` : 
-                                     (l.includes("Double, take") ? `${CubeHintDouble}, ${CubeHintTake}` : CubeHintDouble));
+                    let actionLabel = l.includes("No double") ? CubeHintNoDouble :
+                        (l.includes("Double, pass") ? `${CubeHintDouble}, ${CubeHintPass}` :
+                            (l.includes("Double, take") ? `${CubeHintDouble}, ${CubeHintTake}` : CubeHintDouble));
                     let matchError = l.match(/\(\s*([-+]\d\.\d{3})\s*\)/);
                     let errorStr = matchError ? ` (${matchError[1]})` : "";
                     output += `${l.split('.')[0]}. ${actionLabel}: ${formatSign(equity)}${errorStr}\n`;
@@ -3983,10 +4473,10 @@ function formatCubeHint(raw, what) {
             actionPart = proper.split(":")[1]?.split(",")[0]?.trim() || "";
         }
         let translatedAction = actionPart.replace("No double", CubeHintNoDouble)
-                                         .replace("Too good to double", CubeHintTooGood)
-                                         .replace("Double", CubeHintDouble)
-                                         .replace("Take", CubeHintTake)
-                                         .replace("Pass", CubeHintPass);
+            .replace("Too good to double", CubeHintTooGood)
+            .replace("Double", CubeHintDouble)
+            .replace("Take", CubeHintTake)
+            .replace("Pass", CubeHintPass);
         const probaMatch = proper.match(/\(.*\)/);
         let probaStr = probaMatch ? probaMatch[0] : "";
         probaStr = "";
@@ -3994,7 +4484,6 @@ function formatCubeHint(raw, what) {
     }
     return output;
 }
-
 
 // *****************
 // Simulation Cube
@@ -4005,286 +4494,336 @@ let currentPlayerScore = 0;
 let opponentPlayerScore = 0;
 let limitLength = 0;
 let steps = 0;
+
 function runSimulationcube() {
-	trackActiveSession();
-	moveDraft.from = null;
-	moveDraft.moves = [];
-	updateCommandText();
-	customplay = 0; 
-	currentReplayData = null;
-	document.getElementById('mbt-button').disabled = true;
-	document.getElementById('btncube1').disabled = true;
-	document.getElementById('btncube2').disabled = true;
-	document.getElementById('btncube1').classList.remove('selected');
-	document.getElementById('btncube2').classList.remove('selected');
-	document.getElementById('run_simulationcube').disabled = true;
-	document.getElementById('single-match-selector').disabled = true;
-	document.getElementById('gamelistcube').disabled = true;
-	document.getElementById('hintslistcube').disabled = true;
-	document.getElementById('gnubg_log').innerHTML = "";
-	const cube_anwserSpan = document.getElementById("cube_anwser");
-	cube_anwserSpan.innerHTML = TextWait;
-	document.querySelector('#dice1cube i').textContent = '64';
-	let matchSettings = getMatchLengthSettings();
-	// --- 1. Mode mix
-	if (matchSettings.typeM === 1) {
-		const nonAllKeysC = [2, 3, 4];
-		const randomIndexC = Math.floor(Math.random() * nonAllKeysC.length);
-		const randomKeyC = nonAllKeysC[randomIndexC];
-		switch (randomKeyC) {
-			case 2: matchSettings = { typeM: 0 }; break;
-			case 3: matchSettings = { typeM: 5 }; break;
-			case 4: matchSettings = { typeM: 11 }; break;
-		}
-	}
-	// --- 2. Score aléatoire
-	limitLength = matchSettings.typeM;
-	window.limitLength = limitLength; 
-	currentPlayerScore = 0;
-	opponentPlayerScore = 0;
-	window.somebodyScore = 0;
-	window.gnubgScore    = 0;
-	if (limitLength > 0) {
-		currentPlayerScore = Math.floor(Math.random() * limitLength);
-		opponentPlayerScore = Math.floor(Math.random() * limitLength);
-		while (currentPlayerScore === limitLength - 1 && opponentPlayerScore === limitLength - 1) {
-			opponentPlayerScore = Math.floor(Math.random() * limitLength);
-		}
-		window.somebodyScore = currentPlayerScore; 
-		window.gnubgScore    = opponentPlayerScore;
-	}
-	// --- 3. Nombre de coups aléatoire
-	let MATCH_LENGTH_CUBE = Math.floor(Math.random() * (20 - 8 + 1)) + 8;
-	window.currentMatchLength = matchSettings.typeM;
-	document.getElementById("cubeMatch").innerHTML = "GNUbg " + opponentPlayerScore + " - " + currentPlayerScore + " " + TextMe + " [" + window.currentMatchLength + "]";
-	// --- 4. Variables joueurs
-	let currentPlayerName = 'gnubg';
-	let opponentPlayerName = 'somebody';
-	// --- 5. Simulation
-	(async function() {
-		let pipCountsFormatted = "";
-		// --- 5.1. Init GNU
-		await sequenceCommand(`set matchlength ${matchSettings.typeM}`, SequenceTime);
-		await sequenceCommand("new match", SequenceTime);
-		await sequenceCommand(`set score ${opponentPlayerScore} ${currentPlayerScore}`, SequenceTime);
-		await sequenceCommand("set cube use on", SequenceTime);
-		await sequenceCommand("set beavers 0", SequenceTime);
-		await sequenceCommand("set crawford off", SequenceTime);
-		if (matchSettings.typeM === 0) {
-			await sequenceCommand("set jacoby on", SequenceTime);
-		} else {
-			await sequenceCommand("set jacoby off", SequenceTime);
-		}
-		await sequenceCommand("set evaluation chequerplay evaluation plies 1", SequenceTime);
-		// --- 5.2. Tirages des dés
-		await sequenceCommand("dicerolls 50", SequenceTime);
-		diceSequence = parseDicemoves(lastCommandOutput);
-		diceIndex = 0;
-		if (diceSequence.length < 29) {
-			if (!dailyCheckInActive) document.getElementById('run_simulationcube').disabled = false;
-			return;
-		}
-		// --- 5.3. Nouveau jeu et détection du premier joueur
-		await sequenceCommand("new game", SequenceTime);
-		await sequenceCommand("copy", SequenceTime);
-		let output = lastCommandOutput;
-		if (output.includes("X: somebody")) {
-			currentPlayerName = 'somebody';
-			opponentPlayerName = 'gnubg';
-		} else {
-			currentPlayerName = 'gnubg';
-			opponentPlayerName = 'somebody';
-		}
-		// --- 5.4. Boucle de jeu
-		for (let step = 1; step <= MATCH_LENGTH_CUBE; step++) {
-			if (step > 8) {
-				await sequenceCommand("eval", SequenceTime);
-				const eqMatch = lastCommandOutput.match(/([+-]?\d+\.\d+)/);
-				const equity = eqMatch ? parseFloat(eqMatch[1]) : 0;
-				const absEquity = Math.abs(equity);
-				if (absEquity >= 0.25 && absEquity <= 0.75 && Math.random() < 0.65) { //0.4-0.7-0.4
-					await sequenceCommand("hint", SequenceTime);
-					const checkData = parseCubeHint(lastCommandOutput);
-					if (checkData.action !== "Unknown") {
-					  const takeMatch = checkData.action.match(/\((\d+\.?\d*)%\)/);
-						const takePercent = takeMatch ? parseFloat(takeMatch[1]) : 100;
-						if (checkData.action.includes("No double") && takePercent < 15) {
-							continue;
-						}
-						currentPuzzleAction = checkData.action;
-						await sequenceCommand("show turn", SequenceTime);
-						const isGnuTurn = lastCommandOutput.includes("gnubg");
-						if (isGnuTurn) {
-							if (equity > 0 && Math.random() < 0.50) {
-								break;
-							} else {
-								continue;
-							}
-						} else {
-							break;
-						}
-					}
-				}
-			}
-			if (step === 1) {
-				await sequenceCommand("hint 1", SequenceTime);
-				const hintOutput = lastCommandOutput;
-				const bestMove = parseBestMove(hintOutput);
-				if (bestMove) {
-					await sequenceCommand(`move ${bestMove}`, SequenceTimeMove);
-				} else {
-					await sequenceCommand("move", SequenceTimeMove);
-				}
-				await sequenceCommand("", SequenceTime);
-				output = lastCommandOutput;
-				continue;
-			}
-			if (diceIndex >= diceSequence.length) break;
-			const currentDice = diceSequence[diceIndex];
-			diceIndex++;
-			finalDice1 = parseInt(currentDice.charAt(0));
-			finalDice2 = parseInt(currentDice.charAt(1));
-			if (finalDice1 === 0 || isNaN(finalDice1) || finalDice1 < 1 || finalDice1 > 6) finalDice1 = 1;
-			if (finalDice2 === 0 || isNaN(finalDice2) || finalDice2 < 1 || finalDice2 > 6) finalDice2 = 1;
-			await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
-			await sequenceCommand("hint 1", SequenceTime);
-			const hintOutput = lastCommandOutput;
-			const bestMove = parseBestMove(hintOutput);
-			if (bestMove) {
-				await sequenceCommand(`move ${bestMove}`, SequenceTimeMove);
-			} else {
-				await sequenceCommand("move", SequenceTimeMove);
-			}
-			await sequenceCommand("", SequenceTime);
-			output = lastCommandOutput;
-		}
-		// --- 5.5. on s'assure d'avoir un hint cube valide
-		await sequenceCommand("", SequenceTime);
-		await sequenceCommand("hint", SequenceTime);
-		let cubeData = parseCubeHint(lastCommandOutput);
-		// Correction si Unknown : jouer un coup de plus
-		if (cubeData.action === "Unknown") {
-			if (diceIndex < diceSequence.length) {
-				const correctionDice = diceSequence[diceIndex];
-				const d1 = parseInt(correctionDice.charAt(0));
-				const d2 = parseInt(correctionDice.charAt(1));
-				await sequenceCommand(`set dice ${d1} ${d2}`, SequenceTime);
-				await sequenceCommand("hint 1", SequenceTime);
-				const bestMoveCorrection = parseBestMove(lastCommandOutput);
-				if (bestMoveCorrection) {
-					await sequenceCommand(`move ${bestMoveCorrection}`, SequenceTimeMove);
-				} else {
-					await sequenceCommand("move", SequenceTimeMove);
-				}
-				diceIndex++;
-			}
-			await sequenceCommand("hint", SequenceTime);
-			cubeData = parseCubeHint(lastCommandOutput);
-		}
-		// --- 5.6. Déterminer what et qui joue
-		await sequenceCommand("show turn", SequenceTime);
-		const turnOutput = lastCommandOutput;
-		const isSomebodyTurn = turnOutput.includes("somebody");
-		if (isSomebodyTurn) {
-			if (limitLength > 0 && currentPlayerScore === limitLength - 1) {
-				if ( IsItMix === 1 ) {
-          window.setTimeout(CheckerCubeMix, 2);
-	      } else {
-		      window.setTimeout(runSimulationcube, 100);
-	      }
-				return;
-			}
-			what = "double/no double";
-			await sequenceCommand("set turn somebody", SequenceTime);
-			await sequenceCommand("copy", SequenceTime);
-			const finalcopyOutput = lastCommandOutput;
-			const positionId = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
-			if (positionId) window.positionID = positionId[1].trim();
-			const positionMatch = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
-			if (positionMatch) window.positionMatch = positionMatch[1].trim();
-			const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
-			const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-			pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
-			const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
-			window.gnubgScore    = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
-			window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
-			window.limitLength = limitLength;
-		} else {
-			await sequenceCommand("eval", SequenceTime);
-			const eqMatch2 = lastCommandOutput.match(/([+-]?\d+\.\d+)/);
-			const FinalEquity = eqMatch2 ? parseFloat(eqMatch2[1]) : 0;
-			const gnuIsAtOneAway = (limitLength > 0 && opponentPlayerScore === limitLength - 1);
-			if (FinalEquity >= 0.48 && FinalEquity <= 0.78 && Math.random() < 0.7 && !gnuIsAtOneAway) { //0.45-0.82-0.7
-				what = "take/pass";
-				await sequenceCommand("copy", SequenceTime);
-				const finalcopyOutput = lastCommandOutput;
-				const positionId = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
-				if (positionId) window.positionID = positionId[1].trim();
-				const positionMatch = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
-				if (positionMatch) window.positionMatch = positionMatch[1].trim();
-				const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
-				const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-				pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
-				const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
-				window.gnubgScore    = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
-				window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
-				await sequenceCommand("double", SequenceTime);
-			} else {
-				what = "double/no double";
-				if ((FinalEquity < 0.35 || FinalEquity > 0.85) && Math.random() < 0.75) { //0.35-0.6
-					if ( IsItMix === 1 ) {
-						window.setTimeout(CheckerCubeMix, 2);
-					} else {
-						window.setTimeout(runSimulationcube, 100);
-					}
-					return;
-				}
-				if (diceIndex < diceSequence.length) {
-					const correctionDice = diceSequence[diceIndex];
-					const d1 = parseInt(correctionDice.charAt(0));
-					const d2 = parseInt(correctionDice.charAt(1));
-					await sequenceCommand(`set dice ${d1} ${d2}`, SequenceTime);
-					await sequenceCommand("hint 1", SequenceTime);
-					const bestMoveCorrection = parseBestMove(lastCommandOutput);
-					if (bestMoveCorrection) {
-						await sequenceCommand(`move ${bestMoveCorrection}`, SequenceTimeMove);
-					} else {
-						await sequenceCommand("move", SequenceTimeMove);
-					}
-					diceIndex++;
-				}
-				if (limitLength > 0 && currentPlayerScore === limitLength - 1) {
-					if ( IsItMix === 1 ) {
-						window.setTimeout(CheckerCubeMix, 2);
-					} else {
-						window.setTimeout(runSimulationcube, 100);
-					}
-					return;
-				}
-				await sequenceCommand("show turn", SequenceTime);
-				if (!lastCommandOutput.includes("somebody")) {
-					if ( IsItMix === 1 ) {
-						window.setTimeout(CheckerCubeMix, 2);
-					} else {
-						window.setTimeout(runSimulationcube, 100);
-					}
-					return;
-				}
-				await sequenceCommand("copy", SequenceTime);
-				const finalcopyOutput = lastCommandOutput;
-				const positionId = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
-				if (positionId) window.positionID = positionId[1].trim();
-				const positionMatch = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
-				if (positionMatch) window.positionMatch = positionMatch[1].trim();
-				const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
-				const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-				pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
-				const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
-				window.gnubgScore    = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
-				window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
-			}
-		}
-		// --- 5.7. Hint final
+    SequenceTimeMove = (playerlevel === 2) ? 0 : 30;
+    if (IsItMix === 1 || dailyCheckInActive) {
+        ['virtual-keyboard', 'virtual-keyboardcube', 'dice1cube', 'cubeMatch', 'dice1top', 'dice2top', 'command_text'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.opacity = '0';
+        });
+    }
+    trackActiveSession();
+    moveDraft.from = null;
+    moveDraft.moves = [];
+    updateCommandText();
+    customplay = 0;
+    currentReplayData = null;
+    document.getElementById('mbt-button').disabled = true;
+    document.getElementById('submitko').disabled = true;
+    document.getElementById('btncube1').disabled = true;
+    document.getElementById('btncube2').disabled = true;
+    document.getElementById('btncube1').classList.remove('selected');
+    document.getElementById('btncube2').classList.remove('selected');
+    document.getElementById('run_simulationcube').disabled = true;
+    document.getElementById('single-match-selector').disabled = true;
+    document.getElementById('gamelistcube').disabled = true;
+    document.getElementById('hintslistcube').disabled = true;
+    document.getElementById('gnubg_log').innerHTML = "";
+    const cube_anwserSpan = document.getElementById("cube_anwser");
+    cube_anwserSpan.innerHTML = TextWait;
+    document.querySelector('#dice1cube i').textContent = '64';
+    let matchSettings = getMatchLengthSettings();
+    // --- 1. Mode mix
+    if (matchSettings.typeM === 1) {
+        const nonAllKeysC = [2, 3, 4];
+        const randomIndexC = Math.floor(Math.random() * nonAllKeysC.length);
+        const randomKeyC = nonAllKeysC[randomIndexC];
+        switch (randomKeyC) {
+            case 2:
+                matchSettings = {
+                    typeM: 0
+                };
+                break;
+            case 3:
+                matchSettings = {
+                    typeM: 5
+                };
+                break;
+            case 4:
+                matchSettings = {
+                    typeM: 11
+                };
+                break;
+        }
+    }
+    // --- 2. Score aléatoire
+    limitLength = matchSettings.typeM;
+    window.limitLength = limitLength;
+    currentPlayerScore = 0;
+    opponentPlayerScore = 0;
+    window.somebodyScore = 0;
+    window.gnubgScore = 0;
+    if (limitLength > 0) {
+        currentPlayerScore = Math.floor(Math.random() * limitLength);
+        opponentPlayerScore = Math.floor(Math.random() * limitLength);
+        while (currentPlayerScore === limitLength - 1 && opponentPlayerScore === limitLength - 1) {
+            opponentPlayerScore = Math.floor(Math.random() * limitLength);
+        }
+        window.somebodyScore = currentPlayerScore;
+        window.gnubgScore = opponentPlayerScore;
+    }
+    // --- 3. Nombre de coups aléatoire
+    let MATCH_LENGTH_CUBE = Math.floor(Math.random() * (20 - 8 + 1)) + 8;
+    window.currentMatchLength = matchSettings.typeM;
+    document.getElementById("cubeMatch").innerHTML = "GNUbg " + opponentPlayerScore + " - " + currentPlayerScore + " " + TextMe + " [" + window.currentMatchLength + "]";
+    // --- 4. Variables joueurs
+    let currentPlayerName = 'gnubg';
+    let opponentPlayerName = 'somebody';
+    // --- 5. Simulation
+    (async function() {
+        let pipCountsFormatted = "";
+        // --- 5.1. Init GNU
+        await sequenceCommand(`set matchlength ${matchSettings.typeM}`, SequenceTime);
+        await sequenceCommand("new match", SequenceTime);
+        await sequenceCommand(`set score ${opponentPlayerScore} ${currentPlayerScore}`, SequenceTime);
+        await sequenceCommand("set cube use on", SequenceTime);
+        await sequenceCommand("set beavers 0", SequenceTime);
+        await sequenceCommand("set crawford off", SequenceTime);
+        if (matchSettings.typeM === 0) {
+            await sequenceCommand("set jacoby on", SequenceTime);
+        } else {
+            await sequenceCommand("set jacoby off", SequenceTime);
+        }
+        await sequenceCommand("set evaluation chequerplay evaluation plies 1", SequenceTime);
+        // --- 5.2. Tirages des dés
+        await sequenceCommand("dicerolls 50", SequenceTime);
+        diceSequence = parseDicemoves(lastCommandOutput);
+        diceIndex = 0;
+        if (diceSequence.length < 29) {
+            if (!dailyCheckInActive) document.getElementById('run_simulationcube').disabled = false;
+            return;
+        }
+        // --- 5.3. Nouveau jeu et détection du premier joueur
+        await sequenceCommand("new game", SequenceTime);
+        await sequenceCommand("copy", SequenceTime);
+        let output = lastCommandOutput;
+        if (output.includes("X: somebody")) {
+            currentPlayerName = 'somebody';
+            opponentPlayerName = 'gnubg';
+        } else {
+            currentPlayerName = 'gnubg';
+            opponentPlayerName = 'somebody';
+        }
+        // --- 5.4. Boucle de jeu
+        if (playerlevel === 2) {
+            MATCH_LENGTH_CUBE = 20;
+        }
+        for (let step = 1; step <= MATCH_LENGTH_CUBE; step++) {
+            if (step > 8) {
+                await sequenceCommand("eval", SequenceTime);
+                const eqMatch = lastCommandOutput.match(/([+-]?\d+\.\d+)/);
+                const equity = eqMatch ? parseFloat(eqMatch[1]) : 0;
+                const absEquity = Math.abs(equity);
+                const cubeWindowMin = (levelThresholdCube < Infinity) ? Math.max(0.25, levelThresholdCube) : 0.25;
+                const cubeWindowMax = (levelThresholdCube < Infinity) ? Math.min(0.75, 1 - levelThresholdCube) : 0.75;
+                const cubeStepRange = Math.max(1, MATCH_LENGTH_CUBE - 9);
+                const cubeProgress = Math.min(1, (step - 9) / cubeStepRange);
+                const cubeStopChance = (levelStopProb > 0) ?
+                    1 / 2 + (1 / 2) * cubeProgress :
+                    1 / 3 + (2 / 3) * cubeProgress;
+                if (playerlevel === 2) {
+                    document.getElementById('gnubg_log').innerHTML = "";
+                    await sequenceCommand("show turn", SequenceTime);
+                    const isSomebodyTurnExp = lastCommandOutput.includes("somebody");
+                    await sequenceCommand("hint", SequenceTime);
+                    let celMatch;
+                    if (isSomebodyTurnExp) {
+                        celMatch = lastCommandOutput.match(/\(\s*([-+]\d+\.\d+)\s*\)\s*\n?\s*Proper cube action/);
+                    } else {
+                        celMatch = lastCommandOutput.match(/\d\.\s+(?:No double|Double, take|Double, pass)\s+[+-]\d+\.\d+\s+\(\s*([-+]\d+\.\d+)\s*\)/);
+                    }
+                    CubeEquityLost = celMatch ? parseFloat(celMatch[1]) : 0;
+                    if (Math.abs(CubeEquityLost) < 0.08) {
+                        break;
+                    }
+                } else if (absEquity >= cubeWindowMin && absEquity <= cubeWindowMax && Math.random() < cubeStopChance) {
+                    await sequenceCommand("hint", SequenceTime);
+                    const checkData = parseCubeHint(lastCommandOutput);
+                    if (checkData.action !== "Unknown") {
+                        const takeMatch = checkData.action.match(/\((\d+\.?\d*)%\)/);
+                        const takePercent = takeMatch ? parseFloat(takeMatch[1]) : 100;
+                        if (checkData.action.includes("No double") && takePercent < 15) {
+                            continue;
+                        }
+                        currentPuzzleAction = checkData.action;
+                        await sequenceCommand("show turn", SequenceTime);
+                        const isGnuTurn = lastCommandOutput.includes("gnubg");
+                        if (isGnuTurn) {
+                            if (equity > 0 && Math.random() < 0.50) {
+                                break;
+                            } else {
+                                continue;
+                            }
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+            if (step === 1) {
+                await sequenceCommand("hint 1", SequenceTime);
+                const hintOutput = lastCommandOutput;
+                const bestMove = parseBestMove(hintOutput);
+                if (bestMove) {
+                    await sequenceCommand(`move ${bestMove}`, SequenceTimeMove);
+                } else {
+                    await sequenceCommand("move", SequenceTimeMove);
+                }
+                await sequenceCommand("", SequenceTime);
+                output = lastCommandOutput;
+                continue;
+            }
+            if (diceIndex >= diceSequence.length) break;
+            const currentDice = diceSequence[diceIndex];
+            diceIndex++;
+            finalDice1 = parseInt(currentDice.charAt(0));
+            finalDice2 = parseInt(currentDice.charAt(1));
+            if (finalDice1 === 0 || isNaN(finalDice1) || finalDice1 < 1 || finalDice1 > 6) finalDice1 = 1;
+            if (finalDice2 === 0 || isNaN(finalDice2) || finalDice2 < 1 || finalDice2 > 6) finalDice2 = 1;
+            await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
+            await sequenceCommand("hint 1", SequenceTime);
+            const hintOutput = lastCommandOutput;
+            const bestMove = parseBestMove(hintOutput);
+            if (bestMove) {
+                await sequenceCommand(`move ${bestMove}`, SequenceTimeMove);
+            } else {
+                await sequenceCommand("move", SequenceTimeMove);
+            }
+            await sequenceCommand("", SequenceTime);
+            output = lastCommandOutput;
+        }
+        // --- 5.5. on s'assure d'avoir un hint cube valide
+        await sequenceCommand("", SequenceTime);
+        await sequenceCommand("hint", SequenceTime);
+        let cubeData = parseCubeHint(lastCommandOutput);
+        // Correction si Unknown : jouer un coup de plus
+        if (cubeData.action === "Unknown") {
+            if (diceIndex < diceSequence.length) {
+                const correctionDice = diceSequence[diceIndex];
+                const d1 = parseInt(correctionDice.charAt(0));
+                const d2 = parseInt(correctionDice.charAt(1));
+                await sequenceCommand(`set dice ${d1} ${d2}`, SequenceTime);
+                await sequenceCommand("hint 1", SequenceTime);
+                const bestMoveCorrection = parseBestMove(lastCommandOutput);
+                if (bestMoveCorrection) {
+                    await sequenceCommand(`move ${bestMoveCorrection}`, SequenceTimeMove);
+                } else {
+                    await sequenceCommand("move", SequenceTimeMove);
+                }
+                diceIndex++;
+            }
+            await sequenceCommand("hint", SequenceTime);
+            cubeData = parseCubeHint(lastCommandOutput);
+        }
+        // --- 5.6. Déterminer what et qui joue
+        await sequenceCommand("show turn", SequenceTime);
+        const turnOutput = lastCommandOutput;
+        const isSomebodyTurn = turnOutput.includes("somebody");
+        if (isSomebodyTurn) {
+            if (limitLength > 0 && currentPlayerScore === limitLength - 1) {
+                document.getElementById('gnubg_log').innerHTML = "";
+                if (IsItMix === 1) {
+                    window.setTimeout(lastMixWasCube ? runSimulationcube : runSimulation, 2);
+                } else {
+                    window.setTimeout(runSimulationcube, 100);
+                }
+                return;
+            }
+            what = "double/no double";
+            await sequenceCommand("set turn somebody", SequenceTime);
+            await sequenceCommand("copy", SequenceTime);
+            const finalcopyOutput = lastCommandOutput;
+            const positionId = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
+            if (positionId) window.positionID = positionId[1].trim();
+            const positionMatch = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
+            if (positionMatch) window.positionMatch = positionMatch[1].trim();
+            const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
+            const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
+            pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
+            const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
+            window.gnubgScore = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
+            window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
+            window.limitLength = limitLength;
+        } else {
+            await sequenceCommand("eval", SequenceTime);
+            const eqMatch2 = lastCommandOutput.match(/([+-]?\d+\.\d+)/);
+            const FinalEquity = eqMatch2 ? parseFloat(eqMatch2[1]) : 0;
+            const gnuIsAtOneAway = (limitLength > 0 && opponentPlayerScore === limitLength - 1);
+            if (FinalEquity >= 0.48 && FinalEquity <= 0.78 && Math.random() < 0.7 && !gnuIsAtOneAway) {
+                what = "take/pass";
+                await sequenceCommand("copy", SequenceTime);
+                const finalcopyOutput = lastCommandOutput;
+                const positionId = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
+                if (positionId) window.positionID = positionId[1].trim();
+                const positionMatch = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
+                if (positionMatch) window.positionMatch = positionMatch[1].trim();
+                const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
+                const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
+                pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
+                const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
+                window.gnubgScore = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
+                window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
+                await sequenceCommand("double", SequenceTime);
+            } else {
+                what = "double/no double";
+                if ((FinalEquity < 0.35 || FinalEquity > 0.85) && Math.random() < 0.75) {
+                    document.getElementById('gnubg_log').innerHTML = "";
+                    if (IsItMix === 1) {
+                        window.setTimeout(lastMixWasCube ? runSimulationcube : runSimulation, 2);
+                    } else {
+                        window.setTimeout(runSimulationcube, 100);
+                    }
+                    return;
+                }
+                if (diceIndex < diceSequence.length) {
+                    const correctionDice = diceSequence[diceIndex];
+                    const d1 = parseInt(correctionDice.charAt(0));
+                    const d2 = parseInt(correctionDice.charAt(1));
+                    await sequenceCommand(`set dice ${d1} ${d2}`, SequenceTime);
+                    await sequenceCommand("hint 1", SequenceTime);
+                    const bestMoveCorrection = parseBestMove(lastCommandOutput);
+                    if (bestMoveCorrection) {
+                        await sequenceCommand(`move ${bestMoveCorrection}`, SequenceTimeMove);
+                    } else {
+                        await sequenceCommand("move", SequenceTimeMove);
+                    }
+                    diceIndex++;
+                }
+                if (limitLength > 0 && currentPlayerScore === limitLength - 1) {
+                    document.getElementById('gnubg_log').innerHTML = "";
+                    if (IsItMix === 1) {
+                        window.setTimeout(lastMixWasCube ? runSimulationcube : runSimulation, 2);
+                    } else {
+                        window.setTimeout(runSimulationcube, 100);
+                    }
+                    return;
+                }
+                await sequenceCommand("show turn", SequenceTime);
+                if (!lastCommandOutput.includes("somebody")) {
+                    document.getElementById('gnubg_log').innerHTML = "";
+                    if (IsItMix === 1) {
+                        window.setTimeout(lastMixWasCube ? runSimulationcube : runSimulation, 2);
+                    } else {
+                        window.setTimeout(runSimulationcube, 100);
+                    }
+                    return;
+                }
+                await sequenceCommand("copy", SequenceTime);
+                const finalcopyOutput = lastCommandOutput;
+                const positionId = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
+                if (positionId) window.positionID = positionId[1].trim();
+                const positionMatch = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
+                if (positionMatch) window.positionMatch = positionMatch[1].trim();
+                const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
+                const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
+                pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
+                const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
+                window.gnubgScore = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
+                window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
+            }
+        }
+        // --- 5.7. Hint final
         await sequenceCommand("copy", SequenceTime);
         window.lastCubeCopyOutput = lastCommandOutput;
         await sequenceCommand("hint", SequenceTime);
@@ -4292,73 +4831,89 @@ function runSimulationcube() {
         window.lastCubeHintOutput = cubeDatas;
         cubeData = parseCubeHint(cubeDatas);
         cubeDatasHint = formatCubeHint(cubeDatas, what);
-		// --- 5.8. Boutons
-		const lines = cubeDatas.trim().split('\n');
-		const properActionLine = lines[lines.length - 1].toLowerCase();
-		const btn1 = document.getElementById('btncube1');
-		const btn2 = document.getElementById('btncube2');
-		let correctKey = "";
-		let isOptional = properActionLine.includes("optional");
-		if (what === "double/no double") {
-			btn1.textContent = "Double";
-			btn1.dataset.key = "double";
-			btn2.textContent = "No Double";
-			btn2.dataset.key = "nodouble";
-			if (properActionLine.includes("no double") || properActionLine.includes("too good")) {
-				correctKey = "nodouble";
-			} else if (properActionLine.includes("double")) {
-				correctKey = "double";
-			}
-		} else if (what === "take/pass") {
-			btn1.textContent = "Take";
-			btn1.dataset.key = "take";
-			btn2.textContent = "Pass";
-			btn2.dataset.key = "pass";
-			document.querySelector('#dice1cube i').textContent = '2';
-			if (properActionLine.includes("pass")) {
-				correctKey = "pass";
-			} else if (properActionLine.includes("take")) {
-				correctKey = "take";
-			}
-		}
-		if (isOptional && what === "double/no double") {
-			btn1.dataset.cubeEquity = "0";
-			btn2.dataset.cubeEquity = "0";
-		} else {
-			btn1.dataset.cubeEquity = (btn1.dataset.key === correctKey) ? "0" : "1";
-			btn2.dataset.cubeEquity = (btn2.dataset.key === correctKey) ? "0" : "1";
-		}
-		// --- 5.9. Pip + game list
-		const contentElement2 = document.getElementById('gameListContent');
-		await gnubgCommand("list game");
-		const logElement = document.getElementById("gnubg_log");
-		let alertContent = logElement.innerText || logElement.textContent;
-		const marker = '=> list game';
-		const lastIndex = alertContent.lastIndexOf(marker);
-		if (lastIndex !== -1) {
-			alertContent = alertContent.substring(lastIndex + marker.length).trim();
-			let lines = alertContent.split('\n');
-			alertContent = lines.map(line => {
-				line = line.replace(/(\d\d|\d\s?)\s+:/g, '$1:');
-				let cleanedLine = line.replace(/ {5,}/, '\n');
-				cleanedLine = cleanedLine.replace(/(\d\d|\d)\s+:/g, '$1:');
-				return cleanedLine.trim();
-			}).join('\n');
-		}
-		contentElement2.style.fontFamily = '\'Afacad Flux\'';
-		contentElement2.style.whiteSpace = 'pre';
-		contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/><br/>" + alertContent + "<br/><button class=\"copygame\" onclick=\"copyGameListContentMatch(this)\">" + CopyMatchId + "</button><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
-		// --- 5.10. Affichage final
-		document.getElementById('btncube1').disabled = false;
-		document.getElementById('btncube2').disabled = false;
-		if (!dailyCheckInActive) document.getElementById('run_simulationcube').disabled = false;
-		document.getElementById('single-match-selector').disabled = false;
-		document.getElementById('gamelistcube').disabled = false;
-		cube_anwserSpan.innerHTML = TextTurnCube;
-		document.getElementById('mbt-button').disabled = false;
-		//steps = steps + 1;
-		//if (steps <= 50) { console.log(steps); runSimulationcube(); }
-	})();
+        if (playerlevel === 2 && Math.abs(CubeEquityLost) > 0.08) {
+            document.getElementById('gnubg_log').innerHTML = "";
+            if (dailyCheckInActive) {
+                runSimulationcube();
+                return;
+            }
+            if (IsItMix === 1) {
+                window.setTimeout(lastMixWasCube ? runSimulationcube : runSimulation, 2);
+            } else {
+                window.setTimeout(runSimulationcube, 100);
+            }
+            return;
+        }
+        // --- 5.8. Boutons
+        const lines = cubeDatas.trim().split('\n');
+        const properActionLine = lines[lines.length - 1].toLowerCase();
+        const btn1 = document.getElementById('btncube1');
+        const btn2 = document.getElementById('btncube2');
+        let correctKey = "";
+        let isOptional = properActionLine.includes("optional");
+        if (what === "double/no double") {
+            btn1.textContent = "Double";
+            btn1.dataset.key = "double";
+            btn2.textContent = "No Double";
+            btn2.dataset.key = "nodouble";
+            if (properActionLine.includes("no double") || properActionLine.includes("too good")) {
+                correctKey = "nodouble";
+            } else if (properActionLine.includes("double")) {
+                correctKey = "double";
+            }
+        } else if (what === "take/pass") {
+            btn1.textContent = "Take";
+            btn1.dataset.key = "take";
+            btn2.textContent = "Pass";
+            btn2.dataset.key = "pass";
+            document.querySelector('#dice1cube i').textContent = '2';
+            if (properActionLine.includes("pass")) {
+                correctKey = "pass";
+            } else if (properActionLine.includes("take")) {
+                correctKey = "take";
+            }
+        }
+        if (isOptional && what === "double/no double") {
+            btn1.dataset.cubeEquity = "0";
+            btn2.dataset.cubeEquity = "0";
+        } else {
+            btn1.dataset.cubeEquity = (btn1.dataset.key === correctKey) ? "0" : "1";
+            btn2.dataset.cubeEquity = (btn2.dataset.key === correctKey) ? "0" : "1";
+        }
+        // --- 5.9. Pip + game list
+        const contentElement2 = document.getElementById('gameListContent');
+        await gnubgCommand("list game");
+        const logElement = document.getElementById("gnubg_log");
+        let alertContent = logElement.innerText || logElement.textContent;
+        const marker = '=> list game';
+        const lastIndex = alertContent.lastIndexOf(marker);
+        if (lastIndex !== -1) {
+            alertContent = alertContent.substring(lastIndex + marker.length).trim();
+            let lines = alertContent.split('\n');
+            alertContent = lines.map(line => {
+                line = line.replace(/(\d\d|\d\s?)\s+:/g, '$1:');
+                let cleanedLine = line.replace(/ {5,}/, '\n');
+                cleanedLine = cleanedLine.replace(/(\d\d|\d)\s+:/g, '$1:');
+                return cleanedLine.trim();
+            }).join('\n');
+        }
+        contentElement2.style.fontFamily = '\'Afacad Flux\'';
+        contentElement2.style.whiteSpace = 'pre';
+        contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/><br/>" + alertContent + "<br/><button class=\"copygame\" onclick=\"copyGameListContentMatch(this)\">" + CopyMatchId + "</button><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
+        // --- 5.10. Affichage final
+        document.getElementById('btncube1').disabled = false;
+        document.getElementById('btncube2').disabled = false;
+        if (!dailyCheckInActive) document.getElementById('run_simulationcube').disabled = false;
+        document.getElementById('single-match-selector').disabled = false;
+        document.getElementById('gamelistcube').disabled = false;
+        cube_anwserSpan.innerHTML = TextTurnCube;
+        document.getElementById('mbt-button').disabled = false;
+        document.getElementById('submitko').disabled = false;
+        ['virtual-keyboard', 'virtual-keyboardcube', 'dice1cube', 'cubeMatch', 'dice1top', 'dice2top', 'command_text'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.opacity = '1';
+        });
+    })();
 }
 
 // **********************
@@ -4391,15 +4946,15 @@ function waitForText(id, expectedText) {
 async function CheckerCubeMix() {
     const commandEl = document.getElementById('command_text');
     const submitEl = document.getElementById('key-button-submit');
-    if ( commandEl && commandEl.value !== "" 
-		&& commandEl && commandEl.value !== "nodouble" 
-		&& commandEl && commandEl.value !== "double" 
-		&& commandEl && commandEl.value !== "take" 
-		&& commandEl && commandEl.value !== "pass" 
-		&& submitEl && submitEl.value === TextSubmit 
-		&& IsItCube === 0 ) {
-			const confirmSubmit = await mbtAlert(AlertSubmit, 1);
-			if (!confirmSubmit) return;
+    if (commandEl && commandEl.value !== "" &&
+        commandEl && commandEl.value !== "nodouble" &&
+        commandEl && commandEl.value !== "double" &&
+        commandEl && commandEl.value !== "take" &&
+        commandEl && commandEl.value !== "pass" &&
+        submitEl && submitEl.value === TextSubmit &&
+        IsItCube === 0) {
+        const confirmSubmit = await mbtAlert(AlertSubmit, 1);
+        if (!confirmSubmit) return;
     }
     if (dailyCheckInActive) {
         dailyCheckInNext();
@@ -4431,6 +4986,7 @@ async function CheckerCubeMix() {
         });
         const nombre = Math.random();
         if (nombre < 0.2) {
+            lastMixWasCube = true;
             IsItCube = 1;
             mbtCube();
             await sequenceCommand("set cube use on", SequenceTimeMove);
@@ -4440,6 +4996,7 @@ async function CheckerCubeMix() {
             expectedText = TextTurnCube;
             runSimulationcube();
         } else {
+            lastMixWasCube = false;
             IsItCube = 0;
             mbtCheckerPlay();
             await sequenceCommand("set cube use off", SequenceTimeMove);
@@ -4466,291 +5023,295 @@ async function CheckerCubeMix() {
 // ### CUSTOM POSITION ###
 // ##################
 function createRow(id, side) {
-  const num = '<div class="ko-number">' + ((id === 0 || id === 25) ? 'BAR' : id) + '</div>';
-  const controls = '<button onclick="adjust(' + id + ', -1)">−</button>' +
-                   '<div class="ko-value" id="display-' + id + '">0</div>' +
-                   '<button onclick="adjust(' + id + ', 1)">+</button>';
-  const rowContent = (side === 'left') ? (num + controls) : (controls + num);
-  return '<div class="ko-row">' +
-           rowContent +
-           '<input type="hidden" id="pos' + id + '" value="0">' +
-         '</div>';
+    const num = '<div class="ko-number">' + ((id === 0 || id === 25) ? 'BAR' : id) + '</div>';
+    const controls = '<button onclick="adjust(' + id + ', -1)">−</button>' +
+        '<div class="ko-value" id="display-' + id + '">0</div>' +
+        '<button onclick="adjust(' + id + ', 1)">+</button>';
+    const rowContent = (side === 'left') ? (num + controls) : (controls + num);
+    return '<div class="ko-row">' +
+        rowContent +
+        '<input type="hidden" id="pos' + id + '" value="0">' +
+        '</div>';
 }
 const topIds = [24, 23, 22, 21, 20, 19, 0, 18, 17, 16, 15, 14, 13];
 document.getElementById("points-top").innerHTML = topIds.map(id => createRow(id, 'left')).join("");
 const bottomIds = [1, 2, 3, 4, 5, 6, 25, 7, 8, 9, 10, 11, 12];
 document.getElementById("points-bottom").innerHTML = bottomIds.map(id => createRow(id, 'right')).join("");
+
 function adjust(id, delta) {
-  const input = document.getElementById("pos" + id);
-  let value = parseInt(input.value || "0");
-  value += delta;
-  if (value > 15) value = 15;
-  if (value < -15) value = -15;
-  input.value = value;
-  const display = document.getElementById("display-" + id);
-  display.textContent = value;
-  display.classList.remove("white","black");
-  if (value > 0) display.classList.add("white");
-  if (value < 0) display.classList.add("black");
+    const input = document.getElementById("pos" + id);
+    let value = parseInt(input.value || "0");
+    value += delta;
+    if (value > 15) value = 15;
+    if (value < -15) value = -15;
+    input.value = value;
+    const display = document.getElementById("display-" + id);
+    display.textContent = value;
+    display.classList.remove("white", "black");
+    if (value > 0) display.classList.add("white");
+    if (value < 0) display.classList.add("black");
 }
+
 function adjustDice(d, delta) {
-  const input = document.getElementById("kodice" + d);
-  let value = parseInt(input.value);
-  value += delta;
-  if (value > 6) value = 6;
-  if (value < 1) value = 1;
-  input.value = value;
+    const input = document.getElementById("kodice" + d);
+    let value = parseInt(input.value);
+    value += delta;
+    if (value > 6) value = 6;
+    if (value < 1) value = 1;
+    input.value = value;
 }
+
 function resetboard() {
-  for (let i = 0; i <= 25; i++) {
-	const input = document.getElementById("pos" + i);
-	const display = document.getElementById("display-" + i);
-	if (input) input.value = 0;
-	if (display) {
-	  display.textContent = 0;
-	  display.classList.remove("white","black");
-	}
-  }
-  document.getElementById("kodice1").value = 1;
-  document.getElementById("kodice2").value = 1;
-  document.getElementById("koscore1").value = 0;
-  document.getElementById("koscore2").value = 0;
-  document.getElementById("koscore3").value = 0;
-  document.getElementById("kocube1").value = 64;
+    for (let i = 0; i <= 25; i++) {
+        const input = document.getElementById("pos" + i);
+        const display = document.getElementById("display-" + i);
+        if (input) input.value = 0;
+        if (display) {
+            display.textContent = 0;
+            display.classList.remove("white", "black");
+        }
+    }
+    document.getElementById("kodice1").value = 1;
+    document.getElementById("kodice2").value = 1;
+    document.getElementById("koscore1").value = 0;
+    document.getElementById("koscore2").value = 0;
+    document.getElementById("koscore3").value = 0;
+    document.getElementById("kocube1").value = 64;
 }
 document.querySelectorAll('#koinput > div').forEach(row => {
-  const leftSpan = row.querySelector('span:first-child');
-  const rightSpan = row.querySelector('span:last-child');
-  const input = row.querySelector('input');
-  const mark = row.querySelector('mark');
-  if (!input) return;
-  const id = input.id;
-  let min = -15;
-  let max = 15;
-  if (id === 'pos25') {
-	  max = 0;
-  } else if (id === 'pos0') {
-	  min = 0;
-  }
-  if (id === 'kodice1' || id === 'kodice2') {
-	min = 1;
-	max = 6;
-	if (input.value === '' || input.value == null) input.value = '1';
-  } else {
-	if (input.value === '' || input.value == null) input.value = '0';
-  }
-  function updateMark() {
-	if (!mark) return;
-	const v = parseInt(input.value || '0', 10);
-	if (v > 0) mark.innerHTML = '&#9679;'.repeat(Math.min(v, 15));
-	else if (v < 0) mark.innerHTML = '<b>&#9679;</b>'.repeat(Math.min(Math.abs(v), 15));
-	else mark.textContent = '';
-  }
-  function setValue(newVal) {
-	if (newVal > max) newVal = max;
-	if (newVal < min) newVal = min;
-	input.value = String(newVal);
-	updateMark();
-  }
-  if (leftSpan) {
-	leftSpan.style.cursor = 'pointer';
-	leftSpan.addEventListener('click', () => {
-	  let v = parseInt(input.value || '0', 10);
-	  if (isNaN(v)) v = (id === 'kodice1' || id === 'kodice2') ? 1 : 0;
-	  if ( id === 'pos1' || id === 'pos2' || id === 'pos3' || id === 'pos4' || id === 'pos5' || id === 'pos6' || id === 'pos7' || id === 'pos8' || id === 'pos9' || id === 'pos10' || id === 'pos11' || id === 'pos12' || id === 'pos25' ) {
-		  setValue(v - 1);
-	  }
-	  else {
-		  setValue(v + 1);
-	  }
-	});
-  }
-  if (rightSpan) {
-	rightSpan.style.cursor = 'pointer';
-	rightSpan.addEventListener('click', () => {
-	  let v = parseInt(input.value || '0', 10);
-	  if (isNaN(v)) v = (id === 'kodice1' || id === 'kodice2') ? 1 : 0;
-	  if ( id === 'pos1' || id === 'pos2' || id === 'pos3' || id === 'pos4' || id === 'pos5' || id === 'pos6' || id === 'pos7' || id === 'pos8' || id === 'pos9' || id === 'pos10' || id === 'pos11' || id === 'pos12' || id === 'pos25' ) {
-		  setValue(v + 1);
-	  }
-	  else {
-		  setValue(v - 1);
-	  }
-	});
-  }
-  updateMark();
+    const leftSpan = row.querySelector('span:first-child');
+    const rightSpan = row.querySelector('span:last-child');
+    const input = row.querySelector('input');
+    const mark = row.querySelector('mark');
+    if (!input) return;
+    const id = input.id;
+    let min = -15;
+    let max = 15;
+    if (id === 'pos25') {
+        max = 0;
+    } else if (id === 'pos0') {
+        min = 0;
+    }
+    if (id === 'kodice1' || id === 'kodice2') {
+        min = 1;
+        max = 6;
+        if (input.value === '' || input.value == null) input.value = '1';
+    } else {
+        if (input.value === '' || input.value == null) input.value = '0';
+    }
+
+    function updateMark() {
+        if (!mark) return;
+        const v = parseInt(input.value || '0', 10);
+        if (v > 0) mark.innerHTML = '&#9679;'.repeat(Math.min(v, 15));
+        else if (v < 0) mark.innerHTML = '<b>&#9679;</b>'.repeat(Math.min(Math.abs(v), 15));
+        else mark.textContent = '';
+    }
+
+    function setValue(newVal) {
+        if (newVal > max) newVal = max;
+        if (newVal < min) newVal = min;
+        input.value = String(newVal);
+        updateMark();
+    }
+    if (leftSpan) {
+        leftSpan.style.cursor = 'pointer';
+        leftSpan.addEventListener('click', () => {
+            let v = parseInt(input.value || '0', 10);
+            if (isNaN(v)) v = (id === 'kodice1' || id === 'kodice2') ? 1 : 0;
+            if (id === 'pos1' || id === 'pos2' || id === 'pos3' || id === 'pos4' || id === 'pos5' || id === 'pos6' || id === 'pos7' || id === 'pos8' || id === 'pos9' || id === 'pos10' || id === 'pos11' || id === 'pos12' || id === 'pos25') {
+                setValue(v - 1);
+            } else {
+                setValue(v + 1);
+            }
+        });
+    }
+    if (rightSpan) {
+        rightSpan.style.cursor = 'pointer';
+        rightSpan.addEventListener('click', () => {
+            let v = parseInt(input.value || '0', 10);
+            if (isNaN(v)) v = (id === 'kodice1' || id === 'kodice2') ? 1 : 0;
+            if (id === 'pos1' || id === 'pos2' || id === 'pos3' || id === 'pos4' || id === 'pos5' || id === 'pos6' || id === 'pos7' || id === 'pos8' || id === 'pos9' || id === 'pos10' || id === 'pos11' || id === 'pos12' || id === 'pos25') {
+                setValue(v + 1);
+            } else {
+                setValue(v - 1);
+            }
+        });
+    }
+    updateMark();
 });
+
 function adjustScore(s, delta) {
-  const input = document.getElementById("koscore" + s);
-  if (!input) return; 
-  let value = parseInt(input.value);
-  value += delta;
-  if (value > 21) value = 21;
-  if (value < 0) value = 0;
-  input.value = value;
+    const input = document.getElementById("koscore" + s);
+    if (!input) return;
+    let value = parseInt(input.value);
+    value += delta;
+    if (value > 21) value = 21;
+    if (value < 0) value = 0;
+    input.value = value;
 }
+
 function adjustCube(s, delta) {
-  const input = document.getElementById("kocube" + s);
-  if (!input) return;
-  let value = parseInt(input.value);
-  if (value === 64) {
-    value = 2;
-  } else {
-    value = 64;
-  }
-  input.value = value;
+    const input = document.getElementById("kocube" + s);
+    if (!input) return;
+    let value = parseInt(input.value);
+    if (value === 64) {
+        value = 2;
+    } else {
+        value = 64;
+    }
+    input.value = value;
 }
 document.getElementById("submitko").addEventListener("click", () => {
-	moveDraft.from = null;
-	moveDraft.moves = [];
-	updateCommandText();
-	(async () => {
-		customplay = 1;
-		document.getElementById('submitko').innerHTML = TextInProgress;
-		let koboard = [];
-		for (let i = 0; i <= 25; i++) {
-			let v = parseInt(document.getElementById("pos" + i).value || "0", 10);
-			koboard.push(v);
-		}
-		const allZero = koboard.every(v => v === 0);
-		const hasPositive = koboard.some(v => v > 0);
-		const hasNegative = koboard.some(v => v < 0);
-		const sumPositive = koboard.filter(v => v > 0).reduce((a, b) => a + b, 0);
-		const sumNegative = koboard.filter(v => v < 0).reduce((a, b) => a + b, 0);
-		if (allZero) {
-		  mbtAlert(AlertSpecify, 0);
-		  document.getElementById('submitko').innerHTML = TextPlayThis;
-		  return;
-		}
-		if (!hasPositive || !hasNegative) {
-		  mbtAlert(AlertLeast, 0);
-		  document.getElementById('submitko').innerHTML = TextPlayThis;
-		  return;
-		}
-		if (sumPositive > 15) {
-		  mbtAlert(AlertMany, 0);
-		  document.getElementById('submitko').innerHTML = TextPlayThis;
-		  return;
-		}
-		if (sumNegative < -15) {
-		  mbtAlert(AlertMany, 0);
-		  document.getElementById('submitko').innerHTML = TextPlayThis;
-		  return;
-		}
-		koboard = koboard.join(" ");
-		// --- 2. Récupérer les dés
-		let cdice1 = parseInt(document.getElementById('kodice1').value);
-		let cdice2 = parseInt(document.getElementById('kodice2').value);
-		if ( !cdice1 || cdice1 < 1 || cdice1 > 6 || !cdice2 || cdice2 < 1 || cdice2 > 6 ) {
-		  mbtAlert(AlertDice, 0);
-		  document.getElementById('submitko').innerHTML = TextPlayThis;
-		  return;
-		}
-		const cDicePlus = cdice1;
-		const cDiceMoins = cdice2;
-		cdice1 = Math.max(cDicePlus, cDiceMoins);
-		cdice2 = Math.min(cDicePlus, cDiceMoins);
-		finalDice1 = cdice1;
-		finalDice2 = cdice2;
-		let finalCubeValue;
-		if ( IsItCube === 1 ) {
-			const cubeInput = document.getElementById('kocube1');
-			let cubeValueNumeric = parseInt(cubeInput.value);
-			if (cubeValueNumeric === 64) {
-				finalCubeValue = "D"; 
-			} else {
-				finalCubeValue = "T"; 
-			}
-			let cscoreGnu = parseInt(document.getElementById('koscore1').value) || 0;
-			let cscoreUser = parseInt(document.getElementById('koscore2').value) || 0;
-			let cmatchLen = parseInt(document.getElementById('koscore3').value) || 0;
-			if (cmatchLen === 0) {
-				if (cscoreGnu > 0 || cscoreUser > 0) {
-					mbtAlert(AlertScoreMoney, 0);
-					document.getElementById('submitko').innerHTML = TextPlayThis;
-					return;
-				}
-			} else {
-				if (cscoreGnu >= cmatchLen || cscoreUser >= cmatchLen ) {
-					mbtAlert(AlertScoreMoney, 0);
-					document.getElementById('submitko').innerHTML = TextPlayThis;
-					return;
-				}
-				if ( (cmatchLen - cscoreGnu === 1) && finalCubeValue === "T" ) {
-					mbtAlert(AlertScore, 0);
-					document.getElementById('submitko').innerHTML = TextPlayThis;
-					return;
-				}
-				if ( (cmatchLen - cscoreUser === 1) && finalCubeValue === "D" ) {
-					mbtAlert(AlertScore, 0);
-					document.getElementById('submitko').innerHTML = TextPlayThis;
-					return;
-				}
-			}
-			window.gnubgScore = cscoreGnu;
-			window.somebodyScore = cscoreUser;
-			window.limitLength = cmatchLen;
-		}
-		// --- 3. Récupérer le position id
-		await sequenceCommand("new game", SequenceTime);
-		await sequenceCommand("copy", SequenceTime);
-		await sequenceCommand(`set board simple ${koboard}`, SequenceTime);
-		await sequenceCommand("copy", SequenceTime);
-		const finalcopyOutput = lastCommandOutput;
-		const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
-		if (positionMatch) {
-			window.positionID = positionMatch[1].trim();
-		}
-		if (IsItCube === 1) {
-			await sequenceCommand(`set matchlength ${window.limitLength}`, SequenceTime);
-			await sequenceCommand("new match", SequenceTime);
-			await sequenceCommand(`set score ${window.gnubgScore} ${window.somebodyScore}`, SequenceTime);
-			await sequenceCommand("set cube use on", SequenceTime);
-			await sequenceCommand("set beavers 0", SequenceTime);
-			await sequenceCommand("set crawford off", SequenceTime);
-			await sequenceCommand(window.limitLength === 0 ? "set jacoby on" : "set jacoby off", SequenceTime);
-			await sequenceCommand("set player gnubg human", SequenceTimeMove);
-			await sequenceCommand("set player somebody human", SequenceTimeMove);
-			await sequenceCommand(`set board simple ${koboard}`, SequenceTime);
-			await sequenceCommand("set turn somebody", SequenceTime);
-			await sequenceCommand("set dice 0 0", SequenceTime);
-			await sequenceCommand("copy", SequenceTime);
-			const finalcopyOutput = lastCommandOutput;
-			const positionMatch2 = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
-			if (positionMatch2) window.positionMatch = positionMatch2[1].trim();
-		}
-		// --- 4. Lancer simulation
-		if ( IsItCube === 0 ) {
-		  PlayShareCP(finalDice1, finalDice2, window.positionID);
-		  document.getElementById('run_simulation').disabled = true;
-		}
-		else if ( IsItCube === 1 ) {
-		  PlayShareCube(window.positionMatch, window.positionID, window.gnubgScore, window.somebodyScore, window.limitLength, finalCubeValue);
-		  document.getElementById('run_simulationcube').disabled = true;
-		}
-		// --- 5. Affichage
-		document.getElementById('submitko').innerHTML = TextPlayThis;
-		const helpModalContent = document.querySelector('#helpModal .modal-content');
-		if (helpModalContent) {
-			helpModalContent.scrollTop = 0;
-		}
-		hideModal('helpModal');
-		const modalgame = document.getElementById('gameListModal');
-		if (modalgame) {
-			if (window.getComputedStyle(modalgame).display !== 'none') {
-				modalgame.style.display = 'none';
-			}
-		}
-		const modalhint = document.getElementById('hintsListModal');
-		if (modalhint) {
-			if (window.getComputedStyle(modalhint).display !== 'none') {
-				modalhint.style.display = 'none';
-			}
-		}
-		document.getElementById('mbt-button').disabled = false;
-		document.getElementById('tutoModal').style.display = 'none';
-		setSubmitMode();
-	})();
+    moveDraft.from = null;
+    moveDraft.moves = [];
+    updateCommandText();
+    (async () => {
+        customplay = 1;
+        document.getElementById('submitko').innerHTML = TextInProgress;
+        let koboard = [];
+        for (let i = 0; i <= 25; i++) {
+            let v = parseInt(document.getElementById("pos" + i).value || "0", 10);
+            koboard.push(v);
+        }
+        const allZero = koboard.every(v => v === 0);
+        const hasPositive = koboard.some(v => v > 0);
+        const hasNegative = koboard.some(v => v < 0);
+        const sumPositive = koboard.filter(v => v > 0).reduce((a, b) => a + b, 0);
+        const sumNegative = koboard.filter(v => v < 0).reduce((a, b) => a + b, 0);
+        if (allZero) {
+            mbtAlert(AlertSpecify, 0);
+            document.getElementById('submitko').innerHTML = TextPlayThis;
+            return;
+        }
+        if (!hasPositive || !hasNegative) {
+            mbtAlert(AlertLeast, 0);
+            document.getElementById('submitko').innerHTML = TextPlayThis;
+            return;
+        }
+        if (sumPositive > 15) {
+            mbtAlert(AlertMany, 0);
+            document.getElementById('submitko').innerHTML = TextPlayThis;
+            return;
+        }
+        if (sumNegative < -15) {
+            mbtAlert(AlertMany, 0);
+            document.getElementById('submitko').innerHTML = TextPlayThis;
+            return;
+        }
+        koboard = koboard.join(" ");
+        // --- 2. Récupérer les dés
+        let cdice1 = parseInt(document.getElementById('kodice1').value);
+        let cdice2 = parseInt(document.getElementById('kodice2').value);
+        if (!cdice1 || cdice1 < 1 || cdice1 > 6 || !cdice2 || cdice2 < 1 || cdice2 > 6) {
+            mbtAlert(AlertDice, 0);
+            document.getElementById('submitko').innerHTML = TextPlayThis;
+            return;
+        }
+        const cDicePlus = cdice1;
+        const cDiceMoins = cdice2;
+        cdice1 = Math.max(cDicePlus, cDiceMoins);
+        cdice2 = Math.min(cDicePlus, cDiceMoins);
+        finalDice1 = cdice1;
+        finalDice2 = cdice2;
+        let finalCubeValue;
+        if (IsItCube === 1) {
+            const cubeInput = document.getElementById('kocube1');
+            let cubeValueNumeric = parseInt(cubeInput.value);
+            if (cubeValueNumeric === 64) {
+                finalCubeValue = "D";
+            } else {
+                finalCubeValue = "T";
+            }
+            let cscoreGnu = parseInt(document.getElementById('koscore1').value) || 0;
+            let cscoreUser = parseInt(document.getElementById('koscore2').value) || 0;
+            let cmatchLen = parseInt(document.getElementById('koscore3').value) || 0;
+            if (cmatchLen === 0) {
+                if (cscoreGnu > 0 || cscoreUser > 0) {
+                    mbtAlert(AlertScoreMoney, 0);
+                    document.getElementById('submitko').innerHTML = TextPlayThis;
+                    return;
+                }
+            } else {
+                if (cscoreGnu >= cmatchLen || cscoreUser >= cmatchLen) {
+                    mbtAlert(AlertScoreMoney, 0);
+                    document.getElementById('submitko').innerHTML = TextPlayThis;
+                    return;
+                }
+                if ((cmatchLen - cscoreGnu === 1) && finalCubeValue === "T") {
+                    mbtAlert(AlertScore, 0);
+                    document.getElementById('submitko').innerHTML = TextPlayThis;
+                    return;
+                }
+                if ((cmatchLen - cscoreUser === 1) && finalCubeValue === "D") {
+                    mbtAlert(AlertScore, 0);
+                    document.getElementById('submitko').innerHTML = TextPlayThis;
+                    return;
+                }
+            }
+            window.gnubgScore = cscoreGnu;
+            window.somebodyScore = cscoreUser;
+            window.limitLength = cmatchLen;
+        }
+        // --- 3. Récupérer le position id
+        await sequenceCommand("new game", SequenceTime);
+        await sequenceCommand("copy", SequenceTime);
+        await sequenceCommand(`set board simple ${koboard}`, SequenceTime);
+        await sequenceCommand("copy", SequenceTime);
+        const finalcopyOutput = lastCommandOutput;
+        const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
+        if (positionMatch) {
+            window.positionID = positionMatch[1].trim();
+        }
+        if (IsItCube === 1) {
+            await sequenceCommand(`set matchlength ${window.limitLength}`, SequenceTime);
+            await sequenceCommand("new match", SequenceTime);
+            await sequenceCommand(`set score ${window.gnubgScore} ${window.somebodyScore}`, SequenceTime);
+            await sequenceCommand("set cube use on", SequenceTime);
+            await sequenceCommand("set beavers 0", SequenceTime);
+            await sequenceCommand("set crawford off", SequenceTime);
+            await sequenceCommand(window.limitLength === 0 ? "set jacoby on" : "set jacoby off", SequenceTime);
+            await sequenceCommand("set player gnubg human", SequenceTimeMove);
+            await sequenceCommand("set player somebody human", SequenceTimeMove);
+            await sequenceCommand(`set board simple ${koboard}`, SequenceTime);
+            await sequenceCommand("set turn somebody", SequenceTime);
+            await sequenceCommand("set dice 0 0", SequenceTime);
+            await sequenceCommand("copy", SequenceTime);
+            const finalcopyOutput = lastCommandOutput;
+            const positionMatch2 = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
+            if (positionMatch2) window.positionMatch = positionMatch2[1].trim();
+        }
+        // --- 4. Lancer simulation
+        if (IsItCube === 0) {
+            PlayShareCP(finalDice1, finalDice2, window.positionID);
+            document.getElementById('run_simulation').disabled = true;
+        } else if (IsItCube === 1) {
+            PlayShareCube(window.positionMatch, window.positionID, window.gnubgScore, window.somebodyScore, window.limitLength, finalCubeValue);
+            document.getElementById('run_simulationcube').disabled = true;
+        }
+        // --- 5. Affichage
+        document.getElementById('submitko').innerHTML = TextPlayThis;
+        const helpModalContent = document.querySelector('#helpModal .modal-content');
+        if (helpModalContent) {
+            helpModalContent.scrollTop = 0;
+        }
+        hideModal('helpModal');
+        const modalgame = document.getElementById('gameListModal');
+        if (modalgame) {
+            if (window.getComputedStyle(modalgame).display !== 'none') {
+                modalgame.style.display = 'none';
+            }
+        }
+        const modalhint = document.getElementById('hintsListModal');
+        if (modalhint) {
+            if (window.getComputedStyle(modalhint).display !== 'none') {
+                modalhint.style.display = 'none';
+            }
+        }
+        document.getElementById('mbt-button').disabled = false;
+        document.getElementById('tutoModal').style.display = 'none';
+        setSubmitMode();
+    })();
 });
 
 
@@ -4763,32 +5324,36 @@ document.getElementById("submitko").addEventListener("click", () => {
 // *********************
 const runButton = document.getElementById('run_simulation');
 const submitButton = document.getElementById('key-button-submit');
+
 function setRunButtonState(state) {
-	if (runButton) {
-		runButton.disabled = state;
-	}
+    if (runButton) {
+        runButton.disabled = state;
+    }
 }
+
 function setSubmitButtonState(state) {
-	if (submitButton) {
-		submitButton.disabled = state;
-	}
+    if (submitButton) {
+        submitButton.disabled = state;
+    }
 }
 const commandForm = document.getElementById('command_form');
 const actionButton = document.getElementById('key-button-submit');
+
 function setRetryMode() {
     actionButton.value = TextRetry;
 }
+
 function setSubmitMode() {
     actionButton.value = TextSubmit;
 }
-window.addEventListener("load", function () {
-	setSubmitButtonState(true);
-	let form = document.getElementById("command_form");
-	form.addEventListener("submit", async function (event) {
-		event.preventDefault();
-		// --- 0. Aiguillage ---
-		if (actionButton.value === TextRetry) {
-			document.querySelector('button[data-key="clear"]').disabled = false;
+window.addEventListener("load", function() {
+    setSubmitButtonState(true);
+    let form = document.getElementById("command_form");
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+        // --- 0. Aiguillage ---
+        if (actionButton.value === TextRetry) {
+            document.querySelector('button[data-key="clear"]').disabled = false;
             await sequenceCommand(`set board ${window.positionID}`, SequenceTime);
             await sequenceCommand("set turn somebody", SequenceTime);
             await sequenceCommand("show board", SequenceTime);
@@ -4797,7 +5362,7 @@ window.addEventListener("load", function () {
             commandInput.value = '';
             moveDraft.from = null;
             moveDraft.moves = [];
-			await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
+            await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
             initDice(finalDice1, finalDice2);
             resetPreviewBoard();
             updateCommandText();
@@ -4808,280 +5373,322 @@ window.addEventListener("load", function () {
             setSubmitMode();
             return;
         }
-		const commandTextElement = document.getElementById("command_text");
-		const runAnswerElement = document.getElementById("run_anwser");
-		const moveHintsElement = document.getElementById("move_hints");
-		const userCommand = commandTextElement.value.trim().toUpperCase();
-		const isDecomposedMove = countMoves(userCommand) > 1;
-		const baseCondensedCommand = condenseMove(userCommand);
-		// --- 1. Vérifier si le champ est vide ---
-		if (!userCommand) {
-			mbtAlert(AlertEmpty, 0);
-			return;
-		}
-		// --- 2. Vérifier le format ---
-		const pointPattern = "(BAR|OFF|[1-9]|1[0-9]|2[0-4])";
-		const fullCommandRegex = new RegExp("^" + pointPattern + "\\/" + pointPattern + "(\\s" + pointPattern + "\\/" + pointPattern + "){0,3}$", "i");
-		if (!fullCommandRegex.test(userCommand)) {
-			mbtAlert(AlertInvalid, 0);
-			return;
-		}
-		// --- 3. Soumettre le coup au moteur et vérifier s'il est légal ---
-		await sequenceCommand(`move ${userCommand}`, SequenceTimeMove);
-		const moveOutput = lastCommandOutput;
-		if (moveOutput.includes("Illegal or unparsable move.")) {
-			mbtAlert(AlertIllegal, 0);
-			setSubmitButtonState(false);
-			return;
-		}
-		// --- 4. Normaliser, comparer et déterminer le rank ---
-		let normalizedHint1 = "";
-		if (Array.isArray(hints) && hints[0] && typeof hints[0].move === "string") {
-			normalizedHint1 = normalizeMove(hints[0].move.replace(/\*/g, '').trim());
-		}
-		const condensedUserCommand = condenseMove(userCommand);
-		const normalizedUserCommand = normalizeMove(condensedUserCommand);
-		let userRank = -1;
-		let userRank2 = -1;
-		const MAX_RANK = 10;
-		let potentialRanks = [];
-		const normalizedComparisonHintsWithoutAsterisks = normalizedComparisonHints.map(hint => {
-			return hint.replace(/\*/g, '').trim();
-		});
-		for (let i = 0; i < normalizedComparisonHintsWithoutAsterisks.length && i < MAX_RANK; i++) {
-			if (baseCondensedCommand === normalizedComparisonHintsWithoutAsterisks[i]) {
-				potentialRanks.push(i + 1);
-			}
-		}
-		if (potentialRanks.length === 1) {
-			const rank = potentialRanks[0];
-			const originalHint = normalizedComparisonHints[rank - 1];
-			const hasAsterisk = originalHint.includes('*');
-			const rawHintItem = rawHintsForEquity[rank - 1];
-			if (hasAsterisk && rawHintItem && isDecomposedMove) {
-				// Vérifier que l'utilisateur est bien passé par le point frappé
-				const userParts = userCommand.toUpperCase().replace(/\*/g, '').trim().split(/\s+/);
-				const userIntermediates = new Set();
-				userParts.forEach(part => {
-					const pts = part.split('/');
-					if (pts.length === 2) userIntermediates.add(pts[1]);
-				});
-				const hitMatch = rawHintItem.move.match(/(?:BAR|\d+)\/(\d+)\*/i);
-				const hitPoint = hitMatch ? hitMatch[1].toUpperCase() : null;
-				if (hitPoint && !userIntermediates.has(hitPoint)) {
-					userRank = -1; // L'utilisateur n'est pas passé par le point frappé
-				} else {
-					userRank = rank;
-				}
-			} else {
-				userRank = rank;
-			}
-		} else if (potentialRanks.length > 1) {
-			let found = false;
-			const userParts = userCommand.toUpperCase().replace(/\*/g, '').trim().split(/\s+/);
-			const userIntermediates = new Set();
-			userParts.forEach(part => {
-				const pts = part.split('/');
-				if (pts.length === 2) userIntermediates.add(pts[1]);
-			});
-			for (const rank of potentialRanks) {
-				const rawHintItem = rawHintsForEquity[rank - 1];
-				const originalHint = normalizedComparisonHints[rank - 1];
-				const hasAsterisk = originalHint.includes('*');
-				if (hasAsterisk && rawHintItem) {
-					const hitMatch = rawHintItem.move.match(/(?:BAR|\d+)\/(\d+)\*/i);
-					const hitPoint = hitMatch ? hitMatch[1].toUpperCase() : null;
-					if (hitPoint && userIntermediates.has(hitPoint)) {
-						userRank = rank;
-						found = true;
-						break;
-					}
-				} else if (!hasAsterisk) {
-					const rawHitPoints = rawHintsForEquity
-						.filter((_, ri) => normalizedComparisonHints[ri] && normalizedComparisonHints[ri].includes('*'))
-						.flatMap(rhi => {
-							const m = rhi.move.match(/(?:BAR|\d+)\/(\d+)\*/i);
-							return m ? [m[1].toUpperCase()] : [];
-						});
-					const userPassedThroughHit = rawHitPoints.some(hp => userIntermediates.has(hp));
-					if (!userPassedThroughHit) {
-						userRank = rank;
-						found = true;
-						break;
-					}
-				}
-			}
-			if (!found) {
-				userRank = potentialRanks[0];
-			}
-		} else {
-			userRank = -1;
-		}
-		lastUserRank = userRank;
-		let equityLossValue = null;
-		if (userRank >= 1 && userRank <= rawHintsForEquity.length) {
-			const matched = rawHintsForEquity[userRank - 1];
-			if (matched && typeof matched.eq !== 'undefined') {
-				const parsed = parseFloat(matched.eq.toString().replace(/\s+/g, ''));
-				if (!isNaN(parsed)) equityLossValue = parsed;
-			}
-		}
-		else {
-			const matched = rawHintsForEquity[rawHintsForEquity.length - 1];
-			if (matched && typeof matched.eq !== 'undefined') {
-				const parsed = parseFloat(matched.eq.toString().replace(/\s+/g, ''));
-				if (!isNaN(parsed)) equityLossValue = parsed;
-			}
-		}
-		window.lastEqLoss= equityLossValue;
-		// --- 5. Classification de l'erreur ---
-		const hint1Display = normalizedComparisonHints[0] ? normalizedComparisonHints[0] : "N/A";
-		userRank2 = userRank;
-		window.lastErrorClassification = null;
-		if (window.lastCopyOutput && window.lastHintOutput && userRank2 !== 1) {
-		  try {
-			  const allClassifications = analyzeHints(
-				  window.positionID,
-				  window.lastHintOutput,
-				  "X",
-				  userCommand,
-				  window.currentGameType
-			  );
-			  const userClass = userRank2 >= 1
-				  ? allClassifications.find(r => r.hintIndex === userRank2)
-				  : allClassifications.find(r => r.hintIndex === 'other');
-			  if (userClass) {
-				  window.lastErrorClassification = {
-					  main: userClass.main,
-					  sub: userClass.sub,
-					  secondaryLabel: userClass.secondaryLabel
-				  };
-			  }
-		  } catch(e) {
-			  window.lastErrorClassification = null;
-		  }
-		}
-		// --- 5.1. Affichage du résultat ---
-		const buildClassSuffix = () => {
-		  if (!window.lastErrorClassification) return "";
-		  const { main, sub, secondaryLabel } = window.lastErrorClassification;
-		  const wordingMap = {
-				"Minor optimization": AnalCat1,
-				"Safety error": AnalCat2,
-				"Missed attacking opportunity": AnalCat3,
-				"Structural miss": AnalCat4,
-				"Racing inefficiency": AnalCat5,
-				"Passive error": AnalCat6,
-				"Positional mis-evaluation": AnalCat7,
-				"Slight positional adjustment": AnalSub1,
-				"Major strategic error": AnalSub2,
-				"Gives up initiative / Overly cautious": AnalSub3,
-				"Unnecessary blot": AnalSub4,
-				"Vulnerable to hit": AnalSub5,
-				"Missed obvious hit": AnalSub6,
-				"Passive in dynamic position": AnalSub7,
-				"Breaks prime": AnalSub8,
-				"Missed point consolidation": AnalSub9,
-				"Loss of defensive point": AnalSub10,
-				"Non-optimal pip gain": AnalSub11,
-				"Slight pip adjustment": AnalSub12,
-				"Equivalent move": AnalSub13,
-				"Significant pip loss": AnalSub14,
-				"Inefficient bearing off": AnalSub15,
-				"Missed tactical hit": AnalSub16,
-				"Loss of timing": AnalSub17,
-				"Loss of containment": AnalSub18,
-				"Suboptimal hit / Wrong target": AnalSub19,
-				"Failed escape / Loss of anchor": AnalSub20,
-				"Missed prime consolidation": AnalSub21,
-				"Loss of structural point": AnalSub22,
-				"Missed attacking opportunity": AnalSub23
-			};
-			const translatedMain = wordingMap[main] || main;
-			const translatedSub = wordingMap[sub] || sub;
-			const translatedSecondary = wordingMap[secondaryLabel] || secondaryLabel;
-			if (showclassboard) {
-					const hasOverlap = secondaryLabel !== null && secondaryLabel !== undefined;
-					const alertMsg = hasOverlap
-						? `${AnalSub0} ${translatedSecondary}`
-						: "";
-					const overlapIcon = hasOverlap
-						? ` <span style="cursor:pointer;font-weight:800;"
-							 onclick="mbtAlert('${alertMsg.replace(/'/g, "\\'")}', 0)">&nbsp;+&nbsp;</span>`
-						: "";
-					return `
+        const commandTextElement = document.getElementById("command_text");
+        const runAnswerElement = document.getElementById("run_anwser");
+        const moveHintsElement = document.getElementById("move_hints");
+        const userCommand = commandTextElement.value.trim().toUpperCase();
+        const isDecomposedMove = countMoves(userCommand) > 1;
+        const baseCondensedCommand = condenseMove(userCommand);
+        // --- 1. Vérifier si le champ est vide ---
+        if (!userCommand) {
+            mbtAlert(AlertEmpty, 0);
+            return;
+        }
+        // --- 2. Vérifier le format ---
+        const pointPattern = "(BAR|OFF|[1-9]|1[0-9]|2[0-4])";
+        const fullCommandRegex = new RegExp("^" + pointPattern + "\\/" + pointPattern + "(\\s" + pointPattern + "\\/" + pointPattern + "){0,3}$", "i");
+        if (!fullCommandRegex.test(userCommand)) {
+            mbtAlert(AlertInvalid, 0);
+            return;
+        }
+        // --- 3. Soumettre le coup au moteur et vérifier s'il est légal ---
+        await sequenceCommand(`move ${userCommand}`, SequenceTimeMove);
+        const moveOutput = lastCommandOutput;
+        if (moveOutput.includes("Illegal or unparsable move.")) {
+            mbtAlert(AlertIllegal, 0);
+            setSubmitButtonState(false);
+            return;
+        }
+        // --- 4. Normaliser, comparer et déterminer le rank ---
+        let normalizedHint1 = "";
+        if (Array.isArray(hints) && hints[0] && typeof hints[0].move === "string") {
+            normalizedHint1 = normalizeMove(hints[0].move.replace(/\*/g, '').trim());
+        }
+        const condensedUserCommand = condenseMove(userCommand);
+        const normalizedUserCommand = normalizeMove(condensedUserCommand);
+        let userRank = -1;
+        let userRank2 = -1;
+        const MAX_RANK = 10;
+        let potentialRanks = [];
+        const normalizedComparisonHintsWithoutAsterisks = normalizedComparisonHints.map(hint => {
+            return hint.replace(/\*/g, '').trim();
+        });
+        for (let i = 0; i < normalizedComparisonHintsWithoutAsterisks.length && i < MAX_RANK; i++) {
+            if (baseCondensedCommand === normalizedComparisonHintsWithoutAsterisks[i]) {
+                potentialRanks.push(i + 1);
+            }
+        }
+        if (potentialRanks.length === 1) {
+            const rank = potentialRanks[0];
+            const originalHint = normalizedComparisonHints[rank - 1];
+            const hasAsterisk = originalHint.includes('*');
+            const rawHintItem = rawHintsForEquity[rank - 1];
+            if (hasAsterisk && rawHintItem && isDecomposedMove) {
+                const userParts = userCommand.toUpperCase().replace(/\*/g, '').trim().split(/\s+/);
+                const userIntermediates = new Set();
+                userParts.forEach(part => {
+                    const pts = part.split('/');
+                    if (pts.length === 2) userIntermediates.add(pts[1]);
+                });
+                const hitMatch = rawHintItem.move.match(/(?:BAR|\d+)\/(\d+)\*/i);
+                const hitPoint = hitMatch ? hitMatch[1].toUpperCase() : null;
+                if (hitPoint && !userIntermediates.has(hitPoint)) {
+                    userRank = -1;
+                } else {
+                    userRank = rank;
+                }
+            } else {
+                userRank = rank;
+            }
+        } else if (potentialRanks.length > 1) {
+            let found = false;
+            const userParts = userCommand.toUpperCase().replace(/\*/g, '').trim().split(/\s+/);
+            const userIntermediates = new Set();
+            userParts.forEach(part => {
+                const pts = part.split('/');
+                if (pts.length === 2) userIntermediates.add(pts[1]);
+            });
+            for (const rank of potentialRanks) {
+                const rawHintItem = rawHintsForEquity[rank - 1];
+                const originalHint = normalizedComparisonHints[rank - 1];
+                const hasAsterisk = originalHint.includes('*');
+                if (hasAsterisk && rawHintItem) {
+                    const hitMatch = rawHintItem.move.match(/(?:BAR|\d+)\/(\d+)\*/i);
+                    const hitPoint = hitMatch ? hitMatch[1].toUpperCase() : null;
+                    if (hitPoint && userIntermediates.has(hitPoint)) {
+                        userRank = rank;
+                        found = true;
+                        break;
+                    }
+                } else if (!hasAsterisk) {
+                    const rawHitPoints = rawHintsForEquity
+                        .filter((_, ri) => normalizedComparisonHints[ri] && normalizedComparisonHints[ri].includes('*'))
+                        .flatMap(rhi => {
+                            const m = rhi.move.match(/(?:BAR|\d+)\/(\d+)\*/i);
+                            return m ? [m[1].toUpperCase()] : [];
+                        });
+                    const userPassedThroughHit = rawHitPoints.some(hp => userIntermediates.has(hp));
+                    if (!userPassedThroughHit) {
+                        userRank = rank;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            if (!found) {
+                userRank = potentialRanks[0];
+            }
+        } else {
+            userRank = -1;
+        }
+        lastUserRank = userRank;
+        let equityLossValue = null;
+        if (userRank >= 1 && userRank <= rawHintsForEquity.length) {
+            const matched = rawHintsForEquity[userRank - 1];
+            if (matched && typeof matched.eq !== 'undefined') {
+                const parsed = parseFloat(matched.eq.toString().replace(/\s+/g, ''));
+                if (!isNaN(parsed)) equityLossValue = parsed;
+            }
+        } else {
+            const matched = rawHintsForEquity[rawHintsForEquity.length - 1];
+            if (matched && typeof matched.eq !== 'undefined') {
+                const parsed = parseFloat(matched.eq.toString().replace(/\s+/g, ''));
+                if (!isNaN(parsed)) equityLossValue = parsed;
+            }
+        }
+        window.lastEqLoss = equityLossValue;
+        // --- 5. Classification de l'erreur ---
+        const hint1Display = normalizedComparisonHints[0] ? normalizedComparisonHints[0] : "N/A";
+        userRank2 = userRank;
+        window.lastErrorClassification = null;
+        if (window.lastCopyOutput && window.lastHintOutput) {
+            try {
+                const allClassifications = analyzeHints(
+                    window.positionID,
+                    window.lastHintOutput,
+                    "X",
+                    userCommand,
+                    window.currentGameType
+                );
+                const userClass = userRank2 >= 1 ?
+                    allClassifications.find(r => r.hintIndex === userRank2) :
+                    allClassifications.find(r => r.hintIndex === 'other');
+                if (userClass) {
+                    window.lastErrorClassification = {
+                        main: userClass.main,
+                        sub: userClass.sub,
+                        secondaryLabel: userClass.secondaryLabel
+                    };
+                }
+            } catch (e) {
+                window.lastErrorClassification = null;
+            }
+        }
+        // --- 5.1. Affichage du résultat ---
+        const buildClassSuffix = () => {
+            if (!window.lastErrorClassification) return "";
+            const {
+                main,
+                sub,
+                secondaryLabel
+            } = window.lastErrorClassification;
+            const wordingMap = {
+                "Minor optimization": AnalCat1,
+                "Safety error": AnalCat2,
+                "Missed attacking opportunity": AnalCat3,
+                "Structural miss": AnalCat4,
+                "Racing inefficiency": AnalCat5,
+                "Passive error": AnalCat6,
+                "Positional mis-evaluation": AnalCat7,
+                "Slight positional adjustment": AnalSub1,
+                "Major strategic error": AnalSub2,
+                "Gives up initiative / Overly cautious": AnalSub3,
+                "Unnecessary blot": AnalSub4,
+                "Vulnerable to hit": AnalSub5,
+                "Missed obvious hit": AnalSub6,
+                "Passive in dynamic position": AnalSub7,
+                "Breaks prime": AnalSub8,
+                "Missed point consolidation": AnalSub9,
+                "Loss of defensive point": AnalSub10,
+                "Non-optimal pip gain": AnalSub11,
+                "Slight pip adjustment": AnalSub12,
+                "Equivalent move": AnalSub13,
+                "Significant pip loss": AnalSub14,
+                "Inefficient bearing off": AnalSub15,
+                "Missed tactical hit": AnalSub16,
+                "Loss of timing": AnalSub17,
+                "Loss of containment": AnalSub18,
+                "Suboptimal hit / Wrong target": AnalSub19,
+                "Failed escape / Loss of anchor": AnalSub20,
+                "Missed prime consolidation": AnalSub21,
+                "Loss of structural point": AnalSub22,
+                "Missed attacking opportunity": AnalSub23,
+                "Suboptimal hit / Incomplete attack": AnalSub24,
+                "Preserves prime structure": AnalSub25,
+                "Preserves key structure": AnalSub26,
+                "Builds the prime": AnalSub27,
+                "Builds the key point": AnalSub28,
+                "Secures the anchor": AnalSub29,
+                "Escapes safely": AnalSub30,
+                "Plays it safe": AnalSub31,
+                "Avoids unnecessary risk": AnalSub32,
+                "Seizes the attack": AnalSub33,
+                "Finds the right target": AnalSub34,
+                "Completes the attack": AnalSub35,
+                "Maximizes racing efficiency": AnalSub36,
+                "Optimal bear-off": AnalSub37,
+                "Maintains containment": AnalSub38,
+                "Preserves timing": AnalSub39,
+                "Seizes the initiative": AnalSub40,
+                "Reads the position correctly": AnalSub41,
+                "No single dominant reason — just the best overall balance": AnalSub42,
+                "Solid all-round choice": AnalSub43,
+                "Too few alternatives to draw a clear lesson from": AnalSub44
+            };
+            const translatedMain = wordingMap[main] || main;
+            const translatedSub = wordingMap[sub] || sub;
+            const translatedSecondary = wordingMap[secondaryLabel] || secondaryLabel;
+            if (showclassboard) {
+                const hasOverlap = secondaryLabel !== null && secondaryLabel !== undefined;
+                const alertMsg = hasOverlap ?
+                    `${AnalSub0} ${translatedSecondary}` :
+                    "";
+                const overlapIcon = hasOverlap ?
+                    ` <span style="cursor:pointer;font-weight:800;"
+							 onclick="mbtAlert('${alertMsg.replace(/'/g, "\\'")}', 0)">&nbsp;+&nbsp;</span>` :
+                    "";
+                const isBestMove = main === "Best move";
+                const mainLine = isBestMove
+                    ? (sub ? translatedSub : '')
+                    : `${translatedMain}${sub ? ' - ' + translatedSub : ''}`;
+                if (!mainLine) return "";
+                return `
 						<br/>
 						<span style="font-size:0.85em;opacity:0.75;">
-							${translatedMain}${sub ? ' - ' + translatedSub : ''}
+							${mainLine}
 							${overlapIcon}
 						</span>
 					`;
-				}
-			else {
-				return ``;
-			}
-		};
-		if (userRank === 1) {
-		  runAnswerElement.innerHTML = TextCongrat;
-		} else if (userRank > 1 && userRank <= MAX_RANK) {
-		  if ( userRank == 2 ) { userRank = userRank + TextSecond; }
-		  else if ( userRank == 3 ) { userRank = userRank + TextThird; }
-		  else { userRank = userRank + TextThen; }
-		  runAnswerElement.innerHTML =
-			  userRank + TextBestmove + equityLossValue.toFixed(3) + "). " + TextPerfectwas
-			  + buildClassSuffix();
-		} else {
-		  runAnswerElement.innerHTML = TextNotranked + TextPerfectwas + buildClassSuffix();
-		}
-		// --- 6. mise à jour des stats ---
-		const gameTypeToLog = window.currentGameType || getGameTypeSettings().type;
-		if ( customplay == 0 ) {
-			updateStats(userRank2, gameTypeToLog, equityLossValue);
-		}
-		// --- 7. annuler le move ---
-		await sequenceCommand("set turn somebody", SequenceTime);
-		document.getElementById('hintslist').disabled = false;
-		// --- 9. bloquer clic ---
-		boardReadyForInput = false;
-		document.querySelector('button[data-key="clear"]').disabled = true;
-		// --- 10. Replay Blunder ---
-		if (currentReplayData) {
-			const isStillBlunder = (equityLossValue <= -0.08);
-			let stats;
-			try {
-				stats = JSON.parse(localStorage.getItem(STATS_KEY)) || getInitialStats();
-			} catch (e) { stats = getInitialStats(); }
-				stats.checkerBlunderLogs = stats.checkerBlunderLogs.filter(log => {
-				return !log.includes(currentReplayData.posId.trim());
-			});
-			if (isStillBlunder) {
-			try {
-				localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-			} catch (e) { }
-				updateBlunders(currentReplayData.tries + 1);
-				mbtAlert(AlertRetryAgain, 0);
-			} else {
-				try {
-					localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-				} catch (e) { }
-				mbtAlert(AlertNoRetry, 0);
-			}
-			currentReplayData = null;
-			displayBlunders(); 
-			updateBlunderBadge();
-		}
-		// --- 10. Passer en retry ---
-		setRetryMode();
-	});
-	const emptyBoard = new Array(26).fill(0);
-	drawBoard(true, emptyBoard, 0, 0, 0, 0, 0, 0, 1, false, false, 0, 0, 0, false, false, 0);
+            } else {
+                return ``;
+            }
+        };
+        if (userRank === 1) {
+            runAnswerElement.innerHTML = TextCongrat + buildClassSuffix();
+        } else if (userRank > 1 && userRank <= MAX_RANK) {
+            if (userRank == 2) {
+                userRank = userRank + TextSecond;
+            } else if (userRank == 3) {
+                userRank = userRank + TextThird;
+            } else {
+                userRank = userRank + TextThen;
+            }
+            runAnswerElement.innerHTML =
+                userRank + TextBestmove + equityLossValue.toFixed(3) + "). " + TextPerfectwas +
+                buildClassSuffix();
+        } else {
+            runAnswerElement.innerHTML = TextNotranked + TextPerfectwas + buildClassSuffix();
+        }
+        // --- 6. mise à jour des stats ---
+        const gameTypeToLog = window.currentGameType || getGameTypeSettings().type;
+        if (customplay == 0) {
+            updateStats(userRank2, gameTypeToLog, equityLossValue);
+        }
+        // --- 7. annuler le move ---
+        await sequenceCommand("set turn somebody", SequenceTime);
+        document.getElementById('hintslist').disabled = false;
+        // --- 9. bloquer clic ---
+        boardReadyForInput = false;
+        document.querySelector('button[data-key="clear"]').disabled = true;
+        // --- 10. Replay Blunder ---
+        if (currentReplayData) {
+            const isStillBlunder = (equityLossValue <= -0.08);
+            let stats;
+            try {
+                stats = JSON.parse(localStorage.getItem(STATS_KEY)) || getInitialStats();
+            } catch (e) {
+                stats = getInitialStats();
+            }
+            stats.checkerBlunderLogs = stats.checkerBlunderLogs.filter(log => {
+                return !log.includes(currentReplayData.posId.trim());
+            });
+            if (isStillBlunder) {
+                try {
+                    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+                } catch (e) {}
+                updateBlunders(currentReplayData.tries + 1);
+                mbtAlert(AlertRetryAgain, 0);
+            } else {
+                try {
+                    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+                } catch (e) {}
+                mbtAlert(AlertNoRetry, 0);
+            }
+            currentReplayData = null;
+            displayBlunders();
+            updateBlunderBadge();
+        }
+        // --- 10. Passer en retry ---
+        setRetryMode();
+    });
+    const emptyBoard = new Array(26).fill(0);
+    drawBoard(true, emptyBoard, 0, 0, 0, 0, 0, 0, 1, false, false, 0, 0, 0, false, false, 0);
 });
 
-// ****************
-// Analyse submit
-// ****************
+// **************************
+// Classification CheckerPlay
+// **************************
 function parseBoard(positionID) {
-    const binary = atob(positionID.replace(/-/g, '+').replace(/_/g, '/'));
+    if (!positionID || typeof positionID !== 'string') {
+        return null;
+    }
+    let binary;
+    try {
+        binary = atob(positionID.replace(/-/g, '+').replace(/_/g, '/'));
+        if (binary.length < 10) throw new Error("Position ID trop court");
+    } catch (e) {
+        return null;
+    }
     const bytes = Array.from(binary).map(c => c.charCodeAt(0));
     let bits = [];
     for (let i = 0; i < 10; i++) {
@@ -5100,7 +5707,6 @@ function parseBoard(positionID) {
         bitPos++;
         state.board[point].O = count;
     }
-    // BAR O
     let barO = 0;
     while (bits[bitPos] === 1) { barO++; bitPos++; }
     bitPos++;
@@ -5111,54 +5717,67 @@ function parseBoard(positionID) {
         bitPos++;
         state.board[point].X = count;
     }
-    // BAR X
     let barX = 0;
     while (bits[bitPos] === 1) { barX++; bitPos++; }
     bitPos++;
     state.bar.X = barX;
     return state;
 }
+
 function simulateMoves(initialState, moves, player) {
     let state = JSON.parse(JSON.stringify(initialState));
     let opp = player === "X" ? "O" : "X";
-    let hitsDealt = 0; 
+    let hitsDealt = 0;
+    let checkersBoredOff = 0;
+    let hitPoints = [];
     moves.forEach(moveStr => {
         let count = 1;
         let m = moveStr.toLowerCase();
         const countMatch = m.match(/\((\d+)\)/);
-        if (countMatch) { count = parseInt(countMatch[1], 10); m = m.replace(countMatch[0], ""); }
+        if (countMatch) {
+            count = parseInt(countMatch[1], 10);
+            m = m.replace(countMatch[0], "");
+        }
         m = m.replace("*", "");
         let parts = m.split("/");
         if (parts.length < 2) return;
         for (let i = 0; i < count; i++) {
-            if (parts[0] === "bar" || parts[0] === "b") { 
-                state.bar[player]--; 
-            } else {
-                let f = parseInt(parts[0], 10) - 1;
-                if (state.board[f] && state.board[f][player] > 0) {
-                    state.board[f][player]--;
-                } else {
+            if (parts[0] === "bar" || parts[0] === "b") {
+                if (state.bar[player] <= 0) {
                     break;
                 }
+                state.bar[player]--;
+            } else {
+                let f = parseInt(parts[0], 10) - 1;
+                if (!state.board[f] || state.board[f][player] <= 0) {
+                    break;
+                }
+                state.board[f][player]--;
             }
-            if (parts[1] === "off" || parts[1] === "0") { 
+            if (parts[1] === "off" || parts[1] === "0") {
+                checkersBoredOff++;
             } else {
                 let t = parseInt(parts[1], 10) - 1;
                 if (state.board[t]) {
-                    if (state.board[t][opp] === 1) { 
-                        state.board[t][opp] = 0; 
-                        state.bar[opp]++; 
-                        hitsDealt++; 
+                    if (state.board[t][opp] === 1) {
+                        state.board[t][opp] = 0;
+                        state.bar[opp]++;
+                        hitsDealt++;
+                        hitPoints.push(t);
                     }
                     state.board[t][player]++;
                 }
             }
         }
     });
+
     state.hitsDealt = hitsDealt;
+    state.checkersBoredOff = checkersBoredOff;
+    state.hitPoints = hitPoints;
     return state;
 }
-function determinePhase(state, player) {
+
+function determinePhase(state, player, oppPip, bestGammons = null) {
     const opp = player === "X" ? "O" : "X";
     let checkersOutsideHome = state.bar[player];
     if (player === "X") {
@@ -5166,29 +5785,53 @@ function determinePhase(state, player) {
     } else {
         for (let i = 0; i < 17; i++) checkersOutsideHome += state.board[i].O;
     }
-    if (checkersOutsideHome <= 3 ) return "bearoff";
+    if (checkersOutsideHome <= 3) return "bearoff";
+
     let minX = 24, maxX = -1, minO = 24, maxO = -1;
     for (let i = 0; i < 24; i++) {
         if (state.board[i].X > 0) { minX = Math.min(minX, i); maxX = Math.max(maxX, i); }
-        if (state.board[i].O > 0) { minO = Math.min(minO, i); maxO = Math.max(maxO, i); }
-    }
-    if (state.bar.X > 0) maxX = 24; 
+        if (state.board[i].O > 0) {
+            minO = Math.min(minO, i);
+            maxO = Math.max(maxO, i);
+        }    }
+    if (state.bar.X > 0) maxX = 24;
     if (state.bar.O > 0) minO = -1;
-    if (maxX < minO) return "race";
+
+    if (maxX < minO) {
+        const pipGap = typeof oppPip === 'number' ? Math.abs((oppPip || 0)) : 0;
+        if (pipGap > 15) return "race";
+        if (bestGammons !== null && bestGammons.winG <= 0.005 && bestGammons.loseG <= 0.005) return "race";
+        return "middle";
+    }
     return "middle";
 }
+
 function extractFeatures(state, player) {
     let opp = player === "X" ? "O" : "X";
-    // AJOUT: "anchors" pour différencier les primes des ancres
-    let blots = 0, oppBlots = 0, primes = 0, anchors = 0, backCheckers = 0, pip = 0;
+    let blots = 0, oppBlots = 0, primes = 0, anchors = 0, homePoints = 0;
+    let backCheckers = 0, pip = 0;
     let contact = 0, consolidation = 0, exposedBlots = 0, hitOpportunity = 0;
-    let checkersOff = 0; 
-    let checkersOnBoard = 0; 
-    let hitsDealt = state.hitsDealt || 0; 
+    let checkersOnBoard = 0;
+    let hitsDealt = state.hitsDealt || 0;
+    let checkersBoredOff = state.checkersBoredOff || 0;
+    let hitPoints = state.hitPoints || [];
+    let pointValue = 0, goldenPointHeld = false;
+
+    let longestPrime = 0, currentRun = 0;
+    for (let i = 0; i < 24; i++) {
+        if (state.board[i][player] >= 2) {
+            currentRun++;
+            longestPrime = Math.max(longestPrime, currentRun);
+        } else {
+            currentRun = 0;
+        }
+    }
+
     for (let i = 0; i < 24; i++) {
         let p = state.board[i][player];
         let o = state.board[i][opp];
-        checkersOnBoard += p; 
+        checkersOnBoard += p;
+
         if (p === 1) {
             blots++;
             let isExposed = false;
@@ -5209,6 +5852,7 @@ function extractFeatures(state, player) {
             }
             if (isExposed) exposedBlots++;
         }
+
         if (o === 1) {
             oppBlots++;
             let canHit = false;
@@ -5229,12 +5873,32 @@ function extractFeatures(state, player) {
             }
             if (canHit) hitOpportunity++;
         }
+
         if (p >= 2) {
-            if (player === "X" && i >= 18) anchors++;
-            else if (player === "O" && i <= 5) anchors++;
-            else primes++;
+            if (player === "X") {
+                if (i >= 18 && i <= 23) anchors++;
+                else if (i >= 0 && i <= 5) homePoints++;
+                else primes++;
+            } else {
+                if (i >= 0 && i <= 5) anchors++;
+                else if (i >= 18 && i <= 23) homePoints++;
+                else primes++;
+            }
+            const relativeIndex = player === "X" ? (i + 1) : (24 - i);
+            if (relativeIndex === 5) {
+                pointValue += 5;
+                goldenPointHeld = true;
+            } else if (relativeIndex === 7) {
+                pointValue += 4;
+            } else if (relativeIndex <= 6) {
+                pointValue += 3;
+            } else {
+                pointValue += 1;
+            }
         }
+
         if (p >= 3) consolidation++;
+
         if (player === "X") {
             pip += p * (i + 1);
             if (i >= 18) backCheckers += p;
@@ -5249,25 +5913,67 @@ function extractFeatures(state, player) {
             }
         }
     }
+
     pip += state.bar[player] * 25;
-    checkersOnBoard += state.bar[player]; 
-    checkersOff = 15 - checkersOnBoard;   
-    return { blots, oppBlots, primes, anchors, backCheckers, pip, contact, consolidation, exposedBlots, hitOpportunity, checkersOff, hitsDealt }; 
+    checkersOnBoard += state.bar[player];
+    const checkersOff = 15 - checkersOnBoard + checkersBoredOff;
+
+    return {
+        blots, oppBlots, primes, anchors, homePoints, longestPrime,
+        backCheckers, pip, contact, consolidation,
+        exposedBlots, hitOpportunity, checkersOff, hitsDealt,
+        pointValue, goldenPointHeld, hitPoints
+    };
 }
-function classifyMove(initialFeat, bestFeat, testFeat, eqDiff, gamePhase) {
-    const IS_MINOR   = eqDiff >= -0.030;
+
+function classifyMove(initialFeat, bestFeat, testFeat, eqDiff, gamePhase, bestEq = 0) {
+    if (typeof eqDiff !== 'number' || !isFinite(eqDiff)) {
+        eqDiff = 0;
+    }
+    const dHitsDealt = bestFeat.hitsDealt - testFeat.hitsDealt;
+    const IS_MINOR = eqDiff >= -0.030 && !(dHitsDealt > 0 && eqDiff <= -0.020);
     const IS_BLUNDER = eqDiff <= -0.200;
-    const dPip       = testFeat.pip          - bestFeat.pip;
-    const dExposed   = testFeat.exposedBlots - bestFeat.exposedBlots;
-    const dBlots     = testFeat.blots        - bestFeat.blots;
-    const dBack      = testFeat.backCheckers - bestFeat.backCheckers;
-    const dPrimes    = bestFeat.primes       - testFeat.primes;
-    const dAnchors   = bestFeat.anchors      - testFeat.anchors; 
-    const dConsol    = bestFeat.consolidation- testFeat.consolidation;
-    const dOff       = testFeat.checkersOff  - bestFeat.checkersOff;
-    const dHitsDealt = bestFeat.hitsDealt    - testFeat.hitsDealt;
-    const totalPip   = Math.max(bestFeat.pip || 1, 1);
+
+    if (!IS_MINOR && eqDiff >= -0.030 && eqDiff < 0 && bestEq <= -0.800) {
+        return { main: "Passive error", sub: "Major strategic error", scores: {} };
+    }
+
+    const dPip        = testFeat.pip - bestFeat.pip;
+    const dExposed    = testFeat.exposedBlots - bestFeat.exposedBlots;
+    const dBlots      = testFeat.blots - bestFeat.blots;
+    const dBack       = testFeat.backCheckers - bestFeat.backCheckers;
+    const dPrimes     = bestFeat.primes - testFeat.primes;
+    const dAnchors    = bestFeat.anchors - testFeat.anchors;
+    const dConsol     = bestFeat.consolidation - testFeat.consolidation;
+    const dOff        = testFeat.checkersOff - bestFeat.checkersOff;
+    const dLongestPrime = bestFeat.longestPrime - testFeat.longestPrime;
+    const dPointValue = bestFeat.pointValue - testFeat.pointValue;
+    const dPointValueVsInit = initialFeat.pointValue - testFeat.pointValue;
+    const losesGoldenPoint = initialFeat.goldenPointHeld
+        && bestFeat.goldenPointHeld
+        && !testFeat.goldenPointHeld;
+
+    const bestHitPoints = bestFeat.hitPoints || [];
+    const testHitPoints = testFeat.hitPoints || [];
+    const hitsSameTarget = testHitPoints.length > 0
+        && bestHitPoints.length > 0
+        && testHitPoints.some(p => bestHitPoints.includes(p));
+    const incompleteAttack = hitsSameTarget && testHitPoints.length < bestHitPoints.length;
+
+    const losesAnchor  = initialFeat.anchors >= 1
+        && testFeat.anchors < initialFeat.anchors
+        && bestFeat.anchors >= initialFeat.anchors
+        && testFeat.hitsDealt === 0
+        && testFeat.pip >= initialFeat.pip;
+    const missesAnchor = initialFeat.anchors === 0
+        && bestFeat.anchors > 0
+        && testFeat.anchors === 0;
+
+    const totalPip    = Math.max(bestFeat.pip || 1, 1);
     const relativePip = dPip / totalPip;
+
+    const dHitOpportunity = initialFeat.hitOpportunity - testFeat.hitOpportunity;
+
     if (IS_MINOR) {
         if (dHitsDealt > 1) {
             return { main: "Minor optimization", sub: "Missed attacking opportunity", scores: {} };
@@ -5280,174 +5986,576 @@ function classifyMove(initialFeat, bestFeat, testFeat, eqDiff, gamePhase) {
         }
         return { main: "Minor optimization", sub: "Equivalent move", scores: {} };
     }
+
     if (gamePhase === "bearoff") {
         if (testFeat.checkersOff < bestFeat.checkersOff || dBlots > 0 || dExposed > 0) {
             return { main: "Racing inefficiency", sub: "Inefficient bearing off", scores: {} };
         }
         if (dPip > 0) {
-            return { main: "Racing inefficiency", sub: dPip > 6 ? "Significant pip loss" : "Non-optimal pip gain", scores: {} };
+            return {
+                main: "Racing inefficiency",
+                sub: dPip > 6 ? "Significant pip loss" : "Non-optimal pip gain",
+                scores: {}
+            };
         }
         return { main: "Racing inefficiency", sub: "Inefficient bearing off", scores: {} };
     }
+
+
+    const dHomePoints = bestFeat.homePoints - testFeat.homePoints;
+    const structureIsDominant = (dConsol >= 1 || dPrimes >= 1 || dLongestPrime >= 1 || dHomePoints >= 1);
+
+    const isStandardStartingPosition =
+        initialFeat.pip === 167 &&
+        initialFeat.consolidation === 3 &&
+        initialFeat.anchors === 1 &&
+        initialFeat.homePoints === 1 &&
+        initialFeat.longestPrime === 1 &&
+        initialFeat.blots === 0;
+    const dConsolVsInit     = isStandardStartingPosition ? 0 : (initialFeat.consolidation - testFeat.consolidation);
+    const dPrimesVsInit     = isStandardStartingPosition ? 0 : (initialFeat.primes       - testFeat.primes);
+    const dHomePointsVsInit = isStandardStartingPosition ? 0 : (initialFeat.homePoints   - testFeat.homePoints);
+    const testDestroys = dConsolVsInit > 0 || dPrimesVsInit > 0 || dHomePointsVsInit > 0;
+
     const scores = {
         attack: dHitsDealt > 0 ? (dHitsDealt * 6) + (IS_BLUNDER ? 5 : 0) : 0,
-        safety: (dExposed > 0 ? (dExposed * 4) : 0) + (dBlots > 0 ? (dBlots * 3) : 0),
-        structure: (testFeat.primes < initialFeat.primes ? 5 : 0) +
-           (testFeat.anchors < initialFeat.anchors && dAnchors >= 1 ? 4 : 0) +
-           (dPrimes > 0 ? dPrimes * 4 : 0) +
-           (dConsol >= 2 ? dConsol * 3 : 0),
-        race: (gamePhase === "race" && relativePip > 0) ? relativePip * 100 : 0,
-        timing: (dBack >= 2 && dPrimes === 0 && !(testFeat.primes < initialFeat.primes)) ? dBack * 2.5 : 0
+
+        safety: structureIsDominant
+            ? (dExposed > 0 ? (dExposed * 1.5) : 0) + (dBlots > 0 ? (dBlots * 1) : 0)
+            : (dExposed > 0 ? (dExposed * 3)   : 0) + (dBlots > 0 ? (dBlots * 2) : 0),
+
+        structure:
+            (dLongestPrime >= 1 && initialFeat.longestPrime >= 3 ? 5 : 0) +
+            (losesAnchor ? 4 : 0) +
+            (missesAnchor ? 3 : 0) +
+            (dPrimesVsInit > 0 ? dPrimesVsInit * 6 : dPrimes > 0 ? dPrimes * 4 : 0) +
+            (dConsolVsInit > 0 ? dConsolVsInit * 5 : dConsol >= 1 ? dConsol * 3 : 0) +
+            (dHomePointsVsInit > 0 ? dHomePointsVsInit * 6 : dHomePoints >= 1 ? dHomePoints * 4 : 0) +
+            (testFeat.contact > 3 && dPrimes > 0 ? dPrimes * 2 : 0) +
+            (losesGoldenPoint ? 4 : 0),
+
+        race: (gamePhase === "race" && relativePip > 0) ? relativePip * 100 :
+              (gamePhase === "middle" && relativePip > 0.05) ? relativePip * 30 : 0,
+
+        timing: (dBack >= 1 && initialFeat.longestPrime >= 3) ? dBack * 3 :
+                (dBack >= 2 ? dBack * 1.5 : 0)
     };
+
+
+
+
+
     let dominant = Object.entries(scores).reduce(
         (max, [key, val]) => val > max.val ? { key, val } : max,
         { key: "passive", val: 0.1 }
     );
+
+    if (dominant.key === "safety" && scores.attack >= scores.safety * 0.6) {
+        dominant.key = "attack";
+    }
+
     if (dominant.key === "passive" && testFeat.hitsDealt > 0) {
         if (scores.safety > 0 && testFeat.hitsDealt === 0) dominant.key = "safety";
         else if (scores.structure > 0) dominant.key = "structure";
         else dominant.key = "suboptimal_hit";
     }
-    const result = (() => {
-        switch (dominant.key) {
-            case "suboptimal_hit":
-                return { main: "Missed attacking opportunity", sub: "Suboptimal hit / Wrong target" };
-            case "attack":
-                return {
-                    main: "Missed attacking opportunity",
-                    sub: (dHitsDealt > 1 || IS_BLUNDER) ? "Missed obvious hit" : "Missed tactical hit"
-                };
-            case "safety":
-                return {
-                    main: "Safety error",
-                    sub: dExposed >= 1 ? "Vulnerable to hit" : "Unnecessary blot"
-                };
-            case "structure":
-                if (eqDiff <= -0.40 && dExposed > 0) {
-                    return { main: "Safety error", sub: "Vulnerable to hit" };
-                }
-                if (testFeat.primes < initialFeat.primes) {
-                    return { main: "Structural miss", sub: "Breaks prime" };
-                }
-                if (testFeat.anchors < initialFeat.anchors && dAnchors >= 1) {
-                    return { main: "Structural miss", sub: "Failed escape / Loss of anchor" };
-                }
-                if (dPrimes > 0) {
-                    return { main: "Structural miss", sub: "Missed prime consolidation" };
-                }
-                if (dConsol >= 2) {
-                    return { main: "Structural miss", sub: "Missed point consolidation" };
-                }
-                return { main: "Structural miss", sub: "Loss of structural point" };
-            case "race":
-                return {
-                    main: "Racing inefficiency",
-                    sub: relativePip > 0.10 ? "Significant pip loss" : "Non-optimal pip gain"
-                };
-            case "timing":
-                return { main: "Structural miss", sub: "Loss of timing" };
-            case "passive":
-            default:
-                if (bestFeat.hitsDealt > 0 && testFeat.hitsDealt === 0 && dHitsDealt > 0) {
-                    return { main: "Missed attacking opportunity", sub: IS_BLUNDER ? "Missed obvious hit" : "Missed tactical hit" };
-                }
-                if (dBack > 0 && dPrimes === 0 && dExposed === 0 && eqDiff < -0.08 && initialFeat.backCheckers > 0) {
-                    return { main: "Passive error", sub: "Loss of containment" };
-                }
-                return {
-                    main: "Passive error",
-                    sub: IS_BLUNDER ? "Major strategic error" : "Gives up initiative / Overly cautious"
-                };
-        }
-    })();
-    result.scores = scores;
-    return result;
-}
-function analyzeHints(copy, hintText, player = "X", userMoveStr = null) { 
-    const initialState = parseBoard(copy);
-    const actualPhase = determinePhase(initialState, player); 
-    const initialFeat = extractFeatures(initialState, player);
-    const regex = /^\s*\d+\.\s+Cubeful\s+\d+-ply\s+\*?\s*(.*?)\s+Eq\.\s*:\s*([+-]?[\d.]+)(?:\s*\(\s*([+-]?[\d.]+)\s*\))?/gm;
-    const hints = [];
-    let m;
-    while ((m = regex.exec(hintText)) !== null) {
-        const moves  = m[1].trim().split(/\s+/);
-        const eqDiff = m[3] !== undefined ? parseFloat(m[3]) : 0;
-        hints.push({ moves, eqDiff });
-    }
-    if (hints.length === 0) return [];
-    const bestState = simulateMoves(initialState, hints[0].moves, player);
-    const bestFeat  = extractFeatures(bestState, player);
+
     const scoreLabels = {
         attack:    "Missed attacking opportunity",
         safety:    "Safety error",
         structure: "Structural miss",
         race:      "Racing inefficiency",
-        timing:    "Structural miss — Loss of timing"
+        timing:    "Structural miss"
     };
-    const results = hints.map((h, i) => {
-        if (i === 0) return { hintIndex: 1, main: "Best move", sub: "", eq: 0, secondaryLabel: null };
-        const testState = simulateMoves(initialState, h.moves, player);
-        const testFeat  = extractFeatures(testState, player);    
-        const cl = classifyMove(initialFeat, bestFeat, testFeat, h.eqDiff, actualPhase);
+
+    const result = (() => {
+        switch (dominant.key) {
+            case "suboptimal_hit":
+                if (incompleteAttack) {
+                    return { main: "Missed attacking opportunity", sub: "Suboptimal hit / Incomplete attack" };
+                }
+                return { main: "Missed attacking opportunity", sub: "Suboptimal hit / Wrong target" };
+
+            case "attack":
+                if (incompleteAttack) {
+                    return { main: "Missed attacking opportunity", sub: "Suboptimal hit / Incomplete attack" };
+                }
+                return {
+                    main: "Missed attacking opportunity",
+                    sub: (dHitsDealt > 1 || IS_BLUNDER) ? "Missed obvious hit" : "Missed tactical hit"
+                };
+
+            case "safety":
+                return {
+                    main: "Safety error",
+                    sub: dExposed >= 1 ? "Vulnerable to hit" : "Unnecessary blot"
+                };
+
+            case "structure":
+                if (eqDiff <= -0.40 && dExposed > 0) {
+                    return { main: "Safety error", sub: "Vulnerable to hit" };
+                }
+                if (bestFeat.hitsDealt > 0 && testFeat.hitsDealt === 0) {
+                    return {
+                        main: "Missed attacking opportunity",
+                        sub: (dHitsDealt > 1 || IS_BLUNDER) ? "Missed obvious hit" : "Missed tactical hit"
+                    };
+                }
+                if (initialFeat.longestPrime >= 3
+                    && testFeat.longestPrime < initialFeat.longestPrime
+                    && testFeat.hitsDealt === 0
+                    && eqDiff <= -0.060) {
+                    if (gamePhase === "race") {
+                        return { main: "Structural miss", sub: "Loss of structural point" };
+                    }
+                    return { main: "Structural miss", sub: "Breaks prime" };
+                }
+                if (dLongestPrime >= 2 && initialFeat.longestPrime >= 2) {
+                    return { main: "Structural miss", sub: "Missed prime consolidation" };
+                }
+                if (losesGoldenPoint && eqDiff <= -0.040 && gamePhase !== "race") {
+                    return { main: "Structural miss", sub: "Loss of structural point" };
+                }
+                if (losesAnchor && !(bestFeat.backCheckers > testFeat.backCheckers)) {
+                    return { main: "Structural miss", sub: "Failed escape / Loss of anchor" };
+                }
+                if (losesAnchor && bestFeat.backCheckers > testFeat.backCheckers) {
+                    return { main: "Structural miss", sub: "Missed prime consolidation" };
+                }
+                if (missesAnchor) {
+                    return { main: "Structural miss", sub: "Missed anchor opportunity" };
+                }
+                if (dPrimes > 0 && testFeat.hitsDealt === 0) {
+                    if (dPrimesVsInit > 0 && eqDiff <= -0.060 && gamePhase !== "race") {
+                        return { main: "Structural miss", sub: "Loss of structural point" };
+                    }
+                    return { main: "Structural miss", sub: "Missed prime consolidation" };
+                }
+                if ((dHomePoints >= 1 || dConsol >= 1) && testFeat.hitsDealt > 0 && bestFeat.hitsDealt === 0) {
+                    if ((dConsolVsInit > 0 || dHomePointsVsInit > 0)
+                        && testFeat.consolidation < bestFeat.consolidation
+                        && eqDiff <= -0.060
+                        && gamePhase !== "race") {
+                        return { main: "Structural miss", sub: "Loss of structural point" };
+                    }
+                    return { main: "Structural miss", sub: "Missed point consolidation" };
+                }
+                if (dPrimes > 0 && testFeat.hitsDealt > 0) {
+                    if (incompleteAttack) {
+                        return { main: "Missed attacking opportunity", sub: "Suboptimal hit / Incomplete attack" };
+                    }
+                    if (bestFeat.hitsDealt === 0) {
+                        if (testFeat.longestPrime < initialFeat.longestPrime) {
+                            return { main: "Structural miss", sub: "Breaks prime" };
+                        }
+                        return { main: "Structural miss", sub: "Missed prime consolidation" };
+                    }
+                    return { main: "Missed attacking opportunity", sub: "Suboptimal hit / Wrong target" };
+                }
+                if (dHomePoints >= 1 || dConsol >= 1) {
+                    if ((dConsolVsInit > 0 || dHomePointsVsInit > 0)
+                        && testFeat.consolidation < bestFeat.consolidation
+                        && eqDiff <= -0.060
+                        && gamePhase !== "race") {
+                        return { main: "Structural miss", sub: "Loss of structural point" };
+                    }
+                    return { main: "Structural miss", sub: "Missed point consolidation" };
+                }
+                if (eqDiff <= -0.060 && gamePhase !== "race") {
+                    return { main: "Structural miss", sub: "Loss of structural point" };
+                }
+                return { main: "Structural miss", sub: "Missed point consolidation" };
+
+            case "race":
+                return {
+                    main: "Racing inefficiency",
+                    sub: relativePip > 0.10 ? "Significant pip loss" : "Non-optimal pip gain"
+                };
+
+            case "timing":
+                return { main: "Structural miss", sub: "Loss of timing" };
+
+            case "passive":
+            default:
+                if (bestFeat.hitsDealt > 0 && testFeat.hitsDealt === 0 && dHitsDealt > 0) {
+                    return {
+                        main: "Missed attacking opportunity",
+                        sub: (dHitsDealt > 1 || IS_BLUNDER) ? "Missed obvious hit" : "Missed tactical hit"
+                    };
+                }
+                if (testFeat.hitsDealt > 0 && bestFeat.hitsDealt === 0) {
+                    return { main: "Missed attacking opportunity", sub: "Suboptimal hit / Wrong target" };
+                }
+                if (dBack > 0 && dPrimes === 0 && dExposed === 0 && eqDiff < -0.08
+                    && initialFeat.backCheckers > 0
+                    && bestFeat.backCheckers < initialFeat.backCheckers) {
+                    return { main: "Passive error", sub: "Loss of containment" };
+                }
+                if (IS_BLUNDER && dPip > totalPip * 0.08) {
+                    return { main: "Passive error", sub: "Major strategic error" };
+                }
+                if (testDestroys && testFeat.consolidation < bestFeat.consolidation && eqDiff <= -0.060) {
+                    return { main: "Structural miss", sub: "Loss of structural point" };
+                }
+                if (IS_BLUNDER && dConsol >= 1) {
+                    return { main: "Structural miss", sub: "Loss of structural point" };
+                }
+                if ((dPrimesVsInit > 0 || dConsolVsInit > 0)
+                    && testFeat.consolidation < bestFeat.consolidation
+                    && eqDiff <= -0.060) {
+                    return { main: "Structural miss", sub: "Loss of structural point" };
+                }
+                if (dPrimes >= 1 || dConsol >= 2) {
+                    return { main: "Structural miss", sub: "Loss of structural point" };
+                }
+                if (dPip > 0 || dConsol > 0 || dHomePoints > 0) {
+                    return { main: "Structural miss", sub: "Missed point consolidation" };
+                }
+                if (testFeat.backCheckers < initialFeat.backCheckers && eqDiff > -0.200) {
+                    return { main: "Structural miss", sub: "Missed point consolidation" };
+                }
+                if (dConsol < 0 || testFeat.homePoints > bestFeat.homePoints) {
+                    return { main: "Structural miss", sub: "Missed point consolidation" };
+                }
+                if (testFeat.pip < initialFeat.pip && eqDiff > -0.200) {
+                    return { main: "Structural miss", sub: "Missed point consolidation" };
+                }
+                if (eqDiff <= -0.100) {
+                    return { main: "Structural miss", sub: "Missed point consolidation" };
+                }
+                if (IS_BLUNDER) {
+                    return { main: "Structural miss", sub: "Loss of structural point" };
+                }
+                return { main: "Passive error", sub: "Gives up initiative / Overly cautious" };
+        }
+    })();
+
+    result.scores = scores;
+    return result;
+}
+
+function analyzeHints(copy, hintText, player = "X", userMoveStr = null, matchID = null) {
+
+    const initialState = parseBoard(copy);
+    if (!initialState) {
+        return [];
+    }
+    const initialFeat = extractFeatures(initialState, player);
+
+    const regex = /^\s*\d+\.\s+Cubeful\s+\d+-ply\s+\*?\s*(.*?)\s+Eq\.\s*:\s*([+-]?[\d.]+)(?:\s*\(\s*([+-]?[\d.]+)\s*\))?/gm;
+    const hints = [];
+    let m;
+    while ((m = regex.exec(hintText)) !== null) {
+        const moves  = m[1].trim().split(/\s+/);
+        const eqAbs  = parseFloat(m[2]);
+        const eqDiff = m[3] !== undefined ? parseFloat(m[3]) : 0;
+        hints.push({ moves, eqDiff, eqAbs });
+    }
+    if (hints.length === 0) return [];
+
+    const bestEq    = hints[0].eqAbs || 0;
+    const bestState = simulateMoves(initialState, hints[0].moves, player);
+    const bestFeat  = extractFeatures(bestState, player);
+    const gammonRegex = /^\s*1\.\s+Cubeful.*?(?:\r?\n)([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+-\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/m;
+    const gm = gammonRegex.exec(hintText);
+    const bestGammons = gm ? { winG: parseFloat(gm[2]), loseG: parseFloat(gm[5]) } : null;
+    const oppPlayer = player === "X" ? "O" : "X";
+    const oppFeat = extractFeatures(initialState, oppPlayer);
+    const pipGap = initialFeat.pip - oppFeat.pip;
+    const actualPhase = determinePhase(initialState, player, pipGap, bestGammons);
+
+    const scoreLabels = {
+        attack:    "Missed attacking opportunity",
+        safety:    "Safety error",
+        structure: "Structural miss",
+        race:      "Racing inefficiency",
+        timing:    "Structural miss"
+    };
+
+    function computeSecondaryLabel(cl, eqDiffValue) {
         const sortedScores = Object.entries(cl.scores || {})
             .filter(([key]) => key !== "passive")
             .sort((a, b) => b[1] - a[1]);
+
         const primary   = sortedScores[0];
         const secondary = sortedScores[1];
-        const hasOverlap = primary && secondary 
-            && primary[1] > 0 
-            && secondary[1] >= primary[1] * 0.775;
-        const secondaryLabel = hasOverlap ? scoreLabels[secondary[0]] : null;
+
+        const isSignificant = typeof eqDiffValue === "number" && eqDiffValue <= -0.150;
+        const overlapThreshold = isSignificant ? 0.55 : 0.85;
+
+        const hasOverlap = primary && secondary &&
+            primary[1] > 0 &&
+            secondary[1] >= primary[1] * overlapThreshold &&
+            scoreLabels[secondary[0]] !== cl.main;
+
+        return hasOverlap ? scoreLabels[secondary[0]] : null;
+    }
+
+    const BEST_MOVE_REASON_MAP = {
+        "Breaks prime":                       "Preserves prime structure",
+        "Loss of structural point":           "Preserves key structure",
+        "Missed prime consolidation":         "Builds the prime",
+        "Missed point consolidation":         "Builds the key point",
+        "Missed anchor opportunity":          "Secures the anchor",
+        "Failed escape / Loss of anchor":     "Escapes safely",
+        "Vulnerable to hit":                  "Plays it safe",
+        "Unnecessary blot":                   "Avoids unnecessary risk",
+        "Missed obvious hit":                 "Seizes the attack",
+        "Missed tactical hit":                "Seizes the attack",
+        "Suboptimal hit / Wrong target":      "Finds the right target",
+        "Suboptimal hit / Incomplete attack": "Completes the attack",
+        "Significant pip loss":               "Maximizes racing efficiency",
+        "Non-optimal pip gain":               "Maximizes racing efficiency",
+        "Inefficient bearing off":            "Optimal bear-off",
+        "Loss of containment":                "Maintains containment",
+        "Loss of timing":                     "Preserves timing"
+    };
+    const MAIN_CONSENSUS_THRESHOLD = 0.60;
+    const MIN_ALTERNATIVES = 3;
+    const TOO_FEW_ALTERNATIVES_REASON = "Too few alternatives to draw a clear lesson from";
+    const NO_CONSENSUS_REASON = "No single dominant reason — just the best overall balance";
+    const SOLID_CHOICE_REASON = "Solid all-round choice";
+
+    const CONSTRUCTION_LABELS = {
+        "Builds the prime":   (initialFeat, bestFeat) => bestFeat.longestPrime > initialFeat.longestPrime && bestFeat.longestPrime >= 3,
+        "Builds the key point": (initialFeat, bestFeat) => bestFeat.consolidation > initialFeat.consolidation,
+        "Secures the anchor": (initialFeat, bestFeat) => bestFeat.anchors > initialFeat.anchors
+    };
+
+    const ATTACK_LABELS = {
+        "Seizes the attack":      (initialFeat, bestFeat) => bestFeat.hitsDealt > 0,
+        "Finds the right target": (initialFeat, bestFeat) => bestFeat.hitsDealt > 0,
+        "Completes the attack":   (initialFeat, bestFeat) => bestFeat.hitsDealt > 0
+    };
+    const SAFETY_LABELS = {
+        "Plays it safe": (initialFeat, bestFeat) =>
+            initialFeat.exposedBlots > 0 && bestFeat.exposedBlots < initialFeat.exposedBlots,
+        "Avoids unnecessary risk": (initialFeat, bestFeat) =>
+            bestFeat.blots <= initialFeat.blots
+    };
+
+    const PRESERVATION_LABELS = {
+        "Preserves prime structure": (initialFeat, bestFeat) =>
+            initialFeat.longestPrime >= 3 && bestFeat.longestPrime >= initialFeat.longestPrime &&
+            bestFeat.exposedBlots <= initialFeat.exposedBlots,
+        "Preserves key structure": (initialFeat, bestFeat) =>
+            initialFeat.consolidation >= 2 && bestFeat.consolidation >= initialFeat.consolidation &&
+            bestFeat.exposedBlots <= initialFeat.exposedBlots,
+        "Maintains containment": (initialFeat, bestFeat) =>
+            (bestFeat.backCheckers <= initialFeat.backCheckers || initialFeat.longestPrime >= 3) &&
+            bestFeat.exposedBlots <= initialFeat.exposedBlots,
+        "Preserves timing": (initialFeat, bestFeat) =>
+            bestFeat.exposedBlots <= initialFeat.exposedBlots
+    };
+
+    function computeSalientFacts(initFeat, bFeat) {
+        const facts = [];
+        if (!initFeat.goldenPointHeld && bFeat.goldenPointHeld) {
+            facts.push(["Builds the key point", 9.2]);
+        }
+        if (bFeat.longestPrime > initFeat.longestPrime && bFeat.longestPrime >= 3) {
+            const primeDelta = bFeat.longestPrime - initFeat.longestPrime;
+            facts.push(["Builds the prime", 8 + bFeat.longestPrime + primeDelta]);
+        }
+        if (bFeat.hitsDealt > (initFeat.hitsDealt || 0)) {
+            facts.push(["Seizes the attack", 9.5 + bFeat.hitsDealt]);
+        }
+        if (bFeat.anchors > initFeat.anchors) {
+            facts.push(["Secures the anchor", 9]);
+        }
+        const dExposed = initFeat.exposedBlots - bFeat.exposedBlots;
+        if (dExposed >= 1 && initFeat.exposedBlots > 0 && bFeat.exposedBlots <= 1) {
+            facts.push(["Plays it safe", 6 + dExposed]);
+        }
+
+        if (facts.length === 0) return { primary: null, secondary: null };
+        facts.sort((a, b) => b[1] - a[1]);
+        let secondary = (facts.length > 1 && facts[1][0] !== facts[0][0]) ? facts[1][0] : null;
+
+        const isConstructionPrimary = facts[0][0] === "Builds the prime" || facts[0][0] === "Builds the key point";
+        if (isConstructionPrimary && bFeat.exposedBlots >= 2 && !secondary) {
+        }
+        return { primary: facts[0][0] };
+    }
+
+    function applyRiskDisclosure(result, initFeat, bFeat) {
+        if (result.secondary) return result;
+        if (bFeat.exposedBlots >= 2 && bFeat.exposedBlots > initFeat.exposedBlots) {
+            return { primary: result.primary, secondary: null };
+        }
+        if ((result.primary === "Builds the prime" || result.primary === "Builds the key point")
+            && (initFeat.consolidation - bFeat.consolidation) >= 2) {
+            return { primary: result.primary, secondary: "Loss of structural point" };
+        }
+        return result;
+    }
+
+    function deduceBestMoveReason(altClassifications, initFeat, bFeat) {
+        const positiveFact = computeSalientFacts(initFeat, bFeat);
+        if (positiveFact.primary) return applyRiskDisclosure(positiveFact, initFeat, bFeat);
+
+        const valid = altClassifications.filter(cl => cl && cl.main && cl.main !== "Best move");
+        if (valid.length < MIN_ALTERNATIVES) {
+            return applyRiskDisclosure({ primary: TOO_FEW_ALTERNATIVES_REASON, secondary: null }, initFeat, bFeat);
+        }
+
+        const mainCounts = {};
+        valid.forEach(cl => { mainCounts[cl.main] = (mainCounts[cl.main] || 0) + 1; });
+        const sortedMain = Object.entries(mainCounts).sort((a, b) => b[1] - a[1]);
+        const [dominantMain, dominantMainCount] = sortedMain[0];
+        if (dominantMainCount / valid.length < MAIN_CONSENSUS_THRESHOLD) {
+            return applyRiskDisclosure({ primary: NO_CONSENSUS_REASON, secondary: null }, initFeat, bFeat);
+        }
+
+        const subsInMain = valid.filter(cl => cl.main === dominantMain).map(cl => cl.sub);
+        const subCounts = {};
+        subsInMain.forEach(s => { subCounts[s] = (subCounts[s] || 0) + 1; });
+        const dominantSub = Object.entries(subCounts).sort((a, b) => b[1] - a[1])[0][0];
+
+        const reason = BEST_MOVE_REASON_MAP[dominantSub] || NO_CONSENSUS_REASON;
+
+        const checkFn = CONSTRUCTION_LABELS[reason] || PRESERVATION_LABELS[reason] || ATTACK_LABELS[reason] || SAFETY_LABELS[reason];
+        if (checkFn && !checkFn(initFeat, bFeat)) {
+            return applyRiskDisclosure({ primary: SOLID_CHOICE_REASON, secondary: null }, initFeat, bFeat);
+        }
+
+        return applyRiskDisclosure({ primary: reason, secondary: null }, initFeat, bFeat);
+    }
+
+    const altClassifications = [];
+    const results = hints.map((h, i) => {
+        if (i === 0) return null;
+
+        const testState = simulateMoves(initialState, h.moves, player);
+        const testFeat  = extractFeatures(testState, player);
+        const cl = classifyMove(initialFeat, bestFeat, testFeat, h.eqDiff, actualPhase, bestEq);
+        altClassifications.push(cl);
+
+        const secondaryLabel = computeSecondaryLabel(cl, h.eqDiff);
+
         return { hintIndex: i + 1, main: cl.main, sub: cl.sub, eq: h.eqDiff, secondaryLabel };
     });
+    const bestReason = deduceBestMoveReason(altClassifications, initialFeat, bestFeat);
+    results[0] = { hintIndex: 1, main: "Best move", sub: bestReason.primary, eq: 0, secondaryLabel: bestReason.secondary };
+
     if (userMoveStr) {
         const cleanUser = userMoveStr.trim().split(/\s+/);
-        const exists = hints.find(h => h.moves.join(" ") === cleanUser.join(" "));
+        const exists    = hints.find(h => h.moves.join(" ") === cleanUser.join(" "));
         if (!exists) {
+            const eqLoss = (typeof window.lastEqLoss === 'number' && isFinite(window.lastEqLoss))
+                ? window.lastEqLoss : 0;
+
             const userState = simulateMoves(initialState, cleanUser, player);
             const userFeat  = extractFeatures(userState, player);
-            const cl = classifyMove(initialFeat, bestFeat, userFeat, window.lastEqLoss, actualPhase);
-            const sortedScores = Object.entries(cl.scores || {})
-                .filter(([key]) => key !== "passive")
-                .sort((a, b) => b[1] - a[1]);
-            const primary   = sortedScores[0];
-            const secondary = sortedScores[1];
-            const hasOverlap = primary && secondary 
-                && primary[1] > 0 
-                && secondary[1] >= primary[1] * 0.775;
-            const secondaryLabel = hasOverlap ? scoreLabels[secondary[0]] : null;
-            results.push({ hintIndex: "other", main: cl.main, sub: cl.sub, eq: "N/A (Unlisted)", secondaryLabel });
+            const cl = classifyMove(initialFeat, bestFeat, userFeat, eqLoss, actualPhase, bestEq);
+
+            const secondaryLabel = computeSecondaryLabel(cl, eqLoss);
+
+            results.push({
+                hintIndex: "other",
+                main: cl.main,
+                sub: cl.sub,
+                eq: "N/A (Unlisted)",
+                secondaryLabel
+            });
         }
     }
+
     return results;
 }
+
 
 // **********************
 // Classification Cube
 // **********************
 function classifyCubeMove(action, equityLoss, what, matchLength) {
-    const IS_MINOR   = equityLoss >= -0.030;
-    const IS_BLUNDER = equityLoss <= -0.120;
-    const IS_SEVERE  = equityLoss <= -0.050;
+    if (typeof equityLoss !== 'number' || !isFinite(equityLoss)) {
+        equityLoss = 0;
+    }
+
+    const IS_MINOR  = equityLoss >= -0.030;
+    const IS_SEVERE = equityLoss <= -0.050;
     const isMatchPlay = (matchLength > 0);
     const isDND = (what === "double/no double");
     const isTP  = (what === "take/pass");
-    if (IS_MINOR) {
+
+    const IS_BLUNDER = isMatchPlay ? equityLoss <= -0.150 : equityLoss <= -0.100;
+
+    const isCrawford = window.isCrawford || false;
+    if (isCrawford && isDND && action === "double") {
+        return { main: "Match score error", sub: "Crawford rule misapplication" };
+    }
+
+    const extractCubeEq = (output, label) => {
+        if (!output) return null;
+        const lines = output.split('\n');
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (/^[1-3]\./.test(trimmed) && trimmed.includes(label)) {
+                const after = trimmed.split(label)[1] || "";
+                const m = after.match(/([+-]\d+\.\d{3})/);
+                if (m) return parseFloat(m[1]);
+            }
+        }
+        return null;
+    };
+
+    let myAwayEarly = 99, gnuAwayEarly = 99;
+    const isMatchPlayEarly = (matchLength > 0);
+    if (isMatchPlayEarly) {
+        const gnuScoreE = (typeof window.gnubgScore === 'number') ? window.gnubgScore : 0;
+        const myScoreE  = (typeof window.somebodyScore === 'number') ? window.somebodyScore : 0;
+        myAwayEarly  = matchLength - myScoreE;
+        gnuAwayEarly = matchLength - gnuScoreE;
+    }
+    const isMatchScoreCase = isDND && isMatchPlayEarly && (
+        (myAwayEarly === 1 && action === "double") ||
+        (gnuAwayEarly === 1 && myAwayEarly > 1 && action === "nodouble") ||
+        (myAwayEarly === 2 && action === "double")
+    );
+
+    if (!isMatchScoreCase && isDND && action === "nodouble" && !(window.lastCubeHintOutput && window.lastCubeHintOutput.includes("Too good"))) {
+        const dpEqEarly = extractCubeEq(window.lastCubeHintOutput, "Double, pass");
+        const ndEqEarly = extractCubeEq(window.lastCubeHintOutput, "No double");
+        if (dpEqEarly !== null && ndEqEarly !== null && (dpEqEarly - ndEqEarly) >= 0.040) {
+            return { main: "Double window error", sub: "Missed double / Loss of market" };
+        }
+    }
+
+    if (!isMatchScoreCase && isDND && action === "double" && !(window.lastCubeHintOutput && window.lastCubeHintOutput.includes("Too good"))) {
+        const dpEqEarly2 = extractCubeEq(window.lastCubeHintOutput, "Double, pass");
+        const ndEqEarly2 = extractCubeEq(window.lastCubeHintOutput, "No double");
+        if (dpEqEarly2 !== null && ndEqEarly2 !== null && (dpEqEarly2 - ndEqEarly2) >= 0.040) {
+            return { main: "Double window error", sub: "Premature double" };
+        }
+    }
+
+    const properActionIsDouble = window.lastCubeHintOutput
+        && /Proper cube action:\s*Double/i.test(window.lastCubeHintOutput);
+    const bypassMinorForNoDouble = isDND && action === "nodouble" && properActionIsDouble
+        && !isMatchScoreCase
+        && !(window.lastCubeHintOutput && window.lastCubeHintOutput.includes("Too good"));
+
+    const isTooGoodHint = window.lastCubeHintOutput && window.lastCubeHintOutput.includes("Too good");
+    const bypassMinorForTooGoodDouble = isDND && action === "double" && isTooGoodHint && !isMatchScoreCase;
+
+    if (IS_MINOR && !isMatchScoreCase && !bypassMinorForNoDouble && !bypassMinorForTooGoodDouble && !isTP) {
         if (Math.abs(equityLoss) <= 0.010) {
             return { main: "Minor cube optimization", sub: "Borderline decision" };
         }
         return { main: "Minor cube optimization", sub: "Slight timing issue" };
     }
+
     let myAway = 99, gnuAway = 99;
     if (isMatchPlay) {
-        const gnuScore = window.gnubgScore !== undefined ? window.gnubgScore : 0;
-        const myScore  = window.somebodyScore !== undefined ? window.somebodyScore : 0;
+        const gnuScore = (typeof window.gnubgScore === 'number') ? window.gnubgScore : 0;
+        const myScore  = (typeof window.somebodyScore === 'number') ? window.somebodyScore : 0;
         myAway  = matchLength - myScore;
         gnuAway = matchLength - gnuScore;
     }
+
     if (isDND) {
-        if (isMatchPlay && IS_SEVERE) {
+        if (isMatchPlay) {
             if (myAway === 1 && action === "double") {
                 return { main: "Match score error", sub: "Dead Cube misread" };
             }
@@ -5458,14 +6566,39 @@ function classifyCubeMove(action, equityLoss, what, matchLength) {
                 return { main: "Match score error", sub: "Gammon-Go tactical misread" };
             }
         }
+
         if (action === "double") {
             if (window.lastCubeHintOutput && window.lastCubeHintOutput.includes("Too good")) {
-                return { main: "Double window error", sub: "Missed too good" };
+                return { main: "Double window error", sub: "Doubled into too good position" };
             }
             return { main: "Double window error", sub: "Premature double" };
+
         } else if (action === "nodouble") {
             if (window.lastCubeHintOutput && window.lastCubeHintOutput.includes("Too good")) {
                 return { main: "Double window error", sub: "Missed too good" };
+            }
+            const extractEq = (output, label) => {
+                if (!output) return null;
+                const lines = output.split('\n');
+                for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (/^[1-3]\./.test(trimmed) && trimmed.includes(label)) {
+                        const after = trimmed.split(label)[1] || "";
+                        const m = after.match(/([+-]\d+\.\d{3})/);
+                        if (m) return parseFloat(m[1]);
+                    }
+                }
+                return null;
+            };
+            const dpEq = extractEq(window.lastCubeHintOutput, "Double, pass");
+            const ndEq = extractEq(window.lastCubeHintOutput, "No double");
+            const marketGap = (dpEq !== null && ndEq !== null) ? (dpEq - ndEq) : null;
+
+            if (marketGap !== null) {
+                if (marketGap >= 0.040) {
+                    return { main: "Double window error", sub: "Missed double / Loss of market" };
+                }
+                return { main: "Double window error", sub: "Late double" };
             }
             if (equityLoss > -0.080) {
                 return { main: "Double window error", sub: "Late double" };
@@ -5473,8 +6606,9 @@ function classifyCubeMove(action, equityLoss, what, matchLength) {
             return { main: "Double window error", sub: "Missed double / Loss of market" };
         }
     }
+
     if (isTP) {
-        if (isMatchPlay && IS_SEVERE) {
+        if (isMatchPlay) {
             if (gnuAway === 2 && action === "take") {
                 return { main: "Match score error", sub: "Gammon-Save defensive misread" };
             }
@@ -5482,11 +6616,13 @@ function classifyCubeMove(action, equityLoss, what, matchLength) {
                 return { main: "Match score error", sub: "Wrong match point take/pass adjustment" };
             }
         }
+
         const extractGammonProb = (output) => {
             if (!output) return 0;
-            const match = output.match(/(\d\.\d{3})\s+(\d\.\d{3})\s+\d\.\d{3}\s+-\s+\d\.\d{3}\s+\d\.\d{3}/);
+            const match = output.match(/(\d+\.\d+)\s+(\d+\.\d+)\s+\d+\.\d+\s+-/);
             return match ? parseFloat(match[2]) : 0;
         };
+
         if (action === "take") {
             const gammonProb = extractGammonProb(window.lastCubeHintOutput);
             if (gammonProb > 0.25) {
@@ -5501,10 +6637,93 @@ function classifyCubeMove(action, equityLoss, what, matchLength) {
             return { main: "Take/Pass error", sub: "Too cautious pass" };
         }
     }
+
     if (IS_BLUNDER) {
         return { main: "Evaluation error", sub: "Wrong volatility read" };
     }
     return { main: "Evaluation error", sub: "Position overestimated" };
+}
+
+const CUBE_REASON_MAP = {
+    "Premature double":                          "Waits for the right moment",
+    "Missed double / Loss of market":            "Seizes the market window",
+    "Late double":                                "Doubles at the right time",
+    "Missed too good":                            "Doubles before it's too good",
+    "Doubled into too good position":             "Holds the cube to play for more",
+    "Dead Cube misread":                          "Reads the match score correctly",
+    "Post-Crawford missed mandatory double":      "Applies the post-Crawford rule correctly",
+    "Crawford rule misapplication":               "Respects the Crawford rule",
+    "Gammon-Go tactical misread":                 "Reads the gammon-go situation correctly",
+    "Gammon-Save defensive misread":              "Plays the gammon-save correctly",
+    "Wrong match point take/pass adjustment":     "Adjusts correctly for the match score",
+    "Too bold take":                              "Takes only when justified",
+    "Too cautious pass":                          "Takes the calculated risk",
+    "Gammon fear":                                "Doesn't overweight gammon risk",
+    "Wrong gammon evaluation":                    "Evaluates gammon chances correctly"
+};
+const CUBE_NO_REASON = "No clear-cut reason — just the soundest decision";
+
+function deduceBestCubeReason(action, what, matchLength, hintOutput, gnubgScoreParam, somebodyScoreParam) {
+    if (!hintOutput) return CUBE_NO_REASON;
+
+    const extractEq = (output, label) => {
+        const lines = output.split('\n');
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (/^[1-3]\./.test(trimmed) && trimmed.includes(label)) {
+                const after = trimmed.split(label)[1] || "";
+                const m = after.match(/([+-]\d+\.\d{3})/);
+                if (m) return parseFloat(m[1]);
+            }
+        }
+        return null;
+    };
+
+    let opposedAction, opposedEqLoss;
+    if (what === "double/no double") {
+        opposedAction = (action === "double") ? "nodouble" : "double";
+        const lines = hintOutput.split('\n').filter(l => /^[1-3]\./.test(l.trim()));
+        const bestLine = lines[0] || "";
+        const bestEqMatch = bestLine.match(/([+-]\d+\.\d{3})/);
+        const bestEq = bestEqMatch ? parseFloat(bestEqMatch[1]) : null;
+        const opposedLabelReal = (action === "double") ? "No double" : "Double, take";
+        const opposedEq = extractEq(hintOutput, opposedLabelReal);
+        opposedEqLoss = (bestEq !== null && opposedEq !== null) ? (opposedEq - bestEq) : null;
+    } else if (what === "take/pass") {
+        opposedAction = (action === "take") ? "pass" : "take";
+        const takeLine = hintOutput.split('\n').find(l => l.includes("Double, take")) || "";
+        const takeMatch = takeLine.match(/[+-]\d\.\d{3}/);
+        const userTakeEq = takeMatch ? parseFloat(takeMatch[0]) * -1 : null;
+        const userPassEq = -1.000;
+        if (userTakeEq === null) {
+            opposedEqLoss = null;
+        } else if (opposedAction === "take") {
+            opposedEqLoss = (userTakeEq >= userPassEq) ? 0 : (userTakeEq - userPassEq);
+        } else {
+            opposedEqLoss = (userPassEq >= userTakeEq) ? 0 : (userPassEq - userTakeEq);
+        }
+    } else {
+        return CUBE_NO_REASON;
+    }
+
+    if (opposedEqLoss === null || !isFinite(opposedEqLoss)) return CUBE_NO_REASON;
+
+    const previousHintOutput = window.lastCubeHintOutput;
+    const previousGnubgScore = window.gnubgScore;
+    const previousSomebodyScore = window.somebodyScore;
+    window.lastCubeHintOutput = hintOutput;
+    if (typeof gnubgScoreParam === 'number') window.gnubgScore = gnubgScoreParam;
+    if (typeof somebodyScoreParam === 'number') window.somebodyScore = somebodyScoreParam;
+    const opposedClass = classifyCubeMove(opposedAction, opposedEqLoss, what, matchLength);
+    window.lastCubeHintOutput = previousHintOutput;
+    window.gnubgScore = previousGnubgScore;
+    window.somebodyScore = previousSomebodyScore;
+
+    if (!opposedClass || opposedClass.main === "Minor cube optimization" || opposedClass.main === "Evaluation error") {
+        return CUBE_NO_REASON;
+    }
+
+    return CUBE_REASON_MAP[opposedClass.sub] || CUBE_NO_REASON;
 }
 
 // *************
@@ -5526,9 +6745,12 @@ function handleCubeClick(event) {
         try {
             const cubeClass = classifyCubeMove(action, CubeEquityLost, what, window.currentMatchLength);
             if (cubeClass) {
-                window.lastCubeClassification = { main: cubeClass.main, sub: cubeClass.sub };
+                window.lastCubeClassification = {
+                    main: cubeClass.main,
+                    sub: cubeClass.sub
+                };
             }
-        } catch(e) {
+        } catch (e) {
             window.lastCubeClassification = null;
         }
     }
@@ -5549,74 +6771,141 @@ function handleCubeClick(event) {
         let stats;
         try {
             stats = JSON.parse(localStorage.getItem(STATS_KEY)) || getInitialStats();
-        } catch (e) { stats = getInitialStats(); }
+        } catch (e) {
+            stats = getInitialStats();
+        }
         stats.cubeBlunderLogs = stats.cubeBlunderLogs.filter(log => {
             return !log.includes(currentReplayData.posId.trim());
         });
-		window.positionMatch = currentReplayData.matchId;
-		window.positionID = currentReplayData.posId;
+        window.positionMatch = currentReplayData.matchId;
+        window.positionID = currentReplayData.posId;
         if (isStillBlunder) {
-			try {
-				localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-			} catch (e) { }
-            IsItCube = 1; 
+            try {
+                localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+            } catch (e) {}
+            IsItCube = 1;
             updateBlunders(currentReplayData.tries + 1);
-			mbtAlert(AlertRetryAgain, 0);
+            mbtAlert(AlertRetryAgain, 0);
         } else {
-		try {
-			localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-		} catch (e) { }
-          mbtAlert(AlertNoRetry, 0);
+            try {
+                localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+            } catch (e) {}
+            mbtAlert(AlertNoRetry, 0);
         }
         currentReplayData = null;
         displayBlunders();
         updateBlunderBadge();
     }
     if (result === "0") {
-        cube_anwserSpan.innerHTML = TextTurnCubeCorrect;
+        if (showclassboard) {
+            const wordingMapCubeSub = {
+                "Borderline decision": AnalCubeSub1,
+                "Slight timing issue": AnalCubeSub2,
+                "Dead Cube misread": AnalCubeSub3,
+                "Post-Crawford missed mandatory double": AnalCubeSub4,
+                "Gammon-Go tactical misread": AnalCubeSub5,
+                "Gammon-Save defensive misread": AnalCubeSub6,
+                "Wrong match point take/pass adjustment": AnalCubeSub7,
+                "Missed too good": AnalCubeSub8,
+                "Premature double": AnalCubeSub9,
+                "Late double": AnalCubeSub10,
+                "Missed double / Loss of market": AnalCubeSub11,
+                "Wrong gammon evaluation": AnalCubeSub12,
+                "Too bold take": AnalCubeSub13,
+                "Gammon fear": AnalCubeSub14,
+                "Too cautious pass": AnalCubeSub15,
+                "Doubled into too good position": AnalCubeSub16,
+                "Crawford rule misapplication": AnalCubeSub17,
+                "Waits for the right moment": AnalCubeSub18,
+                "Seizes the market window": AnalCubeSub19,
+                "Doubles at the right time": AnalCubeSub20,
+                "Doubles before it's too good": AnalCubeSub21,
+                "Holds the cube to play for more": AnalCubeSub22,
+                "Reads the match score correctly": AnalCubeSub23,
+                "Applies the post-Crawford rule correctly": AnalCubeSub24,
+                "Respects the Crawford rule": AnalCubeSub25,
+                "Reads the gammon-go situation correctly": AnalCubeSub26,
+                "Plays the gammon-save correctly": AnalCubeSub27,
+                "Adjusts correctly for the match score": AnalCubeSub28,
+                "Takes only when justified": AnalCubeSub29,
+                "Takes the calculated risk": AnalCubeSub30,
+                "Doesn't overweight gammon risk": AnalCubeSub31,
+                "Evaluates gammon chances correctly": AnalCubeSub32,
+                "No clear-cut reason — just the soundest decision": AnalCubeSub33
+            };
+            let bestReason = "";
+            try {
+                bestReason = deduceBestCubeReason(action, what, window.currentMatchLength, window.lastCubeHintOutput, window.gnubgScore, window.somebodyScore);
+            } catch (e) {
+                bestReason = "";
+            }
+            const reasonLabel = wordingMapCubeSub[bestReason] || bestReason;
+            cube_anwserSpan.innerHTML = TextTurnCubeCorrect +
+                (reasonLabel ? "<br/><span style=\"font-size:0.85em;opacity:0.75;\">" + reasonLabel + "</span>" : "");
+        } else {
+            cube_anwserSpan.innerHTML = TextTurnCubeCorrect;
+        }
     } else {
         try {
             const cubeClass = classifyCubeMove(action, CubeEquityLost, what, window.currentMatchLength);
             if (cubeClass) {
                 const wordingMapCubeMain = {
-                    "Minor cube optimization":  AnalCubeCat1,
-                    "Double window error":       AnalCubeCat2,
-                    "Take/Pass error":           AnalCubeCat3,
-                    "Evaluation error":          AnalCubeCat4,
-                    "Match score error":         AnalCubeCat5
+                    "Minor cube optimization": AnalCubeCat1,
+                    "Double window error": AnalCubeCat2,
+                    "Take/Pass error": AnalCubeCat3,
+                    "Evaluation error": AnalCubeCat4,
+                    "Match score error": AnalCubeCat5
                 };
                 const wordingMapCubeSub = {
-                    "Borderline decision":                     AnalCubeSub1,
-                    "Slight timing issue":                     AnalCubeSub2,
-                    "Dead Cube misread":                        AnalCubeSub3,
-                    "Post-Crawford missed mandatory double":          AnalCubeSub4,
-                    "Gammon-Go tactical misread":                         AnalCubeSub5,
-                    "Gammon-Save defensive misread":                         AnalCubeSub6,
-                    "Wrong match point take/pass adjustment":                 AnalCubeSub7,
-                    "Missed too good":                           AnalCubeSub8,
-                    "Premature double":                       AnalCubeSub9,
-                    "Late double":            AnalCubeSub10,
-                    "Missed double / Loss of market":                 AnalCubeSub11,
-                    "Wrong gammon evaluation":                   AnalCubeSub12,
-                    "Too bold take":                  AnalCubeSub13,
-                    "Gammon fear":                 AnalCubeSub14,
-                    "Too cautious pass":                  AnalCubeSub15
+                    "Borderline decision": AnalCubeSub1,
+                    "Slight timing issue": AnalCubeSub2,
+                    "Dead Cube misread": AnalCubeSub3,
+                    "Post-Crawford missed mandatory double": AnalCubeSub4,
+                    "Gammon-Go tactical misread": AnalCubeSub5,
+                    "Gammon-Save defensive misread": AnalCubeSub6,
+                    "Wrong match point take/pass adjustment": AnalCubeSub7,
+                    "Missed too good": AnalCubeSub8,
+                    "Premature double": AnalCubeSub9,
+                    "Late double": AnalCubeSub10,
+                    "Missed double / Loss of market": AnalCubeSub11,
+                    "Wrong gammon evaluation": AnalCubeSub12,
+                    "Too bold take": AnalCubeSub13,
+                    "Gammon fear": AnalCubeSub14,
+                    "Too cautious pass": AnalCubeSub15,
+                    "Doubled into too good position": AnalCubeSub16,
+                    "Crawford rule misapplication": AnalCubeSub17,
+                    "Waits for the right moment": AnalCubeSub18,
+                    "Seizes the market window": AnalCubeSub19,
+                    "Doubles at the right time": AnalCubeSub20,
+                    "Doubles before it's too good": AnalCubeSub21,
+                    "Holds the cube to play for more": AnalCubeSub22,
+                    "Reads the match score correctly": AnalCubeSub23,
+                    "Applies the post-Crawford rule correctly": AnalCubeSub24,
+                    "Respects the Crawford rule": AnalCubeSub25,
+                    "Reads the gammon-go situation correctly": AnalCubeSub26,
+                    "Plays the gammon-save correctly": AnalCubeSub27,
+                    "Adjusts correctly for the match score": AnalCubeSub28,
+                    "Takes only when justified": AnalCubeSub29,
+                    "Takes the calculated risk": AnalCubeSub30,
+                    "Doesn't overweight gammon risk": AnalCubeSub31,
+                    "Evaluates gammon chances correctly": AnalCubeSub32,
+                    "No clear-cut reason — just the soundest decision": AnalCubeSub33
                 };
                 if (showclassboard) {
                     const mainLabel = wordingMapCubeMain[cubeClass.main] || cubeClass.main;
-                    const subLabel  = wordingMapCubeSub[cubeClass.sub]   || cubeClass.sub;
-                    cube_anwserSpan.innerHTML = TextTurnCubeFalse + " (" + CubeEquityLost.toFixed(3) + ")"
-                        + "<br/><span style=\"font-size:0.85em;opacity:0.75;\">"
-                        + mainLabel
-                        + (subLabel ? " - " + subLabel : "")
-                        + "</span>";
+                    const subLabel = wordingMapCubeSub[cubeClass.sub] || cubeClass.sub;
+                    cube_anwserSpan.innerHTML = TextTurnCubeFalse + " (" + CubeEquityLost.toFixed(3) + ")" +
+                        "<br/><span style=\"font-size:0.85em;opacity:0.75;\">" +
+                        mainLabel +
+                        (subLabel ? " - " + subLabel : "") +
+                        "</span>";
                 } else {
                     cube_anwserSpan.innerHTML = TextTurnCubeFalse + " (" + CubeEquityLost.toFixed(3) + ")";
                 }
             } else {
                 cube_anwserSpan.innerHTML = TextTurnCubeFalse + " (" + CubeEquityLost.toFixed(3) + ")";
             }
-        } catch(e) {
+        } catch (e) {
             window.lastCubeClassification = null;
             cube_anwserSpan.innerHTML = TextTurnCubeFalse + " (" + CubeEquityLost.toFixed(3) + ")";
         }
@@ -5638,11 +6927,17 @@ function updateBlunders(retryCount = 0) {
     try {
         const storedStats = localStorage.getItem(STATS_KEY);
         stats = storedStats ? JSON.parse(storedStats) : getInitialStats();
-    } catch (e) { stats = getInitialStats(); }
+    } catch (e) {
+        stats = getInitialStats();
+    }
     let now = new Date();
     let TimeBlunder = new Intl.DateTimeFormat('fr-FR', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', hour12: false
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
     }).format(now).replace(/[\s,]+/, ' - ').replace(':', 'h');
     if (IsItCube === 0) {
         if (!stats.checkerBlunderLogs) stats.checkerBlunderLogs = [];
@@ -5651,43 +6946,43 @@ function updateBlunders(retryCount = 0) {
             let Dice1Blunder = typeof finalDice1 !== 'undefined' ? finalDice1 : "?";
             let Dice2Blunder = typeof finalDice2 !== 'undefined' ? finalDice2 : "?";
             let typeGame;
-			if (currentReplayData) {
-				typeGame = currentReplayData.type; 
-			} else {
-				typeGame = (typeof gameSettings !== 'undefined' && gameSettings.type) ? gameSettings.type : "N/A";
-			}
-			const errMain = (window.lastErrorClassification && window.lastErrorClassification.main);
-			let logEntry = `${PosIdBlunder} / ${Dice1Blunder}${Dice2Blunder} / ${typeGame} / ${retryCount} / ${TimeBlunder}`;
+            if (currentReplayData) {
+                typeGame = currentReplayData.type;
+            } else {
+                typeGame = (typeof gameSettings !== 'undefined' && gameSettings.type) ? gameSettings.type : "N/A";
+            }
+            const errMain = (window.lastErrorClassification && window.lastErrorClassification.main);
+            let logEntry = `${PosIdBlunder} / ${Dice1Blunder}${Dice2Blunder} / ${typeGame} / ${retryCount} / ${TimeBlunder}`;
             stats.checkerBlunderLogs.push(logEntry);
         }
-    }
-	 else if (IsItCube === 1) {
-		if (!stats.cubeBlunderLogs) stats.cubeBlunderLogs = [];
-		if (stats.cubeBlunderLogs.length < 100) {
-			let PosIdBlunder, MatchIdBlunder, WhatBlunder, gnuScore, myScore, matchLen;
-			if (currentReplayData && currentReplayData.isCube) {
-				PosIdBlunder = currentReplayData.posId;
-				MatchIdBlunder = currentReplayData.matchId;
-				WhatBlunder = currentReplayData.what; 
-				gnuScore = currentReplayData.gnuScore;
-				myScore = currentReplayData.myScore;
-				matchLen = currentReplayData.matchLen;
-			} else {
-				PosIdBlunder = window.positionID || "N/A";
-				MatchIdBlunder = window.positionMatch || "N/A";
-				WhatBlunder = typeof what !== 'undefined' ? what : "Action";
-				gnuScore = window.gnubgScore !== undefined ? window.gnubgScore : opponentPlayerScore;
-				myScore  = window.somebodyScore !== undefined ? window.somebodyScore : currentPlayerScore;
-				matchLen = window.currentMatchLength !== undefined ? window.currentMatchLength : limitLength;
-			}
+    } else if (IsItCube === 1) {
+        if (!stats.cubeBlunderLogs) stats.cubeBlunderLogs = [];
+        if (stats.cubeBlunderLogs.length < 100) {
+            let PosIdBlunder, MatchIdBlunder, WhatBlunder, gnuScore, myScore, matchLen;
+            if (currentReplayData && currentReplayData.isCube) {
+                PosIdBlunder = currentReplayData.posId;
+                MatchIdBlunder = currentReplayData.matchId;
+                WhatBlunder = currentReplayData.what;
+                gnuScore = currentReplayData.gnuScore;
+                myScore = currentReplayData.myScore;
+                matchLen = currentReplayData.matchLen;
+            } else {
+                PosIdBlunder = window.positionID || "N/A";
+                MatchIdBlunder = window.positionMatch || "N/A";
+                WhatBlunder = typeof what !== 'undefined' ? what : "Action";
+                gnuScore = window.gnubgScore !== undefined ? window.gnubgScore : opponentPlayerScore;
+                myScore = window.somebodyScore !== undefined ? window.somebodyScore : currentPlayerScore;
+                matchLen = window.currentMatchLength !== undefined ? window.currentMatchLength : limitLength;
+            }
             let logEntry = `${PosIdBlunder} / ${MatchIdBlunder} / ${WhatBlunder} / ${retryCount} / ${gnuScore} / ${myScore} / ${matchLen} / ${TimeBlunder}`;
             stats.cubeBlunderLogs.push(logEntry);
         }
     }
-	try {
-		localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-	} catch (e) { }
+    try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    } catch (e) {}
 }
+
 function displayBlunders() {
     const blundersCP = document.getElementById("blundersCP");
     const blundersCube = document.getElementById("blundersCube");
@@ -5713,12 +7008,14 @@ function displayBlunders() {
             const remainingMs = delayMs - diffMs;
             const remainingDays = Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
             let numberofday = TextWaitBlunA;
-            if ( remainingDays === 1 ) { numberofday =  TextWaitBlunC; }
+            if (remainingDays === 1) {
+                numberofday = TextWaitBlunC;
+            }
             return `<span style="font-style: italic;">${TextWaitBlunB} ${remainingDays} ${numberofday}</span>`;
         }
     };
     // --- AFFICHAGE CHECKERPLAY ---
-       if (blundersCP) {
+    if (blundersCP) {
         let htmlCP = ``;
         const highCheck = stats.checkerStreakHigh || 0;
         const currentCheck = stats.checkerStreakCurrent || 0;
@@ -5731,20 +7028,24 @@ function displayBlunders() {
                 const parts = log.split(" / ");
                 if (parts.length >= 5) {
                     const actionCell = getPlayContent(parts[4], 'playBlunderCP', `data-pos="${parts[0]}" data-dice="${parts[1]}" data-type="${parts[2]}" data-try="${parts[3]}"`);
-          const storedLang = localStorage.getItem('langPref');
-          if (storedLang && ['fr'].includes(storedLang.toLowerCase())) {
-            parts[4] = parts[4].slice(0, 10);
-          } else if (storedLang && ['de','tr'].includes(storedLang.toLowerCase())) { 
-            parts[4] = parts[4].replace(/\//g, '.').replace(/(\d+)h(\d+)/, '$1:$2').slice(0, 10);
-          } else if (storedLang && ['es'].includes(storedLang.toLowerCase())) { 
-            parts[4] = parts[4].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
-          } else {
-            parts[4] = parts[4].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
-          }
-					if ( parts[2] === "opening") { parts[2] = TypeOpen;}
-					else if ( parts[2] === "middle") { parts[2] = TypeMid;}
-					else if ( parts[2] === "bearoff") { parts[2] = TypeEnd;}
-					htmlCP += `<tr style="height:48px">
+                    const storedLang = localStorage.getItem('langPref');
+                    if (storedLang && ['fr'].includes(storedLang.toLowerCase())) {
+                        parts[4] = parts[4].slice(0, 10);
+                    } else if (storedLang && ['de', 'tr'].includes(storedLang.toLowerCase())) {
+                        parts[4] = parts[4].replace(/\//g, '.').replace(/(\d+)h(\d+)/, '$1:$2').slice(0, 10);
+                    } else if (storedLang && ['es'].includes(storedLang.toLowerCase())) {
+                        parts[4] = parts[4].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
+                    } else {
+                        parts[4] = parts[4].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
+                    }
+                    if (parts[2] === "opening") {
+                        parts[2] = TypeOpen;
+                    } else if (parts[2] === "middle") {
+                        parts[2] = TypeMid;
+                    } else if (parts[2] === "bearoff") {
+                        parts[2] = TypeEnd;
+                    }
+                    htmlCP += `<tr style="height:48px">
 					<td style="text-decoration:underline dotted;" onclick="mbtAlert('Position ID: ${parts[0]}\\n${TextDice} ${parts[1]}',0)">
 					${parts[4]}
 					</td>
@@ -5771,19 +7072,19 @@ function displayBlunders() {
             stats.cubeBlunderLogs.forEach(log => {
                 const parts = log.split(" / ");
                 if (parts.length >= 8) {
-                    const actionCell = getPlayContent(parts[7], 'playBlunderCube', 
+                    const actionCell = getPlayContent(parts[7], 'playBlunderCube',
                         `data-pos="${parts[0]}" data-match="${parts[1]}" data-what="${parts[2]}" data-try="${parts[3]}" data-gnuscore="${parts[4]}" data-myscore="${parts[5]}" data-matchlen="${parts[6]}"`);
-          const storedLang = localStorage.getItem('langPref');
-          if (storedLang && ['fr'].includes(storedLang.toLowerCase())) {
-            parts[7] = parts[7].slice(0, 10);
-          } else if (storedLang && ['de','tr'].includes(storedLang.toLowerCase())) { 
-            parts[7] = parts[7].replace(/\//g, '.').replace(/(\d+)h(\d+)/, '$1:$2').slice(0, 10);
-          } else if (storedLang && ['es'].includes(storedLang.toLowerCase())) { 
-            parts[7] = parts[7].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
-          } else {
-            parts[7] = parts[7].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
-          }
-					htmlCube += `<tr style="height:48px">
+                    const storedLang = localStorage.getItem('langPref');
+                    if (storedLang && ['fr'].includes(storedLang.toLowerCase())) {
+                        parts[7] = parts[7].slice(0, 10);
+                    } else if (storedLang && ['de', 'tr'].includes(storedLang.toLowerCase())) {
+                        parts[7] = parts[7].replace(/\//g, '.').replace(/(\d+)h(\d+)/, '$1:$2').slice(0, 10);
+                    } else if (storedLang && ['es'].includes(storedLang.toLowerCase())) {
+                        parts[7] = parts[7].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
+                    } else {
+                        parts[7] = parts[7].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
+                    }
+                    htmlCube += `<tr style="height:48px">
 					<td style="text-decoration:underline dotted;" onclick="mbtAlert('Position ID: ${parts[0]}\\nMatch ID: ${parts[1]}\\nGNUbg ${parts[4]} - ${TextMe} ${parts[5]} [Match: ${parts[6]}]',0)">
 					${parts[7]}
 					</td>
@@ -5800,7 +7101,7 @@ function displayBlunders() {
 }
 async function clearBlundersList(type) {
     const confirmReset = await mbtAlert(AlertResetBlun, 1);
-	if (!confirmReset) return;
+    if (!confirmReset) return;
     let stats;
     try {
         const storedStats = localStorage.getItem(STATS_KEY);
@@ -5813,82 +7114,90 @@ async function clearBlundersList(type) {
     } else if (type === 'cube') {
         stats.cubeBlunderLogs = [];
     }
-	try {
-		localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-	} catch (e) { }
+    try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    } catch (e) {}
     displayBlunders();
     updateBlunderBadge();
 }
+
 function playBlunderCP(btn) {
     const posId = btn.getAttribute('data-pos');
     const dice = btn.getAttribute('data-dice');
-    const dice1 = dice.charAt(0); 
+    const dice1 = dice.charAt(0);
     const dice2 = dice.charAt(1);
     const type = btn.getAttribute('data-type');
     const tries = parseInt(btn.getAttribute('data-try')) || 0;
-    finalDice1 = parseInt(dice.charAt(0)); 
+    finalDice1 = parseInt(dice.charAt(0));
     finalDice2 = parseInt(dice.charAt(1));
-    currentReplayData = { posId, dice, type, tries };
+    currentReplayData = {
+        posId,
+        dice,
+        type,
+        tries
+    };
     PlayShareCP(dice1, dice2, posId);
     setSubmitMode();
     customplay = 1;
-	const helpModalContent = document.querySelector('#helpModal .modal-content');
-	if (helpModalContent) {
-		helpModalContent.scrollTop = 0;
-	}
-	const modalgame = document.getElementById('gameListModal');
-		if (modalgame) {
-			if (window.getComputedStyle(modalgame).display !== 'none') {
-				modalgame.style.display = 'none';
-			}
-		}
-		const modalhint = document.getElementById('hintsListModal');
-		if (modalhint) {
-			if (window.getComputedStyle(modalhint).display !== 'none') {
-				modalhint.style.display = 'none';
-			}
-		}
+    const helpModalContent = document.querySelector('#helpModal .modal-content');
+    if (helpModalContent) {
+        helpModalContent.scrollTop = 0;
+    }
+    const modalgame = document.getElementById('gameListModal');
+    if (modalgame) {
+        if (window.getComputedStyle(modalgame).display !== 'none') {
+            modalgame.style.display = 'none';
+        }
+    }
+    const modalhint = document.getElementById('hintsListModal');
+    if (modalhint) {
+        if (window.getComputedStyle(modalhint).display !== 'none') {
+            modalhint.style.display = 'none';
+        }
+    }
     hideModal('helpModal');
 }
+
 function playBlunderCube(btn) {
     const posId = btn.getAttribute('data-pos');
     const matchId = btn.getAttribute('data-match');
-    const originalWhat = btn.getAttribute('data-what'); 
+    const originalWhat = btn.getAttribute('data-what');
     const tries = parseInt(btn.getAttribute('data-try')) || 0;
     const gnuScore = btn.getAttribute('data-gnuscore');
     const myScore = btn.getAttribute('data-myscore');
     const matchLen = btn.getAttribute('data-matchlen');
     let shortWhat = (originalWhat === "double/no double") ? "D" : "T";
-    currentReplayData = { 
-        posId, 
-        matchId, 
+    currentReplayData = {
+        posId,
+        matchId,
         what: originalWhat,
-        tries, 
-        gnuScore, 
-        myScore, 
+        tries,
+        gnuScore,
+        myScore,
         matchLen,
-        isCube: true 
+        isCube: true
     };
     PlayShareCube(matchId, posId, gnuScore, myScore, matchLen, shortWhat);
-    customplay = 1; 
-	const helpModalContent = document.querySelector('#helpModal .modal-content');
-	if (helpModalContent) {
-		helpModalContent.scrollTop = 0;
-	}
-	const modalgame = document.getElementById('gameListModal');
-		if (modalgame) {
-			if (window.getComputedStyle(modalgame).display !== 'none') {
-				modalgame.style.display = 'none';
-			}
-		}
-		const modalhint = document.getElementById('hintsListModal');
-		if (modalhint) {
-			if (window.getComputedStyle(modalhint).display !== 'none') {
-				modalhint.style.display = 'none';
-			}
-		}
+    customplay = 1;
+    const helpModalContent = document.querySelector('#helpModal .modal-content');
+    if (helpModalContent) {
+        helpModalContent.scrollTop = 0;
+    }
+    const modalgame = document.getElementById('gameListModal');
+    if (modalgame) {
+        if (window.getComputedStyle(modalgame).display !== 'none') {
+            modalgame.style.display = 'none';
+        }
+    }
+    const modalhint = document.getElementById('hintsListModal');
+    if (modalhint) {
+        if (window.getComputedStyle(modalhint).display !== 'none') {
+            modalhint.style.display = 'none';
+        }
+    }
     hideModal('helpModal');
 }
+
 function updateBlunderBadge() {
     const badgeCP = document.getElementById("blunder-count-cp");
     const badgeCube = document.getElementById("blunder-count-cube");
@@ -5896,7 +7205,9 @@ function updateBlunderBadge() {
     try {
         const storedStats = localStorage.getItem(STATS_KEY);
         stats = storedStats ? JSON.parse(storedStats) : getInitialStats();
-    } catch (e) { return; }
+    } catch (e) {
+        return;
+    }
     const now = new Date();
     const delayMs = 10 * 24 * 60 * 60 * 1000;
     const countAvailable = (logs) => {
@@ -5929,47 +7240,49 @@ function getTodayDateString() {
     const now = new Date();
     now.setDate(now.getDate() + 0);
     return new Intl.DateTimeFormat('fr-FR', {
-        day: '2-digit', 
-        month: '2-digit', 
+        day: '2-digit',
+        month: '2-digit',
         year: 'numeric'
     }).format(now);
 }
+
 function getDailyCheckInStatus(logs) {
     const validLogs = (logs || []).filter(e => e.avgEquityLoss !== null && !e.cancelled);
     if (validLogs.length < 6) return 'nodata';
     const recent = validLogs.slice(0, 5);
-    const older  = validLogs.slice(5, 40);
+    const older = validLogs.slice(5, 40);
     if (older.length === 0) return 'nodata';
     const avgRecent = recent.reduce((s, e) => s + e.avgEquityLoss, 0) / recent.length;
-    const avgOlder  = older.reduce((s, e)  => s + e.avgEquityLoss, 0) / older.length;
+    const avgOlder = older.reduce((s, e) => s + e.avgEquityLoss, 0) / older.length;
     const diff = avgRecent - avgOlder;
-    if (diff > 0.005)  return 'progress';
+    if (diff > 0.005) return 'progress';
     if (diff < -0.005) return 'decline';
     return 'stagnant';
 }
+
 function buildDailyGraph(logs) {
     const validLogs = logs.filter(e => e.avgEquityLoss !== null && !e.cancelled);
     if (validLogs.length === 0) return '';
     const chronological = [...validLogs].reverse();
     const DOT_SIZE = 8;
-    const GRAPH_H  = 120;
-    const LINE_Y   = GRAPH_H / 2;
-    const PADDING  = 2;
-    const MAX_DEV  = LINE_Y - PADDING;
-    const n      = chronological.length;
+    const GRAPH_H = 120;
+    const LINE_Y = GRAPH_H / 2;
+    const PADDING = 2;
+    const MAX_DEV = LINE_Y - PADDING;
+    const n = chronological.length;
     const values = chronological.map(e => e.avgEquityLoss);
-    const mean   = values.reduce((a, b) => a + b, 0) / n;
+    const mean = values.reduce((a, b) => a + b, 0) / n;
     const maxAbs = Math.max(...values.map(v => Math.abs(v - mean))) || 1;
     const tops = chronological.map(entry => {
         const deviation = entry.avgEquityLoss - mean;
-        const offset    = (deviation / maxAbs) * MAX_DEV;
+        const offset = (deviation / maxAbs) * MAX_DEV;
         return LINE_Y - offset - DOT_SIZE / 2;
     });
     const minTop = Math.min(...tops);
     const maxTop = Math.max(...tops) + DOT_SIZE;
-    const cropTop       = Math.max(0, minTop - PADDING);
-    const cropBottom    = Math.min(GRAPH_H, maxTop + PADDING);
-    const croppedH      = cropBottom - cropTop;
+    const cropTop = Math.max(0, minTop - PADDING);
+    const cropBottom = Math.min(GRAPH_H, maxTop + PADDING);
+    const croppedH = cropBottom - cropTop;
     const lineY_cropped = LINE_Y - cropTop;
     const polylinePoints = chronological
         .map((_, i) => `${i * 2.5},${(tops[i] - cropTop + DOT_SIZE / 2).toFixed(1)}`)
@@ -5977,7 +7290,7 @@ function buildDailyGraph(logs) {
     let dotsHtml = '';
     chronological.forEach((entry, i) => {
         const leftPct = i * 2.5;
-        const top     = tops[i] - cropTop;
+        const top = tops[i] - cropTop;
         dotsHtml += `<div class="daily-dot" style="left:${leftPct.toFixed(2)}%;top:${top.toFixed(1)}px;" title="${entry.date} : ${entry.avgEquityLoss.toFixed(3)}"></div>`;
     });
     return `
@@ -5990,6 +7303,7 @@ function buildDailyGraph(logs) {
             ${dotsHtml}
         </div>`;
 }
+
 function displayDailyCheckIn() {
     const container = document.getElementById('daily-checkin-content');
     if (!container) return;
@@ -5997,44 +7311,52 @@ function displayDailyCheckIn() {
     try {
         const stored = localStorage.getItem(STATS_KEY);
         stats = stored ? JSON.parse(stored) : getInitialStats();
-    } catch (e) { stats = getInitialStats(); }
+    } catch (e) {
+        stats = getInitialStats();
+    }
     const allLogs = stats.dailyCheckInLogs || [];
-    const logs    = allLogs.filter(e => e.avgEquityLoss !== null && !e.cancelled);
-    const today   = getTodayDateString();
+    const logs = allLogs.filter(e => e.avgEquityLoss !== null && !e.cancelled);
+    const today = getTodayDateString();
     const lastAttempt = stats.dailyCheckInLastAttempt || '';
-	const alreadyDone = (stats.dailyCheckInLastAttempt || '') === today;
-    const btnLabel    = alreadyDone ? TextDailyBtnDone : TextDailyBtn;
+    const alreadyDone = (stats.dailyCheckInLastAttempt || '') === today;
+    const btnLabel = alreadyDone ? TextDailyBtnDone : TextDailyBtn;
     const btnDisabled = alreadyDone ? 'disabled' : '';
     const statusKey = getDailyCheckInStatus(logs);
-    let statusText  = TextDailyNoData;
+    let statusText = TextDailyNoData;
     let statusClass = 'daily-status-neutral';
-    if (statusKey === 'progress')  { statusText = TextDailyProgress; statusClass = 'daily-status-progress'; }
-    else if (statusKey === 'stagnant') { statusText = TextDailyStagnant; statusClass = 'daily-status-stagnant'; }
-    else if (statusKey === 'decline')  { statusText = TextDailyDecline;  statusClass = 'daily-status-decline'; }
+    if (statusKey === 'progress') {
+        statusText = TextDailyProgress;
+        statusClass = 'daily-status-progress';
+    } else if (statusKey === 'stagnant') {
+        statusText = TextDailyStagnant;
+        statusClass = 'daily-status-stagnant';
+    } else if (statusKey === 'decline') {
+        statusText = TextDailyDecline;
+        statusClass = 'daily-status-decline';
+    }
     const displayLogs = logs.slice(0, 40);
-    const graphHtml = buildDailyGraph(displayLogs);
-    let tableHtml = '';
-    if (displayLogs.length === 0) {
-        tableHtml = `<p>${TextDailyEmpty}</p>`;
-    } else {
-        tableHtml = `<table><thead><tr><th>${TextDailyDate}</th><th>${TextDailyAvg}</th></tr></thead><tbody>`;
-        displayLogs.forEach((entry, index) => {
-          
-          const storedLang = localStorage.getItem('langPref');
-          if (storedLang && ['fr','es'].includes(storedLang.toLowerCase())) {
-            entry.date = entry.date;
-          } else if (storedLang && ['fr','de','tr','es'].includes(storedLang.toLowerCase())) {
-            entry.date = entry.date.replace(/\//g, '.');
-          } else {
-            entry.date = entry.date.replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3');
-          }
-          
-          
-            const bold = index === 0 ? ' style="font-weight:bold;"' : '';
-            tableHtml += `<tr${bold}><td>${entry.date}</td><td>${entry.avgEquityLoss.toFixed(3)}</td></tr>`;
-        });
-        tableHtml += '</tbody></table>';
-    }
+    const graphHtml = buildDailyGraph(displayLogs);
+    let tableHtml = '';
+    if (displayLogs.length === 0) {
+        tableHtml = `<p>${TextDailyEmpty}</p>`;
+    } else {
+        tableHtml = `<table><thead><tr><th>${TextDailyDate}</th><th>${TextDailyAvg}</th></tr></thead><tbody>`;
+        displayLogs.forEach((entry, index) => {
+
+            const storedLang = localStorage.getItem('langPref');
+            if (storedLang && ['fr', 'es'].includes(storedLang.toLowerCase())) {
+                entry.date = entry.date;
+            } else if (storedLang && ['fr', 'de', 'tr', 'es'].includes(storedLang.toLowerCase())) {
+                entry.date = entry.date.replace(/\//g, '.');            } else {
+                entry.date = entry.date.replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3');
+            }
+
+
+            const bold = index === 0 ? ' style="font-weight:bold;"' : '';
+            tableHtml += `<tr${bold}><td>${entry.date}</td><td>${entry.avgEquityLoss.toFixed(3)}</td></tr>`;
+        });
+        tableHtml += '</tbody></table>';
+    }
     container.innerHTML = `
         <br/>
         <p class="daily-status ${statusClass}">${statusText}</p>
@@ -6081,7 +7403,7 @@ async function dailyCheckInNext() {
         await waitForText('cube_anwser', TextTurnCube);
     }
     document.getElementById('hintsListModal').style.display = 'none';
-    document.getElementById('gameListModal').style.display  = 'none';
+    document.getElementById('gameListModal').style.display = 'none';
     elements.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.opacity = '1';
@@ -6093,25 +7415,27 @@ async function startDailyCheckIn() {
     try {
         const stored = localStorage.getItem(STATS_KEY);
         stats = stored ? JSON.parse(stored) : getInitialStats();
-    } catch (e) { stats = getInitialStats(); }
+    } catch (e) {
+        stats = getInitialStats();
+    }
     const allLogs = stats.dailyCheckInLogs || [];
-    const today   = getTodayDateString();
+    const today = getTodayDateString();
     if ((stats.dailyCheckInLastAttempt || '') === today) {
         mbtAlert(TextDailyBtnDone, 0);
         return;
     }
-    dailyCheckInSavedGameType  = activeGameType;
+    dailyCheckInSavedGameType = activeGameType;
     dailyCheckInSavedMatchType = activeMatchLength;
-    activeGameType    = 1;
+    activeGameType = 1;
     activeMatchLength = 1;
-    dailyCheckInActive    = true;
+    dailyCheckInActive = true;
     dailyCheckInRemaining = dailyCheckInTotal;
     dailyCheckInCollected = 0;
     dailyCheckInEquitySum = 0;
-    dailyCheckInIndex     = 0;
+    dailyCheckInIndex = 0;
     hideModal('helpModal');
     IsItCube = 0;
-    IsItMix  = 1;
+    IsItMix = 1;
     document.querySelectorAll('.itismix').forEach(el => el.style.display = 'none');
     const elements = [
         'virtual-keyboard', 'virtual-keyboardcube',
@@ -6128,7 +7452,7 @@ async function startDailyCheckIn() {
     document.getElementById('mbt-button').disabled = true;
     setSubmitMode();
     updateCommandText();
-    moveDraft.from  = null;
+    moveDraft.from = null;
     moveDraft.moves = [];
     updateCommandText();
     setSubmitButtonState(true);
@@ -6136,10 +7460,10 @@ async function startDailyCheckIn() {
     setSubmitMode();
     mbtCheckerPlay();
     await sequenceCommand("set cube use off", SequenceTimeMove);
-    await sequenceCommand("set jacoby off",   SequenceTimeMove);
-    await sequenceCommand("new game",         SequenceTimeMove);
+    await sequenceCommand("set jacoby off", SequenceTimeMove);
+    await sequenceCommand("new game", SequenceTimeMove);
     document.getElementById('hintsListModal').style.display = 'none';
-    document.getElementById('gameListModal').style.display  = 'none';
+    document.getElementById('gameListModal').style.display = 'none';
     customplay = 0;
     runSimulation();
     await waitForText('run_anwser', TextTurn);
@@ -6152,63 +7476,85 @@ async function startDailyCheckIn() {
         const el = document.getElementById(id);
         if (el) el.style.opacity = '1';
     });
-  document.getElementById('mbt-button').disabled = false;
+    document.getElementById('mbt-button').disabled = false;
 }
+
 function updateDailyCheckInCounter() {
     const bouton = document.getElementById('mbt-button');
     if (!bouton) return;
-    bouton.textContent   = dailyCheckInRemaining;
+    bouton.textContent = dailyCheckInRemaining;
     bouton.dataset.state = 'daily';
 }
+
 function restoreGameModes() {
-    activeGameType    = dailyCheckInSavedGameType;
+    activeGameType = dailyCheckInSavedGameType;
     activeMatchLength = dailyCheckInSavedMatchType;
-    const btnCP   = document.getElementById('single-gametype-selector');
+    const btnCP = document.getElementById('single-gametype-selector');
     const btnCube = document.getElementById('single-match-selector');
-    if (btnCP)   updateGameTypeButton(btnCP);
+    if (btnCP) updateGameTypeButton(btnCP);
     if (btnCube) updateMatchLengthButton(btnCube);
 }
 async function cancelDailyCheckIn() {
     const confirmed = await mbtAlert(AlertDailyCancel, 1);
     if (!confirmed) return;
-    dailyCheckInActive    = false;
+    dailyCheckInActive = false;
     dailyCheckInRemaining = 0;
     dailyCheckInCollected = 0;
     dailyCheckInEquitySum = 0;
-    dailyCheckInIndex     = 0;
-    restoreGameModes();
-    let stats;
-  try {
-      const stored = localStorage.getItem(STATS_KEY);
-      stats = stored ? JSON.parse(stored) : getInitialStats();
-    } catch (e) { stats = getInitialStats(); }
-    stats.dailyCheckInLastAttempt = getTodayDateString();
-    try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
-    const bouton = document.getElementById('mbt-button');
-    bouton.dataset.state = 'o';
-    bouton.textContent   = '';
-    IsItMix    = 1;
-    customplay = 0;
-    const btnCP   = document.getElementById('run_simulation');
-    const btnCube = document.getElementById('run_simulationcube');
-    if (btnCP)   { btnCP.textContent = 'Play'; btnCP.onclick = () => CheckerCubeMix(); btnCP.disabled = false; }
-    if (btnCube) { btnCube.textContent = 'Play'; btnCube.onclick = () => CheckerCubeMix(); btnCube.disabled = false; }
-}
-async function endDailyCheckIn() {
-    dailyCheckInActive = false;
-    const btnCP   = document.getElementById('run_simulation');
-    const btnCube = document.getElementById('run_simulationcube');
-    if (btnCP)   { btnCP.textContent = TextPlayRun; btnCP.onclick = () => CheckerCubeMix(); }
-    if (btnCube) { btnCube.textContent = TextPlayRun; btnCube.onclick = () => CheckerCubeMix(); }
-    const avg = dailyCheckInCollected > 0
-        ? dailyCheckInEquitySum / dailyCheckInCollected
-        : 0;
+    dailyCheckInIndex = 0;
     restoreGameModes();
     let stats;
     try {
         const stored = localStorage.getItem(STATS_KEY);
         stats = stored ? JSON.parse(stored) : getInitialStats();
-    } catch (e) { stats = getInitialStats(); }
+    } catch (e) {
+        stats = getInitialStats();
+    }
+    stats.dailyCheckInLastAttempt = getTodayDateString();
+    try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    } catch (e) {}
+    const bouton = document.getElementById('mbt-button');
+    bouton.dataset.state = 'o';
+    bouton.textContent = '';
+    IsItMix = 1;
+    customplay = 0;
+    const btnCP = document.getElementById('run_simulation');
+    const btnCube = document.getElementById('run_simulationcube');
+    if (btnCP) {
+        btnCP.textContent = 'Play';
+        btnCP.onclick = () => CheckerCubeMix();
+        btnCP.disabled = false;
+    }
+    if (btnCube) {
+        btnCube.textContent = 'Play';
+        btnCube.onclick = () => CheckerCubeMix();
+        btnCube.disabled = false;
+    }
+}
+async function endDailyCheckIn() {
+    dailyCheckInActive = false;
+    const btnCP = document.getElementById('run_simulation');
+    const btnCube = document.getElementById('run_simulationcube');
+    if (btnCP) {
+        btnCP.textContent = TextPlayRun;
+        btnCP.onclick = () => CheckerCubeMix();
+    }
+    if (btnCube) {
+        btnCube.textContent = TextPlayRun;
+        btnCube.onclick = () => CheckerCubeMix();
+    }
+    const avg = dailyCheckInCollected > 0 ?
+        dailyCheckInEquitySum / dailyCheckInCollected :
+        0;
+    restoreGameModes();
+    let stats;
+    try {
+        const stored = localStorage.getItem(STATS_KEY);
+        stats = stored ? JSON.parse(stored) : getInitialStats();
+    } catch (e) {
+        stats = getInitialStats();
+    }
     if (!stats.dailyCheckInLogs) stats.dailyCheckInLogs = [];
     stats.dailyCheckInLogs.unshift({
         date: getTodayDateString(),
@@ -6216,13 +7562,16 @@ async function endDailyCheckIn() {
     });
     stats.dailyCheckInLastAttempt = getTodayDateString();
     if (stats.dailyCheckInLogs.length > 3000) stats.dailyCheckInLogs.pop();
-    try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
+    try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    } catch (e) {}
     const bouton = document.getElementById('mbt-button');
     bouton.dataset.state = 'o';
-    bouton.textContent   = '';
+    bouton.textContent = '';
     showModal('helpModal', 'daily');
     displayDailyCheckIn();
 }
+
 function onDailyPuzzleSubmitted() {
     if (!dailyCheckInActive) return;
     if (IsItCube === 0) {
@@ -6231,9 +7580,15 @@ function onDailyPuzzleSubmitted() {
         document.getElementById('run_simulationcube').disabled = false;
     }
     if (dailyCheckInRemaining === 0) {
-        const btnCP   = document.getElementById('run_simulation');
+        const btnCP = document.getElementById('run_simulation');
         const btnCube = document.getElementById('run_simulationcube');
-        if (btnCP)   { btnCP.textContent   = 'Finish'; btnCP.onclick   = () => endDailyCheckIn(); }
-        if (btnCube) { btnCube.textContent = 'Finish'; btnCube.onclick = () => endDailyCheckIn(); }
+        if (btnCP) {
+            btnCP.textContent = 'Finish';
+            btnCP.onclick = () => endDailyCheckIn();
+        }
+        if (btnCube) {
+            btnCube.textContent = 'Finish';
+            btnCube.onclick = () => endDailyCheckIn();
+        }
     }
 }
