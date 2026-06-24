@@ -6385,7 +6385,7 @@ function analyzeHints(copy, hintText, player = "X", userMoveStr = null, matchID 
         }
         if ((result.primary === "Builds the prime" || result.primary === "Builds the key point")
             && (initFeat.consolidation - bFeat.consolidation) >= 2) {
-            return { primary: result.primary, secondary: "Loss of structural point" };
+            return { primary: result.primary, secondary: null };
         }
         return result;
     }
