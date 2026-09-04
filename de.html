@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minimalist Backgammon Trainer | Backgammon Training</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?99">
+    <link rel="stylesheet" href="style.css?200">
     <link rel="icon" href="favicon.png?92" />
     <link rel="canonical" href="https://backgammon-trainer.ovh/de.html" /> 
     <link rel="alternate" hreflang="tr" href="https://backgammon-trainer.ovh/tr.html" />
@@ -114,8 +114,16 @@
         <header id="header">
             <div id="logo"><span class="first-bold">M</span>inimalist <span class="first-bold">B</span>ackgammon <span class="first-bold">T</span>rainer</div>
             <div class="header-actions">
-				<button id="mbt-button" data-state="empty" onclick="mbtversion()" aria-label="Steine und/oder Doubling-Wüfel"></button>
-				<button id="help-button" onclick="showModal('helpModal')">☰</button>
+				<div id="mode-selector-wrapper" style="position:relative;">
+					<button id="mbt-button" data-state="empty" onclick="toggleModeDropdown()" aria-label="Modus auswählen"></button>
+					<div id="mode-dropdown" style="display:none;">
+						<button data-state="empty" onclick="switchToMode('empty')" aria-label="Steine"></button>
+						<button data-state="64" onclick="switchToMode('64')" aria-label="Doubling-Wüfel"></button>
+						<button data-state="167" onclick="switchToMode('167')" aria-label="Pip/Positionsbewertung"></button>
+						<button data-state="o" onclick="switchToMode('o')" aria-label="Mix"></button>
+					</div>
+				</div>
+				<button id="help-button" onclick="showModal('helpModal')" aria-label="Menü">☰</button>
 			</div>
         </header>
 
@@ -126,7 +134,7 @@
         <section id="controls">          
 			<span id="dice-1-final"></span>
 			<span id="dice-2-final"></span>    
-			<span class="dice1" id="dice1top">
+			<span class="dice1" id="dice1top" onclick="toggleDieOrder()">
 				<span class="d_one"><i></i></span>
 				<span class="d_two"><i></i><i></i></span>
 				<span class="d_three"><i></i><i></i><i></i></span>
@@ -134,7 +142,7 @@
 				<span class="d_five"><i></i><i></i><i></i><i></i><i></i></span>
 				<span class="d_six"><i></i><i></i><i></i><i></i><i></i><i></i></span>
 			</span>
-			<span class="dice2" id="dice2top">
+			<span class="dice2" id="dice2top" onclick="toggleDieOrder()">
 				<span class="d_one"><i></i></span>
 				<span class="d_two"><i></i><i></i></span>
 				<span class="d_three"><i></i><i></i><i></i></span>
@@ -150,8 +158,12 @@
 			<span class="dicecube" id="dice1cube">
 				<span class="d_cube"><i>64</i></span>
 			</span>     
-			<span id="cubeMatch">GNU 0 - 0 ME [0]</span>
+			<span id="cubeMatch">GNUbg 0 - 0 Ich [0]</span>
             <button id="run_simulationcube" onclick="CheckerCubeMix();">Spielen</button>  
+        </section>
+
+        <section id="controlspip">
+			<span id="pipModeLabel"></span>
         </section>
 
         <section id="result_text">
@@ -162,8 +174,16 @@
         <section id="result_textcube">     
             <span id="cube_anwser">Klicken Sie auf „Spielen“, um zu beginnen</span>  
         </section>
+
+        <section id="result_pip">
+            <span id="pip-guess-inline-row" style="display:none;">GNUbg <input type="text" readonly id="pip-input-gnubg" class="pip-inline-input pip-active" onclick="selectPipField('gnubg')" /> - Ich <input type="text" readonly id="pip-input-me" class="pip-inline-input" onclick="selectPipField('me')" /></span>
+            <span id="pip-guess-inline-row-relative" style="display:none;">Ich - GNUbg = <input type="text" readonly id="pip-input-relative" class="pip-inline-input" /></span>
+            <span id="gain-guess-label" style="display:none;">Win<input type="text" readonly id="gain-input-win" class="pip-inline-input pip-active" onclick="selectGainField('win')" /><span id="gain-gammon-field" style="display:none;"> &middot; G<input type="text" readonly id="gain-input-gammon" class="pip-inline-input" onclick="selectGainField('gammon')" /></span><span id="gain-backgammon-field" style="display:none;"> &middot; BG<input type="text" readonly id="gain-input-backgammon" class="pip-inline-input" onclick="selectGainField('backgammon')" /></span></span>
+            <span id="pip-rest-label" style="display:none;">Klicken Sie auf „Spielen“, um zu beginnen</span>
+        </section>
         
         <section id="virtual-keyboard">
+            <div id="checker-move-rows">
             <div class="keyboard-row touchhide">
                 <button class="key-button" data-key="0">0</button>
                 <button class="key-button" data-key="1">1</button>
@@ -183,9 +203,10 @@
                 <button class="key-button" data-key="/">&nbsp;/&nbsp;</button>
                 <button class="key-button" data-key="off">Off</button>
                 <button class="key-button" data-key=" ">Leert.</button>           
-                <button class="key-button" data-key="clear">&larr;</button>      
+                <button class="key-button" data-key="clear"><span class="arrow-sym">&larr;</span></button>      
             </div>
-            <div class="keyboard-row">
+            </div>
+            <div class="keyboard-row" id="checker-utility-row">
                 <button id="single-gametype-selector" class="gametype-selector" data-type="1">Mix</button>
                 <button id="gamelist" class="gamelist" disabled onclick="showGameListReport()">Spielinformationen</button>
                 <button id="hintslist" class="hintslist" disabled onclick="showhintslist()">Tipps</button>  
@@ -197,107 +218,205 @@
         </section>
         
         <section id="virtual-keyboardcube">
-            <div class="keyboard-row">
+            <div class="keyboard-row" id="cube-decision-row">
                 <button id="btncube1" class="key-button" data-key="double">Double</button>
                 <button id="btncube2" class="key-button" data-key="nodouble">No Double</button>
             </div>
-            <div class="keyboard-row">
+            <div class="keyboard-row" id="cube-utility-row">
                 <button id="single-match-selector" class="match-selector" data-type="1">Mix</button>
                 <button id="gamelistcube" class="gamelist" onclick="showGameListReport()">Spielinformationen</button>
                 <button id="hintslistcube" class="hintslist" onclick="showhintslist()">Tipps</button>     
             </div>
-            <div class="keyboard-row"><button class="key-button" style="visibility:hidden;opacity:0;" disabled>1</button></div>
-            <div class="keyboard-row"><button class="key-button" style="visibility:hidden;opacity:0;" disabled>1</button></div>
         </section>
+
+		<section id="virtual-keyboardpip">
+			<div class="keyboard-row" id="pip-guess-keys-row-1" style="display:none;">
+				<button class="key-button" onclick="pipKeyPress('0')">0</button>
+				<button class="key-button" onclick="pipKeyPress('1')">1</button>
+				<button class="key-button" onclick="pipKeyPress('2')">2</button>
+				<button class="key-button" onclick="pipKeyPress('3')">3</button>
+				<button class="key-button" onclick="pipKeyPress('4')">4</button>
+			</div>
+			<div class="keyboard-row" id="pip-guess-keys-row-2" style="display:none;">
+				<button class="key-button" onclick="pipKeyPress('5')">5</button>
+				<button class="key-button" onclick="pipKeyPress('6')">6</button>
+				<button class="key-button" onclick="pipKeyPress('7')">7</button>
+				<button class="key-button" onclick="pipKeyPress('8')">8</button>
+				<button class="key-button" onclick="pipKeyPress('9')">9</button>
+			</div>
+			<div class="keyboard-row" id="pip-guess-backspace-row" style="display:none;">
+				<button class="key-button" id="pip-switch-btn" onclick="switchPipField()">Wechseln</button>
+				<button class="key-button" id="pip-plus-btn" style="display:none;" onclick="setPipRelativeSign('+')">+</button>
+				<button class="key-button" id="pip-minus-btn" style="display:none;" onclick="setPipRelativeSign('-')">-</button>
+				<button class="key-button" onclick="pipKeyPress('clear')"><span class="arrow-sym">&larr;</span></button>
+			</div>
+			<button id="pip-submit" class="key-button-subm" style="display:none;" onclick="submitPipGuess()">Bestätigen</button>
+			<div class="keyboard-row" id="gain-choice-row" style="display:none;">
+				<button class="key-button" id="gain-btn-4" onclick="gainKeyPress(4)">--</button>
+				<button class="key-button" id="gain-btn-3" onclick="gainKeyPress(3)">-</button>
+				<button class="key-button" id="gain-btn-2" onclick="gainKeyPress(2)">+-</button>
+				<button class="key-button" id="gain-btn-1" onclick="gainKeyPress(1)">+</button>
+				<button class="key-button" id="gain-btn-0" onclick="gainKeyPress(0)">++</button>
+			</div>
+			<div class="keyboard-row" id="gain-guess-switch-row" style="display:none;">
+				<button class="key-button" onclick="switchGainField()">Wechseln</button>
+			</div>
+			<button id="gain-submit" class="key-button-subm" style="display:none;" onclick="submitGainGuess()">Bestätigen</button>
+			<div class="keyboard-row" id="pip-utility-row" style="display:none;"></div>
+			<div class="keyboard-row" id="pip-filler-row-1" style="display:none;"><button class="key-button" style="visibility:hidden;opacity:0;" disabled>0</button></div>
+			<div class="keyboard-row" id="pip-filler-row-2" style="display:none;"><button class="key-button" style="visibility:hidden;opacity:0;" disabled>0</button></div>
+			<div class="keyboard-row" id="pip-filler-row-3" style="display:none;"><button class="key-button" style="visibility:hidden;opacity:0;" disabled>0</button></div>
+		</section>
         
         <textarea id="gnubg_log" cols="70" rows="10" readonly="true">Laden, bitte warten...</textarea>
 
         <div id="helpModal" class="modal">
             <div class="modal-content">
-                <button onclick="hideModal('helpModal')" style="float: right; border: none; background: none; font-size: 20px;color: var(--color-text);margin-top:4px;">✖</button>
+                <button onclick="hideModal('helpModal')" style="float: right; border: none; background: none; font-size: 20px;color: var(--color-text);margin-top:4px;" aria-label="Schließen">✖</button>
 
                 <div id="modal-tabs">
                     <button onclick="showTab('stats')">Statistiken</button>
-					<button class="itismix" onclick="showTab('blunders')">
+					<button class="hide-in-mix-or-pip" onclick="showTab('blunders')">
 						Blunders 
 						<sup class="itischecker" id="blunder-count-cp"></sup>
 						<sup class="itiscube" id="blunder-count-cube"></sup>
 					</button>
 					<button id="day" onclick="showTab('daily')">Bewertung</button>
-                    <button onclick="changeply(this)" id="ply">3-Ply</button>
-					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;">+</button>
-                    <button class="more-btn itismix" onclick="showTab('ko')">Persönliche Position</button>
-                    <button class="more-btn" onclick="showTab('def')">Klassifizierung</button>
-                    <button class="more-btn" onclick="showTab('help')">Merkblatt</button>
+					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;" aria-label="Weitere Registerkarten anzeigen">+</button>
+                    <button class="more-btn hide-in-mix-or-pip" onclick="showTab('ko')">Persönliche Position</button>
+                    <button class="more-btn itispip-hide" onclick="showTab('def')">Referenz</button>
                     <button class="more-btn" onclick="showTab('set')">Einstellungen</button>
                     <button class="more-btn" onclick="showTab('about')">Über MBT</button>
                 </div>                
                 
                 <div id="set-tab" class="tab-content" style="display: none;">
-                    <br/>
-                    <h4 style="margin-bottom:10px;">Variante</h4>
-                    <button onclick="backnack(event)" data-backnack-button data-backnack="back" disabled>Backgammon</button>
-                    <button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
+                    <br/>          
+						<h3>Spieloptionen <span>+</span></h3>
+						<div>
+							<br/>    
+								<h4 style="margin-bottom:10px;">Variante</h4>
+								<button onclick="backnack(event)" data-backnack-button data-backnack="back" disabled>Backgammon</button>
+								<button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Positionsfilterung</h4>
+								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Klassisch</button>
+								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Meister</button> 
+								<div style="width:100%; clear:both; height:10px;"></div>		
+								<h4 style="margin-top:20px;margin-bottom:10px;">Einstufung der besten Entscheidungen und Fehlerarten</h4>
+								<button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Anzeigen</button>
+								<button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Ausblenden</button>
+								<div style="width:100%; clear:both; height:10px;"></div>		
+						</div>
+						<br/>                    
+						<h3>Steine <span>+</span></h3>
+						<div>
+							<br/>				
+								<h4 style="margin-bottom:10px;">Die Pfeile von „Hint“</h4>
+								<button onclick="showHintArrowsOrNot(event)" data-showhintarrows-button data-showhintarrows="on" disabled>Anzeigen</button>
+								<button onclick="showHintArrowsOrNot(event)" data-showhintarrows-button data-showhintarrows="off">Ausblenden</button>								
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Equity-Details</h4>
+								<button onclick="showproba(event)" data-showprob-button data-showprob="phide" disabled>Minimum</button>
+								<button onclick="showproba(event)" data-showprob-button data-showprob="pshowe">Wesentlich</button>
+								<button onclick="showproba(event)" data-showprob-button data-showprob="pshow">Rohdaten (GNUbg)</button>
+								<div style="width:100%; clear:both; height:10px;"></div>					
+								<h4 style="margin-top:20px;margin-bottom:10px;">Stein-Zugmodus</h4>
+								<button onclick="checkerMoveModeOrNot(event)" data-checkermovemode-button data-checkermovemode="1click" disabled>1 Klick</button>
+								<button onclick="checkerMoveModeOrNot(event)" data-checkermovemode-button data-checkermovemode="2click">2 Klicks</button>
+								<div style="width:100%; clear:both; height:10px;"></div>  
+								<h4 style="margin-top:20px;margin-bottom:10px;">Schnelle Analyse</h4>
+								<button onclick="SpeedMode(event)" data-speedmode-button data-speedmode="on">Ja</button>
+								<button onclick="SpeedMode(event)" data-speedmode-button data-speedmode="off" disabled>Nein</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+						</div>
+						<br/>                    
+						<h3>Würfel <span>+</span></h3>
+						<div>
+							<br/>	
+								<h4 style="margin-bottom:10px;">Equity-Details</h4>
+								<button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pchide">Minimum</button> 
+								<button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshowe" disabled>Wesentlich</button>
+								<button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshow">Rohdaten (GNUbg)</button>   
+								<div style="width:100%; clear:both; height:10px;"></div>		
+						</div>
+						<br/>                    
+						<h3>Pip/Positionsbewertung <span>+</span></h3>
+						<div>
+							<br/>				
+								<h4 style="margin-bottom:10px;">Pip-Training</h4>
+								<button onclick="showpipornot(event)" data-showpip-button data-showpip="off">Aus</button>
+								<button onclick="showpipornot(event)" data-showpip-button data-showpip="pips" disabled>Pips</button>
+								<button onclick="showpipornot(event)" data-showpip-button data-showpip="relative">Relative Pip</button>								
+								<div style="width:100%; clear:both; height:10px;"></div>													
+								<h4 style="margin-top:20px;margin-bottom:10px;">Stellungsbewertungs-Training</h4>
+								<button onclick="showgainornot(event)" data-showgain-button data-showgain="off">Aus</button>
+								<button onclick="showgainornot(event)" data-showgain-button data-showgain="simple" disabled>Win</button>
+								<button onclick="showgainornot(event)" data-showgain-button data-showgain="full">Win+G+BG</button>								
+								<div style="width:100%; clear:both; height:10px;"></div>      								
+								<h4 style="margin-top:20px;margin-bottom:10px;">Pip-/Evaluierungs-Training im Mix-Modus aktivieren</h4>
+								<button onclick="pipGainInMixOrNot(event)" data-pipgainmix-button data-pipgainmix="on" disabled>Ja</button>
+								<button onclick="pipGainInMixOrNot(event)" data-pipgainmix-button data-pipgainmix="off">Nein</button>	
+								<div style="width:100%; clear:both; height:10px;"></div>			  
+						</div>
+						<br/>                    
+						<h3>Board anpassen <span>+</span></h3>
+						<div>
+							<br/>		
+								<h4 style="margin-bottom:10px;">Ihre Spielsteinfarbe</h4>
+								<button onclick="chooseColor()" data-color-button data-color="black" disabled>Schwarz</button>
+								<button onclick="chooseColor()" data-color-button data-color="white">Weiß</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Die Ausrichtung des Bretts</h4>
+								<button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Im Uhrzeigersinn</button>
+								<button onclick="orientation('')" data-clock-button data-clock="counter">Gegen den Uhrzeigersinn</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+						</div>
+						<br/>                    
+						<h3>MBT-Schnittstelle <span>+</span></h3>
+						<div>
+							<br/>	
+								<h4 style="margin-bottom:10px;">Virtuellen Tastatur</h4>
+								<button onclick="showkeyornot()" data-showkey-button data-showkey="sshow" disabled>Anzeigen</button>
+								<button onclick="showkeyornot()" data-showkey-button data-showkey="hhide">Ausblenden</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Textgröße der Tastatur</h4>
+								<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontnormal" disabled>Normal</button>
+								<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontbigger">Größer</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Design</h4>
+								<button onclick="changetheme()" data-theme-button data-theme="light" disabled>Helles</button>
+								<button onclick="changetheme()" data-theme-button data-theme="dark">Dunkles</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+						</div>
+						<br/>                    
+						<h3>Profil & Statistiken <span>+</span></h3>
+						<div>
+							<br/>
+								<button onclick="exportStatsToJson()">Exportieren</button>
+								<button onclick="importStatsFromJson()">Importieren</button>
+								<button onclick="FusionStatsJson()">Zusammenführen</button>
+								<button onclick="clearStats()">Zurücksetzen</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+						</div>
+						<br/>                    
+						<h3>Sprache <span>+</span></h3>
+						<div class="lang-switcher">
+							<br/>
+							<span class="mbt-button disabled">Deutsch</span>
+							<a href="./" title="English" class="mbt-button" onclick="setLanguage('en')">English</a>
+							<a href="es.html" title="Español" class="mbt-button" onclick="setLanguage('es')">Español</a>
+							<a href="fr.html" title="Français" class="mbt-button" onclick="setLanguage('fr')">Français</a>
+							<a href="tr.html" title="Türkçe" class="mbt-button" onclick="setLanguage('tr')">Türkçe</a>
+							<div style="width:100%; clear:both; height:10px;"></div>
+						</div>
+						<br/>              
                     <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Positionsfilterung</h4>
-                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Klassisch</button>
-                    <button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Meister</button> 
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Ihre Spielsteinfarbe</h4>
-					<button onclick="chooseColor()" data-color-button data-color="black" disabled>Schwarz</button>
-					<button onclick="chooseColor()" data-color-button data-color="white">Weiß</button>
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Die Ausrichtung des Bretts</h4>
-                    <button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Im Uhrzeigersinn</button>
-                    <button onclick="orientation('')" data-clock-button data-clock="counter">Gegen den Uhrzeigersinn</button>
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Virtuellen Tastatur</h4>
-                    <button onclick="showkeyornot()" data-showkey-button data-showkey="sshow" disabled>Anzeigen</button>
-                    <button onclick="showkeyornot()" data-showkey-button data-showkey="hhide">Ausblenden</button>
-                    <div style="width:100%; clear:both; height:10px;"></div>
-					<h4 style="margin-top:20px;margin-bottom:10px;">Textgröße der Tastatur</h4>
-					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontnormal" disabled>Normal</button>
-					<button onclick="keyboardfontsize(event)" data-keyboardsize-button data-keyboardsize="fontbigger">Größer</button>
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Fehlertyp beim Spielzug</h4>
-                    <button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Anzeigen</button>
-                    <button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Ausblenden</button>
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Wahrscheinlichkeitsdetails: Checker-Play-Tipps</h4>
-                    <button onclick="showproba(event)" data-showprob-button data-showprob="phide" disabled>Minimum</button>
-                    <button onclick="showproba(event)" data-showprob-button data-showprob="pshowe">Wesentlich</button>
-                    <button onclick="showproba(event)" data-showprob-button data-showprob="pshow">Rohdaten (GNUbg)</button>
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Wahrscheinlichkeitsdetails: Cube-Tipps</h4>
-                    <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pchide">Minimum</button> 
-                    <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshowe" disabled>Wesentlich</button>
-                    <button onclick="showprobacube(event)" data-showprobcube-button data-showprobcube="pcshow">Rohdaten (GNUbg)</button>   
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Profil & Statistiken</h4>
-                    <button onclick="exportStatsToJson()">Exportieren</button>
-                    <button onclick="importStatsFromJson()">Importieren</button>
-					<button onclick="FusionStatsJson()">Zusammenführen</button>
-                    <button onclick="clearStats()">Zurücksetzen</button>
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Design</h4>
-                    <button onclick="changetheme()" data-theme-button data-theme="light" disabled>Helles</button>
-                    <button onclick="changetheme()" data-theme-button data-theme="dark">Dunkles</button>
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-top:20px;margin-bottom:10px;">Sprache</h4>
-					<div class="lang-switcher">
-						<span class="mbt-button disabled">Deutsch</span>
-						<a href="./" class="mbt-button" onclick="setLanguage('en')">English</a>
-						<a href="es.html" class="mbt-button" onclick="setLanguage('es')">Español</a>
-						<a href="fr.html" class="mbt-button" onclick="setLanguage('fr')">Français</a>
-						<a href="tr.html" class="mbt-button" onclick="setLanguage('tr')">Türkçe</a>
-					</div> 
-                    <div style="width:100%; clear:both; height:10px;"></div>
-                    <h4 style="margin-bottom:10px;">&nbsp;</h4>
+                    <h4 style="margin-top:20px;margin-bottom:10px;">&nbsp;</h4>
                 </div>
                 
                 <div id="stats-tab" class="tab-content">
                     <br/>
-                    <p>
+                    <div class="itispip-hide" style="margin:1em 0;">
                         <div class="grade">
                             <div class="b" data-num="70"></div>
                             <div class="b" data-num="69"></div>
@@ -371,18 +490,19 @@
                             <div class="r" data-num="1"></div>
                         </div>
                         <div id="status">Sie sind ein XXX-Spieler :)</div>
-                    </p>
+                    </div>
                     <section id="stats" class="itischecker"></section>
                     <section id="statscube" class="itiscube"></section>
+                    <section id="statspip" class="itispip"></section>
                     <br/>
                 </div>
                 
                 <div id="def-tab" class="tab-content" style="display: none;">
                     <br/>
                     <section class="itischecker">
-						<h3>1. Bester Zug - Steine</h3>
-						<br/>
+						<h3>Klassifikation des besten Zuges <span>+</span></h3>
 						<p>
+							<br/>
 							&#9679; <b>Baut den Schlüsselpunkt auf</b>: Der Zug schließt oder verstärkt einen wichtigen strategischen Punkt (in der Regel den 5-Punkt).<br/><br/>
 							&#9679; <b>Baut die Prime auf</b>: Der Zug fügt einen Punkt hinzu oder festigt ihn, um eine Prime zu erweitern (eine Folge aufeinanderfolgender Punkte, die den Gegner blockiert).<br/><br/>
 							&#9679; <b>Bewahrt das Timing</b>: Der Zug vermeidet es, Steine vorzeitig bewegen zu müssen, und bewahrt so Flexibilität für künftige Würfe.<br/><br/>
@@ -404,22 +524,22 @@
 							&#9679; <b>Vollendet den Angriff</b>: Der Zug schließt eine Angriffssequenz ab, indem er die Kontrolle über den/die geschlagenen gegnerischen Stein(e) festigt.
 						</p>
 						<br/>
-						<h3>2. Fehlertyp - Spielsteine</h3>
-						<br/>
+						<h3>Fehlertyp <span>+</span></h3>
 						<p>
+							<br/>
 							&#9679; <b>Angriffschance verpasst</b><br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Offensichtlichen Treffer verpasst: Übersehen eines direkten Treffers, der die Dynamik verändert hätte.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Passiv in dynamischer Position: Zu vorsichtiges Spiel, obwohl die Position Aggressivität erfordert.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Suboptimaler Treffer / Falsches Ziel: Ein Treffer wird gesetzt, aber ein wirkungsvollerer Angriff war anderswo verfügbar.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasster taktischer Schlag: Unterlassung eines taktisch vorteilhaften Schlags auf einen exponierten gegnerischen Stein.<br/><br/>
 							&#9679; <b>Geringfügige Optimierung</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Geringfügige Pip-Anpassung / Leichte positionsbezogene Entscheidung: Positionelle Anpassung ohne kritische Auswirkung.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Geringfügige pip-Anpassung / Leichte positionsbezogene Entscheidung: Positionelle Anpassung ohne kritische Auswirkung.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gleichwertiger Zug: Es macht keinen Unterschied, ob man diesen oder den besten Zug spielt.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasste Angriffsgelegenheit: Ein Treffer war möglich, aber der Equity-Verlust ist zu gering, um als echter Fehler zu gelten.<br/><br/>
 							&#9679; <b>Ineffizienz im Rennen</b><br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Erheblicher Pip-Verlust: Erheblicher Verlust des Laufvorteils.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Erheblicher pip-Verlust: Erheblicher Verlust des Laufvorteils.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ineffizientes Ausspielen: Ineffizientes Herausspielen.<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Nicht optimaler Pip-Gewinn: Der Zug maximiert den Laufvorteil nicht effizient.<br/><br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Nicht optimaler pip-Gewinn: Der Zug maximiert den Laufvorteil nicht effizient.<br/><br/>
 							&#9679; <b>Passiver Fehler</b><br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gibt Initiative ab / Zu vorsichtig: Zu passives Spiel oder Aufgabe des Drucks auf den Gegner.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Strategischer Hauptfehler: Fehlerhafte Gesamtbeurteilung der Position.<br/>
@@ -436,11 +556,242 @@
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verlust eines Strukturpunkts: Aufgabe eines Schlüsselpunkts ohne eine Prime zu brechen oder einen Anker zu verlieren.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Verpasste Prime-Konsolidierung: Versäumnis, eine bestehende Prime zu verlängern oder zu verstärken.
 						</p>
+						<br/>
+						<h3>Merkblatt <span>+</span></h3>
+						<div>
+							<br/>
+							<h4>Tabelle 1</h4>
+							36 Kombinationen eines Würfelwurfs mit 2 Würfeln                    
+							<table>
+								<tbody>
+									<tr>
+										<td><b>1 - 1</b></td>
+										<td>2 - 1</td>
+										<td>3 - 1</td>
+										<td>4 - 1</td>
+										<td>5 - 1</td>
+										<td>6 - 1</td>
+									</tr>
+									<tr>
+										<td style="opacity:0.5;">1 - 2</td>
+										<td><b>2 - 2</b></td>
+										<td>3 - 2</td>
+										<td>4 - 2</td>
+										<td>5 - 2</td>
+										<td>6 - 2</td>
+									</tr>
+									<tr>
+										<td style="opacity:0.5;">1 - 3</td>
+										<td style="opacity:0.5;">2 - 3</td>
+										<td><b>3 - 3</b></td>
+										<td>4 - 3</td>
+										<td>5 - 3</td>
+										<td>6 - 3</td>
+									</tr>
+									<tr>
+										<td style="opacity:0.5;">1 - 4</td>
+										<td style="opacity:0.5;">2 - 4</td>
+										<td style="opacity:0.5;">3 - 4</td>
+										<td><b>4 - 4</b></td>
+										<td>5 - 4</td>
+										<td>6 - 4</td>
+									</tr>
+									<tr>
+										<td style="opacity:0.5;">1 - 5</td>
+										<td style="opacity:0.5;">2 - 5</td>
+										<td style="opacity:0.5;">3 - 5</td>
+										<td style="opacity:0.5;">4 - 5</td>
+										<td><b>5 - 5</b></td>
+										<td>6 - 5</td>
+									</tr>
+									<tr>
+										<td style="opacity:0.5;">1 - 6</td>
+										<td style="opacity:0.5;">2 - 6</td>
+										<td style="opacity:0.5;">3 - 6</td>
+										<td style="opacity:0.5;">4 - 6</td>
+										<td style="opacity:0.5;">5 - 6</td>
+										<td><b>6 - 6</b></td>
+									</tr>
+								</tbody>
+							</table>
+							<h4>Tabelle 2</h4>
+							Anzahl der pips pro Wurf: Im Durchschnitt rücken wir 8,2 pips pro Wurf vor                    
+							<table style="table-layout: fixed;">
+								<tbody>
+									<tr>
+										<td><b>Würfel</b></td>
+										<td><b>1</b></td>
+										<td><b>2</b></td>
+										<td><b>3</b></td>
+										<td><b>4</b></td>
+										<td><b>5</b></td>
+										<td><b>6</b></td>
+									</tr>
+									<tr>
+										<td><b>1</b></td>
+										<td>4</td>
+										<td>3</td>
+										<td>4</td>
+										<td>5</td>
+										<td>6</td>
+										<td>7</td>
+									</tr>
+									<tr>
+										<td><b>2</b></td>
+										<td>3</td>
+										<td>8</td>
+										<td>5</td>
+										<td>6</td>
+										<td>7</td>
+										<td>8</td>
+									</tr>
+									<tr>
+										<td><b>3</b></td>
+										<td>4</td>
+										<td>5</td>
+										<td>12</td>
+										<td>7</td>
+										<td>8</td>
+										<td>9</td>
+									</tr>
+									<tr>
+										<td><b>4</b></td>
+										<td>5</td>
+										<td>6</td>
+										<td>7</td>
+										<td>16</td>
+										<td>9</td>
+										<td>10</td>
+									</tr>
+									<tr>
+										<td><b>5</b></td>
+										<td>6</td>
+										<td>7</td>
+										<td>8</td>
+										<td>9</td>
+										<td>20</td>
+										<td>11</td>
+									</tr>
+									<tr>
+										<td><b>6</b></td>
+										<td>7</td>
+										<td>8</td>
+										<td>9</td>
+										<td>10</td>
+										<td>11</td>
+										<td>24</td>
+									</tr>
+								</tbody>
+							</table>
+							<h4>Tabelle 3</h4>
+							Wahrscheinlichkeit, einen Blot zu treffen
+							<table>
+								<thead>
+									<tr>
+										<th>Zu erreichende Zahl</th>
+										<th>Anzahl günstiger Würfe</th>
+										<th>Trefferwahrscheinlichkeit</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr><td>1</td><td>11</td><td>31%</td></tr>
+									<tr><td>2</td><td>12</td><td>33%</td></tr>
+									<tr><td>3</td><td>14</td><td>39%</td></tr>
+									<tr><td>4</td><td>15</td><td>42%</td></tr>
+									<tr><td>5</td><td>15</td><td>42%</td></tr>
+									<tr><td>6</td><td>17</td><td>47%</td></tr>
+									<tr><td>7</td><td>6</td><td>17%</td></tr>
+									<tr><td>8</td><td>6</td><td>17%</td></tr>
+									<tr><td>9</td><td>5</td><td>14%</td></tr>
+									<tr><td>10</td><td>3</td><td>8%</td></tr>
+									<tr><td>11</td><td>2</td><td>6%</td></tr>
+									<tr><td>12</td><td>3</td><td>8%</td></tr>
+									<tr><td>15</td><td>1</td><td>3%</td></tr>
+									<tr><td>16</td><td>1</td><td>3%</td></tr>
+									<tr><td>18</td><td>1</td><td>3%</td></tr>
+									<tr><td>20</td><td>1</td><td>3%</td></tr>
+									<tr><td>24</td><td>1</td><td>3%</td></tr>                            
+								</tbody>
+							</table>
+							<h4>Tabelle 4</h4>
+							Wahrscheinlichkeit, dass ein Stein wieder einsetzt
+							<table>
+								<thead>
+									<tr>
+										<th>Anzahl verfügbarer Felder</th>
+										<th>Anzahl günstiger Würfe</th>
+										<th>Wahrscheinlichkeit des Wiedereinsetzens</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr><td>6</td><td>36</td><td>100%</td></tr>
+									<tr><td>5</td><td>35</td><td>97%</td></tr>
+									<tr><td>4</td><td>32</td><td>89%</td></tr>
+									<tr><td>3</td><td>27</td><td>75%</td></tr>
+									<tr><td>2</td><td>20</td><td>56%</td></tr>
+									<tr><td>1</td><td>11</td><td>31%</td></tr>
+									<tr><td>0</td><td>0</td><td>0%</td></tr>                           
+								</tbody>
+							</table>
+							<h4>Tabelle 5</h4>
+							Wahrscheinlichkeit, dass der letzte Stein in einem Wurf rauskommt
+							<table>
+								<thead>
+									<tr>
+										<th>&nbsp;&nbsp;&nbsp;Position&nbsp;&nbsp;&nbsp;</th>
+										<th>Anzahl günstiger Würfe</th>
+										<th>Ausgangswahrscheinlichkeit</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr><td>Feld 6</td><td>27</td><td>75%</td></tr>
+									<tr><td>Feld 5</td><td>31</td><td>86%</td></tr>
+									<tr><td>Feld 4</td><td>34</td><td>94%</td></tr>
+									<tr><td>Feld 3</td><td>36</td><td>100%</td></tr>
+									<tr><td>Feld 2</td><td>36</td><td>100%</td></tr>
+									<tr><td>Feld 1</td><td>36</td><td>100%</td></tr>                        
+								</tbody>
+							</table>
+							<h4>Tabelle 6</h4>
+							Wahrscheinlichkeit, dass die letzten beiden Steine in einem Wurf rauskommen
+							<table>
+								<thead>
+									<tr>
+										<th>&nbsp;&nbsp;&nbsp;Position&nbsp;&nbsp;&nbsp;</th>
+										<th>Anzahl günstiger Würfe</th>
+										<th>Ausgangswahrscheinlichkeit</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr><td>Feld 6-6</td><td>4</td><td>11%</td></tr>
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-5</td><td>6</td><td>17%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-4</td><td>8</td><td>22%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-3</td><td>10</td><td>28%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-2</td><td>13</td><td>36%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-1</td><td>15</td><td>42%</td></tr>   
+									<tr><td>Feld 5-5</td><td>6</td><td>17%</td></tr>                      
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 5-4</td><td>10</td><td>28%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 5-3</td><td>14</td><td>39%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 5-2</td><td>19</td><td>53%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 5-1</td><td>23</td><td>64%</td></tr>    
+									<tr><td>Feld 4-4</td><td>11</td><td>31%</td></tr>                                            
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 4-3</td><td>17</td><td>47%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 4-2</td><td>23</td><td>64%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 4-1</td><td>29</td><td>81%</td></tr>    
+									<tr><td>Feld 3-3</td><td>17</td><td>47%</td></tr>                                                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 3-2</td><td>25</td><td>69%</td></tr>                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 3-1</td><td>34</td><td>94%</td></tr>    
+									<tr><td>Feld 2-2</td><td>26</td><td>72%</td></tr>                                                       
+									<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 2-1</td><td>36</td><td>100%</td></tr>     
+									<tr><td>Feld 1-1</td><td>36</td><td>100%</td></tr>                                             
+								</tbody>
+							</table>
+						</div>
                     </section>
                     <section class="itiscube">
-						<h3>1. Beste Entscheidung - Cube</h3>
-						<br/>
+						<h3>Klassifikation der besten Entscheidung <span>+</span></h3>
 						<p>
+							<br/>
 							&#9679; <b>Beachtet die Crawford-Regel</b>: Der Spieler verzichtet während des Crawford-Spiels auf das Verdoppeln, wie es die Regel vorschreibt.<br/><br/>
 							&#9679; <b>Behält den Cube, um auf mehr zu spielen</b>: Der Spieler verzichtet auf das Verdoppeln, um sich die Möglichkeit zu bewahren, auf Gammon oder einen größeren Gewinn zu spielen.<br/><br/>
 							&#9679; <b>Bewertet die Gammon-Chancen richtig</b>: Die Take/Pass-Entscheidung beruht auf einer zutreffenden Einschätzung der tatsächlichen Gammon-Wahrscheinlichkeit des Gegners.<br/><br/>
@@ -459,9 +810,9 @@
 							&#9679; <b>Wendet die Post-Crawford-Regel richtig an</b>: Der im Rückstand liegende Spieler verdoppelt sofort, wie es die Anforderungen der Post-Crawford-Phase verlangen.
 						</p>
 						<br/>
-						<h3>2. Fehlertyp - Würfel</h3>
-						<br/>
+						<h3>Fehlertyp <span>+</span></h3>
 						<p>
+							<br/>
 							&#9679; <b>Fehler beim Matchstand</b><br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Defensive Fehleinschätzung bei Gammon-Save: Der Gegner ist 2-away (Gammon-Go-Situation), und der Spieler nimmt trotz hoher Gammon-Gefahr an.<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Falsche Anwendung der Crawford-Regel: Ein Cube-Fehler, der auf einem falschen Verständnis der Crawford-Regel beruht.<br/>
@@ -484,307 +835,282 @@
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zu mutiger Take: Der Spieler machte einen zu gewagten oder ungerechtfertigten Take (außerhalb großer Gammon-Gefahr).<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zu vorsichtiger Pass: Zu vorsichtiger Pass; ein Take wäre vertretbar gewesen.
 						</p>
-                    </section>
-                    <br/>
-                </div>
-                
-                <div id="help-tab" class="tab-content" style="display: none;">
-                    <br/>
-                    <section class="itischecker">
-						<h4>Tabelle 1</h4>
-						<p>36 Kombinationen eines Würfelwurfs mit 2 Würfeln</p>                    
-						<table>
-							<tbody>
-								<tr>
-									<td><b>1 - 1</b></td>
-									<td>2 - 1</td>
-									<td>3 - 1</td>
-									<td>4 - 1</td>
-									<td>5 - 1</td>
-									<td>6 - 1</td>
-								</tr>
-								<tr>
-									<td style="opacity:0.5;">1 - 2</td>
-									<td><b>2 - 2</b></td>
-									<td>3 - 2</td>
-									<td>4 - 2</td>
-									<td>5 - 2</td>
-									<td>6 - 2</td>
-								</tr>
-								<tr>
-									<td style="opacity:0.5;">1 - 3</td>
-									<td style="opacity:0.5;">2 - 3</td>
-									<td><b>3 - 3</b></td>
-									<td>4 - 3</td>
-									<td>5 - 3</td>
-									<td>6 - 3</td>
-								</tr>
-								<tr>
-									<td style="opacity:0.5;">1 - 4</td>
-									<td style="opacity:0.5;">2 - 4</td>
-									<td style="opacity:0.5;">3 - 4</td>
-									<td><b>4 - 4</b></td>
-									<td>5 - 4</td>
-									<td>6 - 4</td>
-								</tr>
-								<tr>
-									<td style="opacity:0.5;">1 - 5</td>
-									<td style="opacity:0.5;">2 - 5</td>
-									<td style="opacity:0.5;">3 - 5</td>
-									<td style="opacity:0.5;">4 - 5</td>
-									<td><b>5 - 5</b></td>
-									<td>6 - 5</td>
-								</tr>
-								<tr>
-									<td style="opacity:0.5;">1 - 6</td>
-									<td style="opacity:0.5;">2 - 6</td>
-									<td style="opacity:0.5;">3 - 6</td>
-									<td style="opacity:0.5;">4 - 6</td>
-									<td style="opacity:0.5;">5 - 6</td>
-									<td><b>6 - 6</b></td>
-								</tr>
-							</tbody>
-						</table>
-						<h4>Tabelle 2</h4>
-						<p>Anzahl der Pips pro Wurf: Im Durchschnitt rücken wir 8,2 Pips pro Wurf vor</p>                    
-						<table style="table-layout: fixed;">
-							<tbody>
-								<tr>
-									<td><b>Würfel</b></td>
-									<td><b>1</b></td>
-									<td><b>2</b></td>
-									<td><b>3</b></td>
-									<td><b>4</b></td>
-									<td><b>5</b></td>
-									<td><b>6</b></td>
-								</tr>
-								<tr>
-									<td><b>1</b></td>
-									<td>4</td>
-									<td>3</td>
-									<td>4</td>
-									<td>5</td>
-									<td>6</td>
-									<td>7</td>
-								</tr>
-								<tr>
-									<td><b>2</b></td>
-									<td>3</td>
-									<td>8</td>
-									<td>5</td>
-									<td>6</td>
-									<td>7</td>
-									<td>8</td>
-								</tr>
-								<tr>
-									<td><b>3</b></td>
-									<td>4</td>
-									<td>5</td>
-									<td>12</td>
-									<td>7</td>
-									<td>8</td>
-									<td>9</td>
-								</tr>
-								<tr>
-									<td><b>4</b></td>
-									<td>5</td>
-									<td>6</td>
-									<td>7</td>
-									<td>16</td>
-									<td>9</td>
-									<td>10</td>
-								</tr>
-								<tr>
-									<td><b>5</b></td>
-									<td>6</td>
-									<td>7</td>
-									<td>8</td>
-									<td>9</td>
-									<td>20</td>
-									<td>11</td>
-								</tr>
-								<tr>
-									<td><b>6</b></td>
-									<td>7</td>
-									<td>8</td>
-									<td>9</td>
-									<td>10</td>
-									<td>11</td>
-									<td>24</td>
-								</tr>
-							</tbody>
-						</table>
-						<h4>Tabelle 3</h4>
-						<p>Wahrscheinlichkeit, einen Blot zu treffen</p>
-						<table>
-							<thead>
-								<tr>
-									<th>Zu erreichende Zahl</th>
-									<th>Anzahl günstiger Würfe</th>
-									<th>Trefferwahrscheinlichkeit</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr><td>1</td><td>11</td><td>31%</td></tr>
-								<tr><td>2</td><td>12</td><td>33%</td></tr>
-								<tr><td>3</td><td>14</td><td>39%</td></tr>
-								<tr><td>4</td><td>15</td><td>42%</td></tr>
-								<tr><td>5</td><td>15</td><td>42%</td></tr>
-								<tr><td>6</td><td>17</td><td>47%</td></tr>
-								<tr><td>7</td><td>6</td><td>17%</td></tr>
-								<tr><td>8</td><td>6</td><td>17%</td></tr>
-								<tr><td>9</td><td>5</td><td>14%</td></tr>
-								<tr><td>10</td><td>3</td><td>8%</td></tr>
-								<tr><td>11</td><td>2</td><td>6%</td></tr>
-								<tr><td>12</td><td>3</td><td>8%</td></tr>
-								<tr><td>15</td><td>1</td><td>3%</td></tr>
-								<tr><td>16</td><td>1</td><td>3%</td></tr>
-								<tr><td>18</td><td>1</td><td>3%</td></tr>
-								<tr><td>20</td><td>1</td><td>3%</td></tr>
-								<tr><td>24</td><td>1</td><td>3%</td></tr>                            
-							</tbody>
-						</table>
-						<h4>Tabelle 4</h4>
-						<p>Wahrscheinlichkeit, dass ein Stein wieder einsetzt</p>
-						<table>
-							<thead>
-								<tr>
-									<th>Anzahl verfügbarer Felder</th>
-									<th>Anzahl günstiger Würfe</th>
-									<th>Wahrscheinlichkeit des Wiedereinsetzens</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr><td>6</td><td>36</td><td>100%</td></tr>
-								<tr><td>5</td><td>35</td><td>97%</td></tr>
-								<tr><td>4</td><td>32</td><td>89%</td></tr>
-								<tr><td>3</td><td>27</td><td>75%</td></tr>
-								<tr><td>2</td><td>20</td><td>56%</td></tr>
-								<tr><td>1</td><td>11</td><td>31%</td></tr>
-								<tr><td>0</td><td>0</td><td>0%</td></tr>                           
-							</tbody>
-						</table>
-						<h4>Tabelle 5</h4>
-						<p>Wahrscheinlichkeit, dass der letzte Stein in einem Wurf rauskommt</p>
-						<table>
-							<thead>
-								<tr>
-									<th>&nbsp;&nbsp;&nbsp;Position&nbsp;&nbsp;&nbsp;</th>
-									<th>Anzahl günstiger Würfe</th>
-									<th>Ausgangswahrscheinlichkeit</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr><td>Feld 6</td><td>27</td><td>75%</td></tr>
-								<tr><td>Feld 5</td><td>31</td><td>86%</td></tr>
-								<tr><td>Feld 4</td><td>34</td><td>94%</td></tr>
-								<tr><td>Feld 3</td><td>36</td><td>100%</td></tr>
-								<tr><td>Feld 2</td><td>36</td><td>100%</td></tr>
-								<tr><td>Feld 1</td><td>36</td><td>100%</td></tr>                        
-							</tbody>
-						</table>
-						<h4>Tabelle 6</h4>
-						<p>Wahrscheinlichkeit, dass die letzten beiden Steine in einem Wurf rauskommen</p>
-						<table>
-							<thead>
-								<tr>
-									<th>&nbsp;&nbsp;&nbsp;Position&nbsp;&nbsp;&nbsp;</th>
-									<th>Anzahl günstiger Würfe</th>
-									<th>Ausgangswahrscheinlichkeit</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr><td>Feld 6-6</td><td>4</td><td>11%</td></tr>
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-5</td><td>6</td><td>17%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-4</td><td>8</td><td>22%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-3</td><td>10</td><td>28%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-2</td><td>13</td><td>36%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 6-1</td><td>15</td><td>42%</td></tr>   
-								<tr><td>Feld 5-5</td><td>6</td><td>17%</td></tr>                      
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 5-4</td><td>10</td><td>28%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 5-3</td><td>14</td><td>39%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 5-2</td><td>19</td><td>53%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 5-1</td><td>23</td><td>64%</td></tr>    
-								<tr><td>Feld 4-4</td><td>11</td><td>31%</td></tr>                                            
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 4-3</td><td>17</td><td>47%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 4-2</td><td>23</td><td>64%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 4-1</td><td>29</td><td>81%</td></tr>    
-								<tr><td>Feld 3-3</td><td>17</td><td>47%</td></tr>                                                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 3-2</td><td>25</td><td>69%</td></tr>                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 3-1</td><td>34</td><td>94%</td></tr>    
-								<tr><td>Feld 2-2</td><td>26</td><td>72%</td></tr>                                                       
-								<tr><td>&nbsp;&nbsp;&nbsp;__&nbsp;&nbsp;&nbsp; 2-1</td><td>36</td><td>100%</td></tr>     
-								<tr><td>Feld 1-1</td><td>36</td><td>100%</td></tr>                                             
-							</tbody>
-						</table>
-                    </section>
-                    <section class="itiscube">
-						<h4>1. Die GNU-Backgammon-Analyse entschlüsseln</h4>
-						<p>
-							Die KI-Analyse basiert auf Equity-Berechnungen (erwarteter Durchschnittswert einer Position).<br/>
+						<br/>
+						<h3>Merkblatt <span>+</span></h3>
+						<div>
 							<br/>
-							Hier ein Beispiel:
-						</p>
+							<h4>1. Die GNU-Backgammon-Analyse entschlüsseln</h4>
+							<p>
+								Die KI-Analyse basiert auf Equity-Berechnungen (erwarteter Durchschnittswert einer Position).<br/>
+								<br/>
+								Hier ein Beispiel:
+							</p>
+							<br/>
+							<p style="font-style:italic;text-align:center">
+								<u>Cube analysis</u><br/>
+								2-ply cubeless equity -0.236<br/>
+								0.435 0.050 0.001 - 0.565 0.155 0.003<br/>
+								<u>Cubeful equities</u><br/>
+								1. No Double -0.318<br/>
+								2. Double, Pass +1.000 ( +1.318)<br/>
+								3. Double, Take -0.855 ( -0.537)<br/>
+								Proper cube action: No Double, take (28.9%)<br/>
+							</p>
+							<br/>
+							<p>
+								&#9679; Der erste Abschnitt „Cube analysis“ bezieht sich auf die aktuelle Spielphase, ohne den Einsatz oder den Cube (Cubeless) zu berücksichtigen. Er gibt die Gewinnwahrscheinlichkeit für das Spiel an. Hier -0,236, was bedeutet, dass Sie gerade zurückliegen (das Minuszeichen).<br/>
+								&#9679; Die beiden Blöcke mit jeweils drei Zahlen geben die Gewinnwahrscheinlichkeiten für ein einfaches Spiel, ein Gammon und ein Backgammon für Sie und Ihren Gegner an (Sie: 43,5 % Wahrscheinlichkeit, ein einfaches Spiel zu gewinnen, 5 % für ein Gammon und 0,1 % für ein Backgammon. Ihr Gegner: 56,5 % Gewinnwahrscheinlichkeit bei einem einfachen Spiel, 15,5 % bei einem Gammon und 0,3 % bei einem Backgammon).<br/>
+								&#9679; Der zweite Teil „Cubeful Equity“ ist der tatsächliche Wert der Position unter Berücksichtigung des Würfelbesitzes, zukünftiger Verdopplungen und des Spielstands. Er zeigt Ihnen die Equity des Spiels an, gefolgt vom Equity-Gewinn oder -Verlust in Klammern. Sie finden immer drei Zeilen: No Double (es passiert nichts mit dem Würfel), Double, Pass (Sie verdoppeln und der Gegner passt), Double, Take (Sie verdoppeln und der Gegner nimmt an).<br/>
+								&#9679; Schließlich zeigt Ihnen die letzte Zeile „Proper Cube Action“ die beste Entscheidung an, gefolgt von der besten Entscheidung des Gegners. Hier ist es ein No Double, und falls Sie gedoppelt haben, muss der Gegner annehmen. Schließlich sind die 28,9% in Klammern die Häufigkeit, mit der der Gegner fälschlicherweise passen muss, damit das Doppeln gerechtfertigt ist.<br/>
+								&#9679; Hinweis: Die Cube-Analyse wird immer aus der Sicht des Spielers angezeigt, der den Cube besitzt (derjenige, der verdoppeln kann). Wenn Ihr Gegner verdoppelt hat und Sie die Analyse anfordern, lässt sich Ihre Entscheidung am zweiten Begriff der Zeile 'Proper cube action' ablesen (hier das Wort take).
+							</p>
+							<br/>
+							<h4>2. Die Take-Punkte</h4>
+							<p>
+								Der „Take-Punkt“ ist die erforderliche Gewinnwahrscheinlichkeit, um die Annahme eines Würfels (Take) zu rechtfertigen.<br/>
+								Die Entscheidungsschwelle variiert je nach Spielformat:<br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Money Game: 25 %<br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Match („toter“ Würfel / letzter Punkt): 25 % (der Würfel erreicht den Spielstand des Matches / es fehlt nur noch ein Punkt, um das Match zu beenden)<br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Match (2-away / 2-away): 30 % (gleicher Punktestand und jedem fehlen noch 2 Punkte zum Sieg)
+							</p>
+							<br/>
+							<h4>3. Entscheidung im Lauf (8 %-, 9 %- und 12 %-Regel)</h4>
+							<p>TIn einem Lauf ohne Kontakt (kein Stein kann geschlagen werden) hängt die Entscheidung, zu verdoppeln oder anzunehmen, ausschließlich vom Unterschied im pip Count im Vergleich zur Gesamtpunktzahl des Gegners ab.</p>         
+							<table>
+								<thead>
+									<tr>
+										<th>Vorsprung des Spielers am Zug</th>
+										<th>Entscheidung des Spielers</th>
+										<th>Entscheidung des Gegners</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr><td>Weniger als 8 % Vorsprung</td><td>Kein Double</td><td>Take</td></tr>
+									<tr><td>Zwischen 8 % und 9 % Vorsprung</td><td>Double</td><td>Take</td></tr>
+									<tr><td>Zwischen 10 % und 11 % Vorsprung</td><td>Redouble</td><td>Take</td></tr>
+									<tr><td>12 % Vorsprung oder mehr</td><td>Double</td><td>Pass</td></tr>                            
+								</tbody>
+							</table>
+							<br/>
+							<h4>4. Fenster für das Verdoppeln (Money Game)</h4>
+							<p>
+								Damit das Verdoppeln mathematisch optimal ist, müssen Ihre Gewinnchancen in einem bestimmten Bereich liegen:<br/>
+								&#9679; Schwellenwert für das Verdoppeln: Sie müssen eine Gewinnchance von etwa 66 % bis 68 % haben, um den Würfel zu setzen.<br/>
+								&#9679; Pass-Schwelle: Der Gegner muss weniger als 25 % Gewinnchancen haben, um abzulehnen.<br/>
+								&#9679; Zu gut zum Verdoppeln: Wenn Ihre Gewinnchancen über 75 % liegen und das Gammon-Potenzial hoch ist, ist das Verdoppeln ein Fehler, da es dem Gegner ermöglicht, mit einem Punktverlust davonzukommen, während Sie 2 oder mehr Punkte gewinnen könnten.
+							</p>
+						</div>
+                    </section>
+                    <section class="itispip">
+                        <h3>Merkblatt – Pip-Zählung <span>+</span></h3>
+                        <div>
+                            <br/>
+							<h4><b>1. Berechnung der Pip-Zahl</b></h4>
+                            <br/>
+                            <h4>Methode 1: Die exakte Zählung (die Pivot-Methode / Shift-Methode)</h4>
+                            <p>
+								<br/>
+                                Anstatt jeden Stein einzeln zu addieren (1×1 + 2×3, ...), gruppiert man die Steine um Schlüsselpunkte (6, 13, 18) und gleicht die Differenzen aus.
+								<br/><br/>
+                                <b>1.</b> Legen Sie einen Pivot-Punkt fest (zum Beispiel Punkt 6 für das Heimfeld, Punkt 13 für das Außenfeld).
+                                <br/><br/>
+								<b>2.</b> Stellen Sie sich Ihre Spielsteine auf diesem Pivot-Punkt vor: Wenn Sie 5 Spielsteine um Punkt 6 verteilt haben (z. B. 2 auf 7, 2 auf 6, 1 auf 5), behandeln Sie sie so, als befänden sich alle 5 Spielsteine auf Punkt 6 (5 × 6 = 30).
+								<br/><br/>
+                                <b>3.</b> Wenden Sie den Versatz an:
+                                <br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Die 2 Spielsteine auf 7 addieren +2 Punkte (+1 pro Spielstein).
+								<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Der Stein auf Punkt 5 zieht 1 pip ab.
+								<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Gesamtwert für die Zone: 30 + 2 − 1 = 31 pips.
+								<br/><br/>
+                                <b>4.</b> Wiederholen Sie dies für alle 4 Quadranten und addieren Sie die Summen.
+                                <br/>
+                                <br/>
+                            </p>
+							<h4>Methode 2: Die Näherungsberechnung (Quadrantenmethode / Visuelle Gewichtung)</h4>
+                            <p>
+                                <br/>
+                                Ideal, um schnell abzuschätzen, wie weit man zurückliegt oder in Führung liegt, ohne komplexe Kopfrechnungen durchführen zu müssen.
+								<br/><br/>
+                                <b>1.</b> Teilen Sie das Brett in vier Quadranten auf und weisen Sie jedem Quadranten eine durchschnittliche Gewichtung pro Stein zu:
+                                <br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - Ihr Heimfeld: ≈ 3,5 pips pro Spielstein
+                                <br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ihr Außenfeld: ≈ 9,5 pips pro Spielstein
+								<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Außenfeld des Gegners: ≈ 15,5 pips pro Stein
+                                <br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Heimfeld des Gegners: ≈ 21,5 pips pro Stein
+                                <br/><br/>
+                                <b>2.</b> Zählen Sie einfach die Anzahl der Steine in jedem Quadranten.
+								<br/><br/>
+                                <b>3.</b> Multiplizieren Sie diese mit dem durchschnittlichen Gewicht des Quadranten und addieren Sie die Summen.
+                                <br/>
+                                <br/>
+                            </p>
+                            <p>
+								<i>Beachten Sie, dass es viele andere Möglichkeiten gibt, die Pip-Zahl zu berechnen.</i>
+                            </p>
+                            <br/>
+                            <h4><b>2. Berechnung der relativen Pip-Zahl (Pip-Differenz)</b></h4>
+							<br/>
+                            <p>
+                                Um herauszufinden, wer in Führung liegt und mit welchem Vorsprung, darf man nicht einfach die Gesamtpunktzahl jedes Spielers addieren und dann voneinander abziehen. Das dauert zu lange und ist fehleranfällig.
+                            </p>
+                            <br/>
+							<h4>Die universelle Methode: Die Streichmethode</h4>
+                            <p>
+                                <br/>
+                                <b>1.</b> Gegensätzliche Spielsteine auslöschen:
+								<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Wenn Sie 2 Steine auf Ihrem 6-Punkt haben und Ihr Gegner 2 Steine auf seinem 6-Punkt, heben sie sich gegenseitig auf (0-Punkt-Unterschied).
+								<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Wenn Sie einen Stein auf dem 13er-Punkt haben und Ihr Gegner ebenfalls, ignorieren Sie diese.
+                                <br/><br/>
+                                <b>2.</b> Benachbarte Steine versetzen:
+								<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Befindet sich einer Ihrer Spielsteine auf Ihrem Punkt 8 gegenüber einem gegnerischen Spielstein auf dessen Punkt 6, bedeutet dies, dass Sie in diesem Duell um +2 pips zurückliegen.
+                                <br/><br/>
+								<b>3.</b> Nur den Rest berechnen:
+                                <br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Sobald alle Paare aufgerechnet wurden, bleiben nur noch 3 oder 4 nicht ausgeglichene Steine auf dem Brett übrig.
+								<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Addieren Sie einfach den Wert dieser wenigen verbleibenden Spielsteine, um die relative Netto-Punktzahl zu erhalten.
+                                <br/>
+                                <br/>
+							</p>
+                            <p>
+                              <i>Beachten Sie, dass ein positiver Wert bedeutet, dass Sie zurückliegen, und ein negativer Wert, dass Sie Ihrem Gegner voraus sind.</i>
+                            </p>
+                        </div>
+                        <br/>
+						<h3>Merkblatt – Positionsbewertung <span>+</span></h3>
+                        <div>
+                            <br/>
+                            <h4><b>1. Ermittlung der Gewinnwahrscheinlichkeit (Win%)</b></h4>
+							<br/>
+                            <p>
+                                Im Wettkampf erfolgt die Bewertung der Gewinnwahrscheinlichkeit in zwei Schritten: zunächst die grundlegende Berechnung für das Rennen, gefolgt von taktischen Anpassungen der Position.
+                            </p>
+                            <br/>
+                            <h4>Schritt A: Die Grundlagen des Rennens (vereinfachte Janowski-Formel)</h4>
+                            <br/>
+                            <p>
+                            In einer reinen Rennposition (ohne Kontakt):<br/>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - Bei einem durchschnittlichen Rennen (insgesamt ≈ 70–80 pips) entspricht ein Vorsprung von 1 pip einer um 1,5 % bis 2 % höheren Gewinnchance im Vergleich zum Durchschnitt von 50 %.<br/>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - Bei einem kurzen Rennen (≈ 40–50 pips) entspricht ein Vorsprung von 1 pip einer Gewinnwahrscheinlichkeit von etwa 2,5 % bis 3 %.<br/>
+                            <br/>
+                            Gewinnwahrscheinlichkeit ≈ 50 % + (Vorsprung in pips × 1,8)<br/>
+							<br/>
+                            <i>Beispiel: Sie haben bei einem Standard-Rennen einen Vorsprung von 6 pips ≈ 50 % + (6 × 1,8) ≈ 61 % Gewinnwahrscheinlichkeit.</i>
+                            </p>
+                            <br/>
+							<h4>Schritt B: Anpassungen (Kontakt und Struktur)</h4>
+                            <br/>
+                            <p>
+                                Nehmen Sie anschließend entsprechend der Brettstruktur Anpassungen an Ihrem Basisprozentsatz vor:<br/>
+                                <br/>
+								<b>1.</b> Der Prime (Priming / Blockieren)<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ein 6-Punkte-Prime, der einen gegnerischen Stein blockiert, erhöht Ihre Gewinnquote um +15 % bis +25 %.<br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ein 5-Punkt-Prime sorgt für einen Anstieg um ca. +10 %.<br/>
+                                <br/>
+                                <b>2.</b> Eingeschlossene Spielsteine (hinter einem Prime eingeschlossen)<br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Jeder Stein, der im Heimfeld des Gegners blockiert ist, während dieser über eine solide Struktur verfügt, kostet Sie −10 % bis −15 %.<br/>
+                                <br/>
+                                <b>3.</b> Die Qualität Ihres Heimfelds<br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Ein geschlossenes Feld (alle sechs Punkte besetzt) gegenüber einem offenen Feld des Gegners bringt +10%.<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - Wenn Sie Steine unnötigerweise ganz hinten (auf den Feldern 1 oder 2) stapeln, verlieren Sie an Flexibilität, was Ihre Gewinnquote um −5 % verringert.<br/>
+                                <br/>
+                                <b>4.</b> Blots (ungedeckte Steine)<br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Wenn Sie einen Blot in der direkten Schusslinie des Gegners stehen lassen (innerhalb von 6 pips – ein direkter Schuss), verringern sich Ihre Gewinnchancen um etwa −5 % bis −10 %, je nach Stärke des gegnerischen Spielfelds.
+							<br/>
+                            <br/>
+                            </p>
+							<h4>2. Einschätzung der Chancen auf ein Gammon (Gammon%)</h4>
+                            <p>
+                            <br/>
+                                Es gibt drei Hauptszenarien:<br/>
+                                <br/>
+								<b>1.</b> Der Blitz (Schneller Angriff auf die Bar)<br/>
+                                <br/>
+                                <u>Ausgangslage:</u> Sie haben ein oder zwei Steine Ihres Gegners auf der Bar festgehalten und Ihre eigene Heimfeld ist bereits sehr stark besetzt (4, 5 oder 6 Punkte belegt).<br/>
+								<br/>
+                                <u>Einschätzung:</u><br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Brett mit 4–5 besetzten Punkten + ein Stein des Gegners auf der Bar: 30 % bis 50 % Chance auf ein Gammon. <br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;– Geschlossenes Brett (6 Punkte) + 1 oder 2 gegnerische Steine auf der Bar: 50 % bis 70 % Chance auf ein Gammon.<br/>
+                                <br/>
+								<b>2</b>. Priming (Einsperren hinter einer Prime)<br/>
+                                <br/>
+                                <u>Situation:</u> Sie sperren die Steine Ihres Gegners hinter einer Prime auf dem 5. oder 6. Punkt ein und schließen dann nach und nach Ihr Heimfeld.<br/>
+								<br/>
+                                <u>Einschätzung:</u><br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Aktive 6-Prime mit 2 hinter ihr eingesperrten Steinen des Gegners: 25 % bis 40 % Chance auf ein Gammon.<br/>
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;– Wenn der Gegner gezwungen ist, seine eigene Struktur aufzubrechen, während er auf seine Flucht wartet: 40 % bis 60 % Chance auf ein Gammon.<br/>
+								<br/>
+                                <b>3.</b> Race-Gammon<br/>
+                                <br/>
+                                <u>Situation:</u> Das Spiel hat sich zu einem reinen Race entwickelt (kein Kontakt).<br/>
+                                <br/>
+								<u>Die Faustregel:</u> Wenn Sie anfangen, Ihre Steine abzutragen, während Ihr Gegner noch Steine außerhalb seines Heimfeldes hat:<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - Gegner liegt um mehr als 30 pips zurück ≈ 15 % bis 25 % Chance auf ein Gammon.<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Rückstand des Gegners > 40 pips ≈ 40 % bis 60 % Chance auf ein Gammon.
+							<br/>
+                            <br/>
+                            </p>
+                            <h4>3. Einschätzung der Chancen auf ein Backgammon (BG%)</h4>
+                            <p>
+							<br/>
+                            Die drei kumulativen Bedingungen, damit ein BG%-Wert signifikant ist (> 5 %):<br/>
+                            <b>1.</b> Ein Stein des Gegners ist tief eingekesselt: Der Gegner hat mindestens einen Stein auf der Bar oder auf Ihren Punkten 1 oder 2 blockiert.<br/>
+							<b>2.</b> Ihr Heimfeld ist versiegelt: Sie haben ein geschlossenes Feld, bei dem alle sechs Punkte besetzt sind (oder fünf Punkte sicher besetzt sind), um den Gegner am Eindringen oder Entkommen zu hindern.<br/>
+                            <b>3.</b> Eine Ausstiegsphase ist bereits im Gange: Sie haben bereits damit begonnen, mehrere Steine herauszubringen.<br/>
+							<br/>
+                            <u>Übersicht zur schnellen BG%-Einschätzung:</u><br/>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Bedingungen nicht erfüllt (der Gegner hat Ihr Außenfeld bereits überquert): 0 % bis 1 % (vernachlässigbar).<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;– Gegner auf Punkt 1 oder 2 eingekesselt und Sie beginnen mit dem Abtragen: 3 % bis 8 % BG.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Gegner auf der Bar + geschlossenes Brett + Sie haben bereits 4 bis 6 Steine abgetragen: ≈ 10 % bis 20 % BG.
+							</p>
+						</div>
+                    </section>
+                    <section>
 						<br/>
-						<p style="font-style:italic;text-align:center">
-							<u>Cube analysis</u><br/>
-							2-ply cubeless equity -0.236<br/>
-							0.435 0.050 0.001 - 0.565 0.155 0.003<br/>
-							<u>Cubeful equities</u><br/>
-							1. No Double -0.318<br/>
-							2. Double, Pass +1.000 ( +1.318)<br/>
-							3. Double, Take -0.855 ( -0.537)<br/>
-							Proper cube action: No Double, take (28.9%)<br/>
-						</p>
-						<br/>
+						<h3>Definitions <span>+</span></h3>
 						<p>
-							&#9679; Der erste Abschnitt „Cube analysis“ bezieht sich auf die aktuelle Spielphase, ohne den Einsatz oder den Cube (Cubeless) zu berücksichtigen. Er gibt die Gewinnwahrscheinlichkeit für das Spiel an. Hier -0,236, was bedeutet, dass Sie gerade zurückliegen (das Minuszeichen).<br/>
-							&#9679; Die beiden Blöcke mit jeweils drei Zahlen geben die Gewinnwahrscheinlichkeiten für ein einfaches Spiel, ein Gammon und ein Backgammon für Sie und Ihren Gegner an (Sie: 43,5 % Wahrscheinlichkeit, ein einfaches Spiel zu gewinnen, 5 % für ein Gammon und 0,1 % für ein Backgammon. Ihr Gegner: 56,5 % Gewinnwahrscheinlichkeit bei einem einfachen Spiel, 15,5 % bei einem Gammon und 0,3 % bei einem Backgammon).<br/>
-							&#9679; Der zweite Teil „Cubeful Equity“ ist der tatsächliche Wert der Position unter Berücksichtigung des Würfelbesitzes, zukünftiger Verdopplungen und des Spielstands. Er zeigt Ihnen die Equity des Spiels an, gefolgt vom Equity-Gewinn oder -Verlust in Klammern. Sie finden immer drei Zeilen: No Double (es passiert nichts mit dem Würfel), Double, Pass (Sie verdoppeln und der Gegner passt), Double, Take (Sie verdoppeln und der Gegner nimmt an).<br/>
-							&#9679; Schließlich zeigt Ihnen die letzte Zeile „Proper Cube Action“ die beste Entscheidung an, gefolgt von der besten Entscheidung des Gegners. Hier ist es ein No Double, und falls Sie gedoppelt haben, muss der Gegner annehmen. Schließlich sind die 28,9% in Klammern die Häufigkeit, mit der der Gegner fälschlicherweise passen muss, damit das Doppeln gerechtfertigt ist.<br/>
-							&#9679; Hinweis: Die Cube-Analyse wird immer aus der Sicht des Spielers angezeigt, der den Cube besitzt (derjenige, der verdoppeln kann). Wenn Ihr Gegner verdoppelt hat und Sie die Analyse anfordern, lässt sich Ihre Entscheidung am zweiten Begriff der Zeile 'Proper cube action' ablesen (hier das Wort take).
-						</p>
-						<br/>
-						<h4>2. Die Take-Punkte</h4>
-						<p>
-							Der „Take-Punkt“ ist die erforderliche Gewinnwahrscheinlichkeit, um die Annahme eines Würfels (Take) zu rechtfertigen.<br/>
-							Die Entscheidungsschwelle variiert je nach Spielformat:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Money Game: 25 %<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Match („toter“ Würfel / letzter Punkt): 25 % (der Würfel erreicht den Spielstand des Matches / es fehlt nur noch ein Punkt, um das Match zu beenden)<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Match (2-away / 2-away): 30 % (gleicher Punktestand und jedem fehlen noch 2 Punkte zum Sieg)
-						</p>
-						<br/>
-						<h4>3. Entscheidung im Lauf (8 %-, 9 %- und 12 %-Regel)</h4>
-						<p>TIn einem Lauf ohne Kontakt (kein Stein kann geschlagen werden) hängt die Entscheidung, zu verdoppeln oder anzunehmen, ausschließlich vom Unterschied im Pip Count im Vergleich zur Gesamtpunktzahl des Gegners ab.</p>         
-						<table>
-							<thead>
-								<tr>
-									<th>Vorsprung des Spielers am Zug</th>
-									<th>Entscheidung des Spielers</th>
-									<th>Entscheidung des Gegners</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr><td>Weniger als 8 % Vorsprung</td><td>Kein Double</td><td>Take</td></tr>
-								<tr><td>Zwischen 8 % und 9 % Vorsprung</td><td>Double</td><td>Take</td></tr>
-								<tr><td>Zwischen 10 % und 11 % Vorsprung</td><td>Redouble</td><td>Take</td></tr>
-								<tr><td>12 % Vorsprung oder mehr</td><td>Double</td><td>Pass</td></tr>                            
-							</tbody>
-						</table>
-						<br/>
-						<h4>4. Fenster für das Verdoppeln (Money Game)</h4>
-						<p>
-							Damit das Verdoppeln mathematisch optimal ist, müssen Ihre Gewinnchancen in einem bestimmten Bereich liegen:<br/>
-							&#9679; Schwellenwert für das Verdoppeln: Sie müssen eine Gewinnchance von etwa 66 % bis 68 % haben, um den Würfel zu setzen.<br/>
-							&#9679; Pass-Schwelle: Der Gegner muss weniger als 25 % Gewinnchancen haben, um abzulehnen.<br/>
-							&#9679; Zu gut zum Verdoppeln: Wenn Ihre Gewinnchancen über 75 % liegen und das Gammon-Potenzial hoch ist, ist das Verdoppeln ein Fehler, da es dem Gegner ermöglicht, mit einem Punktverlust davonzukommen, während Sie 2 oder mehr Punkte gewinnen könnten.
+							<br/>
+							&#9679; <b>Ply</b>: Dies ist die Maßeinheit zur Bestimmung der Analysetiefe. Ein Ply ist ein Spielzug eines Spielers. Ein 0-Ply entspricht einer sofortigen und statischen Bewertung der Position nach dem Zug, ohne Berücksichtigung von Würfelwürfen oder zukünftigen Antworten. Ein 1-Ply analysiert Ihren Zug und die beste Antwort des Gegners. Ein 2-Ply (das „World Class“-Niveau) analysiert Ihren Zug, die Antwort des Gegners und Ihren nächsten Zug. Ein 3-Ply (das „Grandmaster“-Niveau) analysiert Ihren Zug, die Antwort des Gegners, Ihren nächsten Zug und die darauffolgende Antwort des Gegners. Es unterscheidet sich vom Rollout, das keine theoretische Analyse ist, sondern eine statistische Simulation, die Tausende von Spielen simuliert, um den besten Zug zu ermitteln.<br/><br/>
+							&#9679; <b>Move Filter</b>: Hierbei handelt es sich um ein GNUbg-Tool, mit dem die Anzahl der eingehend analysierten Zugkandidaten begrenzt wird, um Rechenzeit zu sparen. Es erstellt zunächst eine Rangliste der möglichen Züge und eliminiert die schlechtesten, bevor die nachfolgenden Züge untersucht werden.<br/><br/>
+							&#9679; <b>Equity-Verlust</b>: Differenz zwischen dem bestmöglichen Zug und dem tatsächlich gespielten Zug. Je geringer der Equity-Verlust, desto besser. Sie können davon ausgehen, dass Sie einen ausgezeichneten Zug gespielt haben, wenn Ihr Equity-Verlust unter 0,02 liegt; Sie begehen einen kleinen Fehler, wenn er zwischen 0,02 und 0,08 liegt; und einen großen Fehler (Blunder), wenn Sie mehr als 0,08 verlieren.<br/><br/>
+							&#9679; <b>Jacoby</b>: Die Jacoby-Regel gilt beim Money Game (außerhalb von Matches). In diesem Fall zählt ein Gammon oder Backgammon (doppelter oder dreifacher Sieg) nur, wenn der Würfel benutzt wurde.<br/><br/>
+							&#9679; <b>Beavers</b>: Ein Beaver ist eine besondere Antwort auf ein Double: Wenn der Gegner verdoppelt, ist es möglich, anzunehmen und sofort zurückzuverdoppeln (ohne ihm die Wahl zu lassen). Der Würfel geht auf das Doppelte des vorgeschlagenen Wertes, wechselt aber nicht den Besitzer.<br/><br/>
+							&#9679; <b>Crawford</b>: Die Crawford-Regel gilt bei Matches: Wenn ein Spieler 1 Punkt vom Sieg entfernt ist, ist die nächste Partie eine Crawford-Partie. Während dieser Partie ist der Würfel verboten. Danach wird der Würfel wieder einsetzbar.<br/><br/>
+							&#9679; <b>Cubeless</b>: Die Position wird analysiert, als gäbe es keinen Würfel. Es werden nur die Chancen analysiert, die eigene Partie zu gewinnen oder zu verlieren.<br/><br/>
+							&#9679; <b>Cubeful</b>: Die Verwendung des Würfels wird in der Analyse berücksichtigt.<br/><br/>
+							&#9679; <b>ER (Error Rate) / PR (Performance Rating)</b>: Die ER gibt den Durchschnitt der Fehler pro Zug, also der Equity-Verluste, an. Je niedriger die ER, desto besser spielt der Spieler. Auf ihrer Grundlage wird die PR (Performance Rating) berechnet, die das Spielniveau angibt. Je niedriger die PR, desto stärker die Leistung. Zusammenfassend: Die ER misst die Fehler, die PR übersetzt diese in ein Leistungsniveau. PR-Klassifizierung zu Informationszwecken:<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Robot: 0 - 1<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Weltklasse: 1 - 4<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Experte: 4 - 7<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fortgeschritten +: 7 - 11<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fortgeschritten: 11 - 16<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mittelstufe: 16 - 22<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Anfänger: 22+
 						</p>
                     </section>
                     <br/>
+                    <p>
+						<i>Bitte beachten Sie, dass MBT grundlegende theoretische Konzepte vorstellt und keineswegs den Anspruch erhebt, vollständig zu sein. Für ein umfassendes Verständnis bleibt die Fachliteratur zum Backgammon Ihre wichtigste Quelle.</i>
+					</p>
+                    <br/>
                 </div>
-				
-                <div id="ko-tab" class="tab-content">
+					
+                <div id="ko-tab" class="tab-content" style="display: none;">
                     <br/>        
+                    <p>Eine GNUbg-ID angeben:</p> 
+                    <p class="ko-paste-row">
+                        <input type="text" id="paste-positionid" inputmode="none" autocomplete="off" maxlength="50" placeholder="GNUbg ID">
+                        <button onclick="pastePositionId()">Einfügen</button>
+                        <button id="checkPositionIdBtn" onclick="checkPositionId()">Absenden</button>
+                    </p>
                     <p>'+' für Ihre Steine, '-' für den Gegner:</p>         
 					<div id="koinput" class="ko-wrapper">
 						<div class="ko-columns">
@@ -798,7 +1124,7 @@
 							</div>
 						</div>
 						<br/>
-						<section class="itischecker">
+						<section class="ko-dice-section">
 							<div class="ko-dice">
 								<div class="dice-row">
 									<span>Von 1</span>
@@ -838,19 +1164,37 @@
 							<div class="ko-cube"> 
 								<div class="cube-row">
 									<span>Würfelwert</span>
-									<button onclick="adjustCube(1,1)">-</button>
+									<button onclick="adjustCube(1,-1)">-</button>
 									<input id="kocube1" type="text" readonly value="64">
 									<button onclick="adjustCube(1,1)">+</button>
+								</div>
+							</div>
+							<br/>
+							<div class="ko-cubeO"> 
+								<div class="cubeO-row">
+									<span>Besitzer des Würfels</span>
+									<button onclick="adjustCubeO(1,1)">-</button>
+									<input id="kocubeO1" type="text" readonly value="Ich">
+									<button onclick="adjustCubeO(1,-1)">+</button>
 								</div>
 							</div>
 						</section>
 					</div>
                     <br/>
                     <p style="display:flex;justify-content: flex-end;">
-                        <button id="clearko" onclick="resetboard()">Leeres Brett</button>
-                        <button id="submitko">Diese Position Spielen</button>
+					<button id="clearko" onclick="resetboard()">Leeres Brett</button>
+					<button id="submitko">Diese Position Spielen</button>
                     </p>  
-                    <br/>
+					<div class="mbt-tip-box">
+                        <p class="mbt-tip-title"><i>Tipp: Erstellen Sie einen direkten Link zu einer beliebigen Position</i></p>
+                        <p class="mbt-tip-subtitle">Steine</p>
+						<p class="mbt-tip-formula">URL der Website + <b>?</b> + Position ID + die beiden Würfelzahlen</p>
+                        <p class="mbt-tip-code">https://backgammon-trainer.ovh/?qzMXAAZrPGMAAw43</p>
+						<p class="mbt-tip-subtitle">Würfel</p>
+                        <p class="mbt-tip-formula">URL der Website + <b>?</b> + Match ID + <b>.</b> + Position ID + <b>.</b> + GNUbg-Punktestand + <b>,</b> + Ihr Punktestand + <b>.</b> + Spieldauer + <b>. </b> + <b>D</b> (double/no double) oder <b>T</b> (take/pass)</p>
+						<p class="mbt-tip-code">https://backgammon-trainer.ovh/?cAmgAEAAAAAE.Zj6GAQNm3sABJA.4,0.5.D</p>
+                    </div>
+					<br/>
                     <p><i>Wahrscheinlichkeit, die letzten zwei Steine mit einem Wurf rauszuspielenDiese Funktion wurde ausschließlich für Bildungszwecke und die Analyse nach dem Spiel entwickelt. Ziel ist es, Ihnen bei der Verbesserung zu helfen, nicht Sie bei einem laufenden Spiel zu unterstützen. MBT bietet keine Automatisierung für Online-Echtzeitspiele an und kann nicht für die Art und Weise Ihrer Nutzung verantwortlich gemacht werden.</i></p>
                     <br/>
                 </div>
@@ -869,7 +1213,7 @@
                 
                 <div id="about-tab" class="tab-content" style="display: none;">
                     <br/>
-                    <p id="PlayStore" style="text-align:center"><i>Im <a href="https://play.google.com/store/apps/details?id=com.mbt.trainer" target="_blank">Play Store</a> verfügbar oder direkt über Ihren Browser installierbar</i><br/>&nbsp;</p>
+                    <p id="PlayStore" style="text-align:center"><i>Im <a href="https://play.google.com/store/apps/details?id=com.mbt.trainer" title="Google Play Store" target="_blank">Play Store</a> verfügbar oder direkt über Ihren Browser installierbar</i><br/>&nbsp;</p>
                     <p><span class="first-bold">M</span>inimalist <span class="first-bold">B</span>ackgammon <span class="first-bold">T</span>rainer (MBT) ist ein von GNU Backgammon angetriebener Simulator, der entwickelt wurde, um das Wesentliche herauszuarbeiten: das Bewegen Ihrer Spielsteine und die Würfelstrategie. Sein Ziel ist es, Ihre Fähigkeit zu verbessern, in realistischen Spielsituationen den perfekten Zug zu wählen oder die beste Entscheidung zu treffen. Ohne etwas auf dem Spiel, ohne Stress, nur Sie und der bestmögliche Zug.</p>
                     <br/>
                     <h3>Warum MBT</h3>
@@ -880,107 +1224,145 @@
                     <br/>
                     <h3>Funktionen <span>+</span></h3>
                     <p>
+						<br/>
 							&#9679; <b>Variante</b>: MBT bietet Ihnen zwei Varianten für Ihr Training: Backgammon oder Nackgammon.<br/>
+						<br/>
 							&#9679; <b>Steine und/oder Doubling-Wüfel</b>: Wechseln Sie frei zwischen gezieltem Training — Spielzug- oder Cube-Entscheidungen — und dem Komplettmodus: 80% Steine / 20% Cube. Beachten Sie, dass der Komplettmodus Ihre Steine- und Cube-Präferenzen beibehält.<br/>
+						<br/>
+							&#9679; <b>Pip und/oder Positionsbewertung</b>: Trainieren Sie das Zählen der Punkte und die Einschätzung der Gewinnwahrscheinlichkeit bei Gammon und Backgammon unabhängig von Zug- und Würfelentscheidungen.<br/>
+						<br/>
 							&#9679; <b>Positionsfilterung</b>: Der 'Klassisch'-Modus ermöglicht es Ihnen, auf allen Schwierigkeitsstufen zu trainieren. Wenn Sie den 'Meister'-Modus wählen, isoliert die Anwendung nur die komplexesten Situationen. Hier sind die Präzisionsdaten (berechnet auf der Grundlage einer Stichprobe von 1.000 Positionen):<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Steine: Maximaler Equity-Verlust von -0.060 zwischen dem zweitbesten und dem besten Zug (Durchschnitt: ~ -0.021 | Median: ~ -0.017).<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Doubling-Wüfel: Maximaler Equity-Verlust von -0.080 (Durchschnitt: ~ -0.036 | Median: ~ -0.033).<br/>
 							Bitte beachten Sie, dass das Generieren komplexer Positionen eine längere Rechenzeit erfordert (abhängig von der Leistung Ihres Geräts).<br/>
+						<br/>
+							&#9679; <b>Schnelle Analyse</b>: Beschleunigt das Spiel, indem die Analysetiefe von 3-ply (das „Grandmaster“-Niveau von GNUbg) auf 2-ply (das „World Class“-Niveau) verringert und die Animation der Spielsteine beschleunigt wird. Würfelentscheidungen bleiben unverändert (2-ply).<br/>
+						<br/>
 							&#9679; <b>Modus</b>: Wählen Sie „Mix", „Anfang", „Mitte" oder „Ende", um Simulationen für den Anfang, die Mitte oder das Ende der Partie für das Spielstein-Spiel zu erhalten. Wählen Sie „Mix", „Money Game", „Match bis 5" oder „Match bis 11", um verschiedene Match- und Punktekonfigurationen für das Würfelspiel zu erhalten.<br/>
+						<br/>
 							&#9679; <b>Eingabe</b>: Verwenden Sie die virtuelle Tastatur, Ihre physische Tastatur oder klicken Sie auf das Spielfeld, um Ihren Zug einzugeben (unten am Bar für das 'OFF'). Geben Sie auf Ihrer physischen Tastatur:<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- „m" für Steine und/oder Doubling-Wüfel, „c" zum Ändern des Spieltyps<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Zahlen, die Taste „/", „b" für „BAR", „o" für „OFF"<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- „y" zum Verdoppeln oder Nehmen, „n" zum Nicht-Verdoppeln oder Passen<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- „g" zum Anzeigen der Spielinformationen, „h" zum Anzeigen der Tipps<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- „a" zum Wiederholen und die Eingabetaste zum Starten einer Simulation oder zum Bestätigen eines Zuges ein.<br/>
-							&#9679; <b>Spielinformationen</b>: Hier finden Sie die Liste der während der Simulation gespielten Züge sowie das daraus resultierende Pip. Letzterer ist nicht ständig sichtbar, um Sie auch im Rechnen des Pips zu trainieren.<br/>
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Die Tasten 1 bis 5 für das Training zur Positionsbeurteilung und die „Leertaste“ zum Wechseln der Beschriftung<br/>
+						<br/>
+							&#9679; <b>Spielinformationen</b>: Hier finden Sie die Liste der während der Simulation gespielten Züge sowie das daraus resultierende pip. Letzterer ist nicht ständig sichtbar, um Sie auch im Rechnen des pips zu trainieren.<br/>
+						<br/>
 							&#9679; <b>Klassifizierung</b>: MBT analysiert die Stellung und die GNUbg-Metriken, um Ihnen die Art des begangenen Fehlers oder den strategischen Gewinn des besten Zugs anzuzeigen. Diese Klassifizierung ist in erster Linie pädagogisch gedacht. Angesichts der taktischen Vielfalt des Backgammons kann sie keine absolute Präzision und Richtigkeit in jedem Fall beanspruchen.<br/>
+						<br/>
 							&#9679; <b>Tipps</b>: Für das Spielstein-Spiel die besten Züge gemäß der Analyse von GNU Backgammon. Für jeden Zug sehen Sie in Klammern den für die Analyse verwendeten Ply-Level, gefolgt vom Equity-Verlust im Vergleich zum besten Zug. Für den Würfel die Analyse der aktuellen Simulation mit den Equity-Gewinnen und -Verlusten für jede Entscheidung. GNU Backgammon zeigt die Tipps immer aus der Sicht des betreffenden Spielers an; wenn Sie das minimale oder wesentliche Detailniveau der Wahrscheinlichkeiten wählen, werden die Take/Pass-Werte konvertiert, um die Tipps aus Ihrer Position zu sehen.<br/>
+						<br/>
 							&#9679; <b>Teilen</b>: Verwenden Sie unter „Tipps" die Schaltfläche „Speichern", um ein Bild inklusive Board, Würfel und der GNU Backgammon-Analyse zu erstellen, oder die Schaltfläche „Teilen", um einen Link zur Simulation zu teilen. Unter „Spiel-Infos" finden Sie die Match-ID und die Positions-ID von GNU Backgammon, um die Position in anderen Anwendungen zu reproduzieren.<br/>
+						<br/>
 							&#9679; <b>Statistiken</b>: Hier finden Sie Ihr Leistungsniveau für jede Spielart sowie Ihre Error Rate für alle gespielten Partien. Bitte beachten Sie, dass nur Ihre erste Antwort in die Statistik einfließt (Teilungen, benutzerdefinierte Positionen und wiedergespielte Blunders werden nicht gezählt).<br/>
+						<br/>
 							&#9679; <b>Blunders</b>: Warten Sie zehn Tage, um Ihre größten Fehler erneut zu spielen. MBT speichert bis zu 100 Blunders; treffen Sie eine bessere Entscheidung, um sie verschwinden zu lassen.<br/>
+						<br/>
 							&#9679; <b>Bewertung</b>: Starten Sie jederzeit eine Bewertung über 20 Simulationen (16 Züge und 4 Würfelentscheidungen). Begrenzt auf eine Bewertung pro 24 Stunden. Verfolgen Sie so Ihre tatsächlichen Fortschritte anhand des Trenddiagramms und der Historie Ihrer letzten 40 Tests.<br/>
+						<br/>
 							&#9679; <b>Persönliche Position</b>: Geben Sie manuell eine Backgammon-Position ein, beispielsweise aus einer tatsächlichen Partie. Auf diese Weise können Sie Ihre Entscheidungen nach einer Partie einfach überprüfen, verstehen, was Sie anders hätten spielen können, und Situationen üben, die Ihnen Probleme bereiten.<br/>
-							&#9679; <b>Merkblatt</b>: Einige wichtige Statistiken zu Würfeln, Zügen, der Verdopplungswürfel, ...<br/>
-							&#9679; <b>Einstellungen</b>: Wählen Sie Ihre Spielsteinfarbe, die Ausrichtung des Bretts, das Ein- oder Ausblenden der virtuellen Tastatur, das Detailniveau der Wahrscheinlichkeiten in den Tipps, das helle oder dunkle Design (kompatibel mit allen Bildschirmen, einschließlich E-Ink), Ihre bevorzugte Sprache und exportieren oder importieren Ihr Profil und Ihre Statistiken.
+						<br/>
+							&#9679; <b>Referenz</b>: Einige Statistiken und grundlegende Begriffe zu Würfeln, Zügen, dem Würfel, …<br/>
+						<br/>
+							&#9679; <b>Einstellungen</b>: Wählen Sie Ihre Spielsteinfarbe, die Ausrichtung des Bretts, das Ein- oder Ausblenden der virtuellen Tastatur, das Detailniveau der Wahrscheinlichkeiten in den Tipps, das helle oder dunkle Design (kompatibel mit allen Bildschirmen, einschließlich E-Ink), Ihre bevorzugte Sprache, exportieren oder importieren Ihr Profil und Ihre Statistiken, ...
 					</p>
                     <br/>
                     <h3>Technische Daten - Allgemein <span>+</span></h3>
                     <p>
+						<br/>
 							&#9679; MBT basiert auf der GNU Backgammon-Engine, um Simulationen und Analysen bereitzustellen.<br/>
+						<br/>
 							&#9679; MBT ist ausschließlich für die Verwendung im Hochformat konzipiert. Diese bewusste Entscheidung ermöglicht eine optimale Ergonomie bei Einhandbedienung und garantiert maximale Lesbarkeit des Bretts und aller Elemente in seiner Umgebung.<br/>
+						<br/>
 							&#9679; MBT ist eine PWA (Web-App), die Sie auf Ihrem Home-Bildschirm installieren können, um sie auch im Flugmodus vollumfänglich zu nutzen.<br/>
+						<br/>
 							&#9679; MBT nutzte Gemini als technische Unterstützung zur Optimierung der komplexesten Codesegmente.
 					</p>
                     <br/>
                     <h3>Technische Daten - Steine <span>+</span></h3>
                     <p>
+						<br/>
 							&#9679; Jede Simulation ist eine eigenständige Partie ohne Jacoby-Regel und ohne Verdopplungswürfel.<br/>
+						<br/>
 							&#9679; Wenn Sie „Mix" wählen, spielt MBT zwischen 0 und 27 Züge. Wenn Sie „Anfang" wählen, spielt MBT zwischen 0 und 4 Züge. Wenn Sie „Mitte" wählen, spielt MBT zwischen 5 und 16 Züge. Wenn Sie „Ende" wählen, spielt MBT zwischen 17 und 27 Züge. Die Anzahl der Züge wird zufällig innerhalb dieser Intervalle festgelegt.<br/>
+						<br/>
 							&#9679; Der Würfelwurf wird von GNU Backgammon verwaltet.<br/>
-							&#9679; Die Bewertung, die GNU Backgammon während der Simulation zur Entscheidungsfindung durchführt, basiert auf einer Tiefe von 1 (Ply 1). Die endgültige Bewertung, die als Grundlage für die Benotung dient, erfolgt mit einer Tiefe von 3 (Ply 3). Warum nicht mehr? Um ein flüssiges Nutzungserlebnis zu gewährleisten.<br/>
+						<br/>
+							&#9679; Die Bewertung, die GNU Backgammon während der Simulation zur Entscheidungsfindung durchführt, basiert auf einer Tiefe von 1 (1-Ply). Die endgültige Bewertung, die als Grundlage für die Benotung dient, erfolgt mit einer Tiefe von 3 (3-Ply Move Filter). Warum nicht mehr? Um ein flüssiges Nutzungserlebnis zu gewährleisten.<br/>
+						<br/>
 							&#9679; Wenn es am Ende der Simulation nur einen möglichen Zug oder keinen möglichen Zug gibt, wird eine neue Partie gestartet, um offensichtliche Situationen zu vermeiden.<br/>
+						<br/>
 							&#9679; MBT bewertet nur eine Spielentscheidung an einer bestimmten Position, ohne Würfelaktionen oder den Kontext einer vollständigen Partie. Der erzielte ER ist daher nicht mit dem PR einer vollständigen Partie gleichzusetzen. Die Werte sind jedoch korreliert, und Sie können davon ausgehen, dass die Multiplikation Ihres MBT-ER mit etwa 1,35 (1,2 > 1,5) eine recht genaue Schätzung Ihres tatsächlichen PR liefert.
 					</p>
                     <br/>
                     <h3>Technische Daten - Würfel <span>+</span></h3>
                     <p>
+						<br/>
 							&#9679; Der Spielstand wird für Matches bis 5 und Matches bis 11 zufällig festgelegt, wobei Stände, bei denen beide Spieler jeweils einen Punkt vom Sieg entfernt sind, ausgeschlossen werden.<br/>
+						<br/>
 							&#9679; Eine Anzahl von Zügen wird zufällig zwischen 8 und 20 festgelegt, dem Bereich, in dem Würfelentscheidungen am relevantesten sind.<br/>
+						<br/>
 							&#9679; Jede Simulation startet ein neues Match, bei dem die Beaver- und Crawford-Regeln nicht aktiviert sind. Die Jacoby-Regel ist nur bei Money Games aktiviert.<br/>
+						<br/>
 							&#9679; Die Bewertung, die GNU Backgammon während der Simulation zur Entscheidungsfindung durchführt, basiert auf einer Tiefe von 1 (Ply 1). Die Würfelanalyse wird auf einer Tiefe von 2 (Ply 2) durchgeführt.<br/>
+						<br/>
 							&#9679; Um relevante Puzzles zu gewährleisten, analysiert MBT die Equity im Hintergrund. Es schließt Situationen aus, die zu offensichtlich sind (überwältigender oder zu schwacher Vorteil), um Stopps dort zu erzwingen, wo die Entscheidung am schwierigsten ist. MBT führt auch Zufälligkeit ein, um auf natürliche Weise zwischen Angriffspositionen (Double/No Double) und Verteidigungspositionen (Take/Pass) abzuwechseln.<br/>
-							&#9679; Diese Überwachung ergibt etwa 60% Angriffssimulationen und etwa 40% Verteidigungssimulationen. Bezüglich der Schwierigkeit erreicht MBT etwa 20% Simulationen auf Expertenniveau (Abstand < 0,030), 40% auf Wettkampfniveau (Abstand 0,030 - 0,120) und 40% auf Lernniveau (Abstand > 0,120).<br/>
+						<br/>
+							&#9679; Diese Überwachung ergibt etwa 60% Angriffssimulationen und etwa 40% Verteidigungssimulationen. Bezüglich der Schwierigkeit erreicht MBT etwa 20% Simulationen auf Expertenniveau (Abstand &lt; 0,030), 40% auf Wettkampfniveau (Abstand 0,030 - 0,120) und 40% auf Lernniveau (Abstand &gt; 0,120).<br/>
+						<br/>
 							&#9679; Da Würfelentscheidungen nur etwa 10 bis 15 % der Entscheidungen in einer Partie ausmachen und MBT gezielt relevante Würfelpositionen filtert, wird der erzielte MBT-ER für das Würfelspiel naturgemäß höher ausfallen als in einer vollständigen Partie. Dies erschwert eine Korrelation mit einem Match-PR. Daher verzichtet MBT darauf, eine Umrechnungsregel für den Würfel anzugeben.
-					</p>
-                    <br/>
-                    <h3>Definitionen <span>+</span></h3>
-                    <p>
-							&#9679; <b>Der Ply</b>: Dies ist die Maßeinheit zur Bestimmung der Analysetiefe. Ein Ply 0 entspricht einer sofortigen und statischen Bewertung der Position nach dem Zug, ohne Berücksichtigung von Würfelwürfen oder zukünftigen Antworten. Ein Ply 2 analysiert Ihren Zug und den besten Antwortzug des Gegners. Ein Ply 3 analysiert Ihren Zug, die Antwort des Gegners und Ihren nächsten Zug. Sie werden niemals einen Ply 1 sehen, da es sich um eine Annäherung an einen Ply 2 handelt, die GNU Backgammon bewusst ignoriert. Dies unterscheidet sich vom Rollout, das keine theoretische Analyse ist, sondern eine statistische Simulation, bei der Tausende von Spielenden simuliert werden, um den besten Zug zu ermitteln.<br/>
-							&#9679; <b>Equity-Verlust</b>: Differenz zwischen dem bestmöglichen Zug und dem tatsächlich gespielten Zug. Je geringer der Equity-Verlust, desto besser. Sie können davon ausgehen, dass Sie einen ausgezeichneten Zug gespielt haben, wenn Ihr Equity-Verlust unter 0,02 liegt; Sie begehen einen kleinen Fehler, wenn er zwischen 0,02 und 0,08 liegt; und einen großen Fehler (Blunder), wenn Sie mehr als 0,08 verlieren.<br/>
-							&#9679; <b>Jacoby</b>: Die Jacoby-Regel gilt beim Money Game (außerhalb von Matches). In diesem Fall zählt ein Gammon oder Backgammon (doppelter oder dreifacher Sieg) nur, wenn der Würfel benutzt wurde.<br/>
-							&#9679; <b>Beavers</b>: Ein Beaver ist eine besondere Antwort auf ein Double: Wenn der Gegner verdoppelt, ist es möglich, anzunehmen und sofort zurückzuverdoppeln (ohne ihm die Wahl zu lassen). Der Würfel geht auf das Doppelte des vorgeschlagenen Wertes, wechselt aber nicht den Besitzer.<br/>
-							&#9679; <b>Crawford</b>: Die Crawford-Regel gilt bei Matches: Wenn ein Spieler 1 Punkt vom Sieg entfernt ist, ist die nächste Partie eine Crawford-Partie. Während dieser Partie ist der Würfel verboten. Danach wird der Würfel wieder einsetzbar.<br/>
-							&#9679; <b>Cubeless</b>: Die Position wird analysiert, als gäbe es keinen Würfel. Es werden nur die Chancen analysiert, die eigene Partie zu gewinnen oder zu verlieren.<br/>
-							&#9679; <b>Cubeful</b>: Die Verwendung des Würfels wird in der Analyse berücksichtigt.<br/>
-							&#9679; <b>ER (Error Rate) / PR (Performance Rating)</b>: Die ER gibt den Durchschnitt der Fehler pro Zug, also der Equity-Verluste, an. Je niedriger die ER, desto besser spielt der Spieler. Auf ihrer Grundlage wird die PR (Performance Rating) berechnet, die das Spielniveau angibt. Je niedriger die PR, desto stärker die Leistung. Zusammenfassend: Die ER misst die Fehler, die PR übersetzt diese in ein Leistungsniveau. PR-Klassifizierung zu Informationszwecken:<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Robot: 0 - 1<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Weltklasse: 1 - 4<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Experte: 4 - 7<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fortgeschritten +: 7 - 11<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Fortgeschritten: 11 - 16<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mittelstufe: 16 - 22<br/>
-							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Anfänger: 22+
 					</p>
                     <br/>
                     <h3>Freunde von MBT <span>+</span></h3>
                     <p>
-							&#9679; <a href="https://thebackgammoncafe.com/" target="_blank"><u>The Backgammon Cafe</u></a>: The definitive backgammon learning platform. Master the game with expert lessons, interactive drills, and a global community of players.<br/>
-							&#9679; <a href="http://www.chicagopoint.com/" target="_blank"><u>Chicago Point</u></a>: A prime source of backgammon information featuring US tournament rules, a tournament calendar of events and results, backgammon clubs in the United States, and links to other backgammon sites.
+						<br/>
+							&#9679; <a href="https://thebackgammoncafe.com/" title="The Backgammon Cafe" target="_blank"><u>The Backgammon Cafe</u></a>: The definitive backgammon learning platform. Master the game with expert lessons, interactive drills, and a global community of players.<br/>
+						<br/>
+							&#9679; <a href="http://www.chicagopoint.com/" title="Chicago Point" target="_blank"><u>Chicago Point</u></a>: A prime source of backgammon information featuring US tournament rules, a tournament calendar of events and results, backgammon clubs in the United States, and links to other backgammon sites.<br/>
+						<br/>
+							&#9679; <a href="https://backgammon-meister.de" title="Backgammon Master" target="_blank"><u>Backgammon Master</u></a>: Backgammon lernen: Aufbau, Regeln, Strategie und die besten Eröffnungszüge – verständlich erklärt für Einsteiger und Fortgeschrittene.
                     </p>
                     <br/>
                     <h3>Datenschutzrichtlinie <span>+</span></h3>
                     <p>
+						<br/>
 							&#9679; Minimalist Backgammon Trainer erfasst, speichert oder teilt keine personenbezogenen Daten. Alle Spielstatistiken und Einstellungen werden ausschließlich im lokalen Speicher Ihres Browsers, nur auf Ihrem Gerät, gespeichert und niemals übertragen.<br/>
+						<br/>
 							&#9679; Minimalist Backgammon Trainer verwendet GoatCounter für anonyme Besuchsstatistiken. GoatCounter verwendet keine Cookies, erfasst keine IP-Adresse und ist darauf ausgelegt, Ihre Privatsphäre und die DSGVO zu respektieren. Sie können deren Datenschutzrichtlinie unter goatcounter.com einsehen.<br/>
+						<br/>
 							&#9679; Es ist kein Konto erforderlich. Keine Daten verlassen Ihr Gerät.
                     </p>
                     <br/>
-                    <p><i>MBT wird ohne jegliche Garantie angeboten. Trotz aller Sorgfalt bei Entwicklung und Tests kann es zu Problemen kommen. In diesem Fall bitte ich um Nachsicht und zögern Sie nicht, mir diese zu melden :)</i></p>
+                    <h3>Neuestes Update <span>+</span></h3>
+                    <p><br/>
+                    - Neuer Trainingsmodus: Pip-Zählung, relativer Pip und Positionsbewertung (Win%, G% und BG%).<br/>
+                    - Würfel > Tipps: Vergleich der Equity zwischen Match und Money-Game.<br/>
+                    - Steine > Tipps: Visualisierung der Zugbewegungen für jeden Zug.<br/>
+                    - Blunders: Vorschau der Position durch Klicken auf die Daten.<br/>
+                    - Benutzerdefinierte Position: Möglichkeit, eine vollständige GNUbg-ID einzufügen.<br/>
+                    - Einstellungen > Steine: Spielsteine mit 1 Klick oder 2 Klicks bewegen.<br/>
+                    - Einstellungen > Steine: Schnelle Analyse, um das Spiel zu beschleunigen, indem die Analysetiefe von 3-ply auf 2-ply reduziert und die Steinanimation beschleunigt wird. Die Würfelentscheidungen bleiben unverändert (2-ply).<br/>
+                    - Verbesserter Klassifizierungsalgorithmus und allgemein verbesserte Kommunikation mit GNU Backgammon.<br/>
+                    - Verbesserte Persistenz der Spieldaten, um Datenverluste zu verringern. Für optimale Sicherheit sollten Sie Ihre Daten regelmäßig über das Einstellungsmenü exportieren.<br/>
+                    - Neuanordnung der verschiedenen Bereiche und Menüabschnitte.</p>
                     <br/>
                     <h3>Credits <span>+</span></h3>
-                    <p>&#9679; <a href="https://www.gnu.org/software/gnubg/" target="_blank"><u>GNU Backgammon</u></a> 1.05.000  31. mai 2021<br/>
+                    <p><br/>- <a href="https://www.gnu.org/software/gnubg/" title="The GNU Backgammon project" target="_blank"><u>GNU Backgammon</u></a> 1.05.000  31. mai 2021<br/>
                     Copyright (C) 1999, 2000, 2001, 2002, 2003, 2004 von Gary Wong<br/>
                     Copyright (C) 2015 von Gary Wong und den AUTOREN<br/>
-                    &#9679; GNUbg-Webportierung von <a href="https://github.com/hwatheod/gnubg-web" target="_blank"><u>Theodore Hwa</u></a><br/>
-                    &#9679; Freie Software (GPL v3) <a href="https://codeberg.org/AlwinM/MBT.git" target="_blank"><u>hier</u></a> verfügbar<br/>
-                    &#9679; 'LE BACKGAMMON Stratégies et tactiques' par Henri Borentain / ISBN 2-85182-398-1<br/>
-                    &#9679; Minimalist Backgammon Trainer entwickelt von <a href="mailto:backgammontrainer634@gmail.com"><u>Alwin M.</u></a> mit Hilfe von <a href="https://gemini.google.com" target="_blank"><u>Gemini</u></a><br/>
-                    &#9679;  Deutsche Version von <a href="https://www.deepl.com/" target="_blank"><u>DeepL</u></a><br/>
-                    &#9679;  Webanalyse von <a href="https://www.goatcounter.com/" target="_blank"><u>GoatCounter</u></a><br/>
-                    &#9679; <a href="https://www.backgammon-trainer.ovh" target="_blank"><u>www.backgammon-trainer.ovh</u></a> / <a href="mailto:backgammontrainer634@gmail.com"><u>backgammontrainer634@gmail.com</u></a></p>
+                    - GNUbg-Webportierung von <a href="https://github.com/hwatheod/gnubg-web" title="Theodore Hwas gnubg-web-Port auf GitHub" target="_blank"><u>Theodore Hwa</u></a><br/>
+                    - Freie Software (GPL v3) <a href="https://codeberg.org/AlwinM/MBT.git" title="MBT-Quellcode auf Codeberg anzeigen" target="_blank"><u>hier</u></a> verfügbar<br/>
+                    - 'LE BACKGAMMON Stratégies et tactiques' par Henri Borentain / ISBN 2-85182-398-1<br/>
+                    - Minimalist Backgammon Trainer entwickelt von <a href="mailto:backgammontrainer634@gmail.com" title="E-Mail an den Entwickler senden"><u>Alwin M.</u></a> mit Hilfe von <a href="https://gemini.google.com" title="Gemini" target="_blank"><u>Gemini</u></a><br/>
+                    -  Deutsche Version von <a href="https://www.deepl.com/" title="DeepL" target="_blank"><u>DeepL</u></a><br/>
+                    -  Webanalyse von <a href="https://www.goatcounter.com/" title="GoatCounter" target="_blank"><u>GoatCounter</u></a><br/>
+                    - <a href="https://www.backgammon-trainer.ovh" title="Minimalist Backgammon Trainer" target="_blank"><u>www.backgammon-trainer.ovh</u></a> / <a href="mailto:backgammontrainer634@gmail.com" title="E-Mail an den Entwickler senden"><u>backgammontrainer634@gmail.com</u></a></p>
                     <br/>
-                    <p style="text-align:right"><i>Version 1.9.9 - April 2026</i></p>
+                    <p><i>MBT wird ohne jegliche Garantie angeboten. Trotz aller Sorgfalt bei Entwicklung und Tests kann es zu Problemen kommen. In diesem Fall bitte ich um Nachsicht und zögern Sie nicht, mir diese zu melden :)</i></p>
+                    <br/>
+                    <p style="text-align:right"><i>Version 2.0.0</i></p>
                     <br/>
                 </div>
 				
@@ -991,7 +1373,7 @@
     
         <div id="gameListModal">
             <div id="gameListModalcont" >
-                <span onclick="document.getElementById('gameListModal').style.display='none'">&times;</span>
+                <span onclick="document.getElementById('gameListModal').style.display='none'" aria-label="Schließen" role="button">&times;</span>
                 <h2>&nbsp;&nbsp;&nbsp;Spielinformationen</h2>
                 <pre id="gameListContent"></pre>
                 
@@ -1000,7 +1382,7 @@
         
         <div id="hintsListModal">
             <div id="hintscontainer">
-                <span onclick="hidehintslist()">&times;</span>
+                <span onclick="hidehintslist()" aria-label="Schließen" role="button">&times;</span>
                 <h2>&nbsp;&nbsp;&nbsp;Tipps</h2>
                 <pre id="hintsListContent"></pre>
             </div>
@@ -1009,6 +1391,7 @@
 		<div id="mbt-modal-alert" class="modal">
 			<div class="modal-content">
 				<p id="mbt-alert-message"></p>
+				<canvas id="mbt-alert-preview" style="display:none;"></canvas>
 				<div id="mbt-alert-actions"></div>
 			</div>
 		</div>
@@ -1027,11 +1410,22 @@
 			</div>
 		</div>
 
+		<div id="lgModal">
+			<div id="lgcontainer">
+				<h2>Willkommen bei MBT!</h2>
+				<p id="lgmodalsub"></p>
+				<p id="lgmodalen"></p>
+				<p id="lgmodaltarget"></p><br/>
+				<button id="run_clg" onclick="cancelLg();">Cancel</button>
+				<button id="run_lg" onclick="changeLg();">Change</button>
+			</div>
+		</div>
+
     </main>
 
     <div class="relicat"><div id="info"></div><div id="instructions"></div><div id="roll"></div><div id="double"></div><div id="accept"></div><div id="reject"></div><div id="beaver"></div><div id="resign"></div><div id="newSession"></div><div id="newMatch"></div><div id="download"></div><div id="upload"></div></div>
     
-    <script src="graphics.js?98c"></script>
+    <script src="graphics.js?200"></script>
     <script type="text/javascript">
 		// mode de jeu
         const TypeMix = "Mix";
@@ -1051,8 +1445,8 @@
         const TextPerfectwas = "Besser suchen!";
         const TextNotranked = "Nicht gewertet. ";
         const TextScreenshot = "Speichern";
-        const CopyId = "'Position Id' kopieren";
-        const CopyMatchId = "'Match Id' kopieren";
+        const CopyId = "'GNUbg Id' kopieren";
+        const CopyMatchId = "'GNUbg Id' kopieren";
         const CopyOk = "Kopiert!";
         const CopyFail = "Fehler beim Kopieren";
         const TextSubmit = "Bestätigen";
@@ -1063,7 +1457,8 @@
 		// Run
         const TextWait = "Bitte warten, das Spiel läuft<span class=\"dot\">.</span><span class=\"dot\">.</span><span class=\"dot\">.</span>";
         const TextAnalyse =  "Bitte warten, Analyse läuft<span class=\"dot\">.</span><span class=\"dot\">.</span><span class=\"dot\">.</span>";
-        const AlertSlow = "Ihr System ist etwas langsam: ( Versuchen Sie, die Spieltiefe im menü zu ändern. Eine geringere Tiefe führt zu einer weniger tiefgehenden Analyse, aber zu einer besseren Leistung!";
+        const AlertSlow = "Ihr Gerät scheint für diese Berechnung zu langsam zu sein. Sie können den Schnellmodus unter „Einstellungen“ > „Steine“ > „Schnelle Analyse“ aktivieren, um die Analyse zu beschleunigen (Expertenstufe, 2-ply).";
+        const AlertSpeed = "Beschleunigt das Spiel, indem die Analysetiefe von 3-ply (das „Grandmaster“-Niveau von GNUbg) auf 2-ply (das „World Class“-Niveau) verringert und die Animation der Spielsteine beschleunigt wird. Fortfahren?";
         const TextTurn = "Sie sind am Zug, finden Sie den besten Zug!";
 		const TextTurnCube = "Sie sind am Zug, treffen Sie die beste Entscheidung!";
 		const TextTurnCubeCorrect = "Glückwunsch! Sie haben die beste Entscheidung getroffen!";
@@ -1104,6 +1499,7 @@
         const AlertOnlyone = "Nur ein möglicher Zug – bitte geben Sie eine andere Brettposition an!";
         const TextInProgress = "Wird ausgeführt...";
         const TextPlayThis = "Diese Position spielen";
+        const TextDone = "Fertig";
         // Theme
         const TextLight = "Weiß";
         const TextDark = "Schwarz";
@@ -1125,6 +1521,8 @@
 		const CubeHintTakePoint = "Take Point";
 		const AlertScoreMoney = "Der Punktestand darf die Matchlänge nicht überschreiten.";
 		const AlertScore = "Sie können diese Situation nicht spielen (Match beendet oder Matchende).";
+		const LinkMG = "Wenn es ein Money Game wäre?";
+		const LinkMGR = "Zurück zum Match";
 		// Blunders
 		const AlertRetryAgain = "Nicht genug, versuchen Sie es in 10 Tagen erneut";
 		const AlertNoRetry = "Glückwunsch! Dieser Fehler wurde aus der Liste entfernt";
@@ -1180,10 +1578,10 @@
 		const AnalSub8 = "Bricht Prime auf";
 		const AnalSub9 = "Punktkonsolidierung verpasst";
 		const AnalSub10 = "Verlust des Defensivpunktes";
-		const AnalSub11 = "Nicht optimaler Pip-Gewinn";
-		const AnalSub12 = "Geringfügige Pip-Anpassung";
+		const AnalSub11 = "Nicht optimaler pip-Gewinn";
+		const AnalSub12 = "Geringfügige pip-Anpassung";
 		const AnalSub13 = "Gleichwertiger Zug";
-		const AnalSub14 = "Erheblicher Pip-Verlust";
+		const AnalSub14 = "Erheblicher pip-Verlust";
 		const AnalSub15 = "Ineffizientes Ausspielen";
 		const AnalSub16 = "Verpasster taktischer Schlag";
 		const AnalSub17 = "Timingverlust";
@@ -1256,16 +1654,96 @@
 		const AnalCubeSub32 = "Bewertet die Gammon-Chancen richtig";
 		const AnalCubeSub33 = "Kein eindeutiger Grund";
         // Tuto
-		const TutoSmart = "Im <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a> verfügbar oder direkt über Ihren Browser installierbar";
-		const TutoLarge = "Im <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" target=\"_blank\">Play Store</a> verfügbar oder direkt über Ihren Browser installierbar";
+		const TutoSmart = "Im <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" title=\"Google Play Store\" target=\"_blank\">Play Store</a> verfügbar oder direkt über Ihren Browser installierbar";
+		const TutoLarge = "Im <a href=\"https://play.google.com/store/apps/details?id=com.mbt.trainer\" title=\"Google Play Store\" target=\"_blank\">Play Store</a> verfügbar oder direkt über Ihren Browser installierbar";
         // AlertePwa
 		const AlertMonthlyPWA    = "Installieren Sie die App auf Ihrem Startbildschirm, damit Sie Ihren Fortschritt nie verlieren – auch nach einer langen Pause.\nSie können Ihre Daten jederzeit über das Einstellungsmenü exportieren.";
 		const AlertMonthlyExport = "Denken Sie daran, Ihren Fortschritt zu sichern! Exportieren Sie Ihre Daten über das Einstellungsmenü. Es dauert nur einen Moment und Sie können sie auf jedem Gerät wiederherstellen.";
 		// AlerteMaster
 		const AlertMaster = "Das Generieren komplexer Positionen erfordert eine längere Rechenzeit (abhängig von der Leistung Ihres Geräts)."
+		// Report		
+		const TextReport = "Melden";
+		const ReportAlertInfo = "Scheint Ihnen die Klassifizierung dieser Position fehlerhaft zu sein? Melden Sie sie anonym!";
+		const ReportAlertOff = "Sie sind derzeit offline. Die Position kann momentan nicht gesendet werden.";
+		const ReportAlertThank = "Vielen Dank für Ihren Beitrag! Die Position wurde erfolgreich gespeichert. Gutes Training!";
+		const ReportAlertBug = "Technisches Problem: Die Position konnte nicht gesendet werden. Sie können es per E-Mail versuchen!";
+		// Pip training
+		const TextPipGnubg = "GNUbg";
+		const TextPipMe = "Ich";
+		const TextPipSubmit = "Absenden";
+		const TextPipResultGnubg = "GNUbg ";
+		const TextPipResultMe = "Ich ";
+		const TextPipResultSeparator = " / ";
+		const TextPipResultRelative = "Relativ ";
+		const TextPipAccuracyTitle = "1. Pip-Zählung";
+		const TextRPipAccuracyTitle = "2. Relative Pip-Zählung";
+		const TextPipAccuracyGnubg = "GNUbg-Pip: ";
+		const TextPipAccuracyMe = "Mein Pip: ";
+		const TextPipAccuracyRelative = "Relativer Pip: ";
+		const TextPipAvgGapPrefix = " (durchschn. Abstand: ";
+		const TextPipAvgGapSuffix = " pips)";
+		const TextPipSubmittedCount = " übermittelte Pip-Zählungen";
+		const AlertPipEmpty = "Bitte geben Sie Ihre Pip-Schätzung ein";
+		const AlertPipSignMissing = "Bitte wählen Sie + oder -";
+		const AlertPipGainBothOff = "Pip-Training und Stellungsbewertungs-Training können nicht beide deaktiviert sein";
+		const AlertGainMissing = "Bitte wählen Sie eine Antwort für jedes Feld";
+		const TextGainAccuracyTitle = "3. Win%-Zählung";
+		const TextGainAccuracyTitle2 = "4. Gammon%-Zählung";
+		const TextGainAccuracyTitle3 = "5. Backgammon%-Zählung";
+		const TextGainAccuracyWin = "Win ";
+		const TextGainAccuracyGammon = "G ";
+		const TextGainAccuracyBackgammon = "BG ";
+		const TextGainHintGnubg = "GNUbg. ";
+		const TextGainHintMe = "Ich. ";
+		const TextPipNoStatsYet = "Noch keine Zählung übermittelt.";
+		const TextTendencyHigh = "Überbewertet";
+		const TextTendencyLow = "Unterbewertet";
+		const TextTendencyBalanced = "Ausgeglichen";
+		const TextColPercent = "Genauigkeit";
+		const TextColAvgGap = "Durchschn. Abstand";
+		const TextColTendency = "Tendenz";
+		const TextStatsDoubleNoDouble = "Double/No Double: ";
+		const TextStatsTakePass = "Take/Pass: ";
+		const TextStatsBlunders = "Blunders: ";
+		const LabelPip = "pip";
+		const LabelRelativePip = "Relativer Pip";
+		const LabelGain = "Stellungsbewertung";
+		// Capture
+		const TextCaptureTitleMoves = "Optimal Moves";
+		const TextCaptureTitlePosition = "Position Evaluation";
+		const TextCaptureTitleDecision = "Optimal Decision";
+		const TextCaptureBy = "by GNU Backgammon";
+		const TextCubeActionUnknown = "Unknown";
+		const TextNoDataAvailable = "No data available";
+		// Custom Position ID
+		const AlertPosIDFalse = "Ungültige GNUbg ID!";
+		const AlertClipboardUnavailable = "Automatisches Einfügen ist nicht verfügbar, halten Sie das Feld gedrückt und fügen Sie es manuell ein.";
+		const AlertDeadCube = "Dieser Würfelwert ist zu hoch für diese Matchlänge (Dead Cube).";
+		// LG Modal
+		const TextLgFR = "MBT is available in French. Click 'Change' to switch or 'Cancel' to stay in English.";
+		const TextLgDE = "MBT is available in German. Click 'Change' to switch or 'Cancel' to stay in English.";
+		const TextLgES = "MBT is available in Spanish. Click 'Change' to switch or 'Cancel' to stay in English.";
+		const TextLgTR = "MBT is available in Turkish. Click 'Change' to switch or 'Cancel' to stay in English.";
+		const TextTradLgFR = "MBT est disponible en français. Cliquez sur 'Change' pour basculer ou 'Cancel' pour rester en anglais.";
+		const TextTradLgES = "MBT está disponible en español. Haga clic en 'Change' para cambiar o en 'Cancel' para continuar en inglés.";
+		const TextTradLgDE = "MBT ist auf Deutsch verfügbar. Klicken Sie auf 'Change', um zu wechseln, oder auf 'Cancel', um bei Englisch zu bleiben.";
+		const TextTradLgTR = "MBT Türkçe olarak mevcuttur. Değiştirmek için 'Change'e, İngilizce'de kalmak için 'Cancel'e tıklayın.";
+		// What's new
+		const TextModalSub = "Pure training, no distractions."
+		const TextModalSubEN = "Discover the new version :)";
+		const TextModalSubFR = "Découvrez la nouvelle version :)";
+		const TextModalSubDE = "Entdecken Sie die neue Version :)";
+		const TextModalSubES = "Descubra la nueva versión :)";
+		const TextModalSubTR = "Yeni sürümü keşfedin :)";
+		const VersWhatNew = 1;
+		const TextWhatNew = "<br/>- Neuer Trainingsmodus für Pip und Positionsbewertung<br/>- Vergleich zwischen Cube-Match und Money-Game-Equity<br/>- Benutzerdefinierte Position: Fügen Sie eine vollständige GNUbg-ID ein<br/>- Verschiedene Einstellungen, darunter das Verschieben eines Spielsteins mit einem Klick oder die schnelle Analyse<br/>- Verbesserter Klassifizierungsalgorithmus<br/>";
+		const BtnWhatNew = "Spielen";
+		// Avis
+		const AlertReviewPrompt = "Gefällt Ihnen MBT?\nEine kurze Bewertung im Play Store würde uns sehr freuen :)";
+const TextClose = "Schließen";
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?99"></script>
+    <script src="mbt.js?200"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>
