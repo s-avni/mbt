@@ -534,10 +534,6 @@ function changeLg() {
 function checkWhatsNew() {
     if (window.pendingShareID) return;
     const seenWhatsNew = localStorage.getItem('lastSeenWhatsNew');
-    if (seenWhatsNew === null) {
-        localStorage.setItem('lastSeenWhatsNew', String(VersWhatNew));
-        return;
-    }
     if (seenWhatsNew === String(VersWhatNew)) return;
     window.lgModalPurpose = 'whatsnew';
     const subByLang = {
@@ -682,7 +678,7 @@ document.addEventListener('DOMContentLoaded', checkDeviceAndAlert);
 const REVIEW_PROMPT_COUNT_KEY = 'mbt_review_prompt_sim_count';
 const REVIEW_PROMPT_DONE_KEY = 'mbt_review_prompt_done';
 const REVIEW_PROMPT_FIRST_THRESHOLD = 50; //50
-const REVIEW_PROMPT_REPEAT_INTERVAL = 400; //400
+const REVIEW_PROMPT_REPEAT_INTERVAL = 200; //400
 const REVIEW_PROMPT_NEXT_TARGET_KEY = 'mbt_review_prompt_next_target';
 
 function getExistingTotalRunsPlayed() {
@@ -703,7 +699,10 @@ function getExistingTotalRunsPlayed() {
 }
 
 async function checkReviewPrompt() {
-    const isPlayStoreApp = document.referrer.includes('android-app://');
+    let isPlayStoreApp = false;
+    try {
+        isPlayStoreApp = sessionStorage.getItem('mbt_is_play_store_session') === '1';
+    } catch (e) {}
     if (!isPlayStoreApp) return;
     try {
         if (localStorage.getItem(REVIEW_PROMPT_DONE_KEY)) return;
