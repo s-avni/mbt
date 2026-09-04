@@ -59,9 +59,11 @@ body {background-color: var(--color-light);color: var(--color-text);display: fle
 .itiscube.is-visible { display: block !important; }
 .itischecker { display: block !important; }
 .itischecker.is-visible { display: none !important; }
+.itispip { display: none !important; }
+.itispip.is-visible-pip { display: block !important; }
 
 /* --- En-tête --- */
-#header {display: flex;justify-content: space-between;align-items: center;padding: 8px 10px 18px 10px;border-bottom: 1px solid var(--color-accent);position: relative;z-index:99;}
+#header {display: flex;justify-content: space-between;align-items: center;padding: 8px 10px 18px 10px;border-bottom: 1px solid var(--color-accent);position: relative;z-index:100;}
 #logo {font-size: 23px;font-weight: 300;color: var(--color-dark);}
 #logo>i {font-size:12px;}
 .strikethrough-diagonal { position: relative; display: inline-block; }
@@ -71,30 +73,36 @@ body {background-color: var(--color-light);color: var(--color-text);display: fle
 #help-button {background: none;border: 1px solid var(--color-accent);color: var(--color-accent);font-size: 18px;width: 30px;height: 30px;cursor: pointer; align-items: center; justify-content: center; padding: 0; line-height: 1; padding-top: 2px; }
 #mbt-button { position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; cursor: pointer; background: var(--color-text); border: 1px solid var(--color-text); color: transparent; font-family: 'Afacad Flux'; font-weight: 600; overflow: hidden; }
 #mbt-button:disabled { background-color: var(--color-dark); border-color: var(--color-dark); }
-#mbt-button::before { content: "64"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 18px; font-weight: 600; color: var(--color-bg); display: none; z-index: 1; }
-#mbt-button::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, 0%); width: 13px; height: 13px; background-color: var(--color-bg); border-radius: 50%; display: none; z-index: 2; }
-#mbt-button:not([data-state])::after, #mbt-button[data-state="empty"]::after { display: block; }
-#mbt-button[data-state="64"]::before { display: block; }
-#mbt-button[data-state="64"]::after { display: none; }
-#mbt-button[data-state="o"]::after {content: ""; position: absolute; width: 4px; height: 4px; background: var(--color-bg); border-radius: 50%; top: 13px; left: 50%; transform: translateX(-10px); box-shadow: 6px 0 0 0 var(--color-bg), 16px 0 0 0 var(--color-bg); display: none;}
-#mbt-button[data-state="o"]::before {display: none;}
-#mbt-button[data-state="o"]::after {display: block; content: ""; background: var(--color-bg); bottom: auto; font-size: 0;}
+#mbt-button::before, #mode-dropdown button::before { content: "64"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 18px; font-weight: 600; color: var(--color-bg); display: none; z-index: 1; }
+#mbt-button::after, #mode-dropdown button::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, 0%); width: 13px; height: 13px; background-color: var(--color-bg); border-radius: 50%; display: none; z-index: 2; }
+#mbt-button:not([data-state])::after, #mbt-button[data-state="empty"]::after, #mode-dropdown button[data-state="empty"]::after { display: block; }
+#mbt-button[data-state="64"]::before, #mode-dropdown button[data-state="64"]::before { display: block; }
+#mbt-button[data-state="64"]::after, #mode-dropdown button[data-state="64"]::after { display: none; }
+#mbt-button[data-state="o"]::after, #mode-dropdown button[data-state="o"]::after {content: ""; position: absolute; width: 4px; height: 4px; background: var(--color-bg); border-radius: 50%; top: 13px; left: 50%; transform: translateX(-10px); box-shadow: 6px 0 0 0 var(--color-bg), 16px 0 0 0 var(--color-bg); display: none;}
+#mbt-button[data-state="o"]::before, #mode-dropdown button[data-state="o"]::before {display: none;}
+#mbt-button[data-state="o"]::after, #mode-dropdown button[data-state="o"]::after {display: block; content: ""; background: var(--color-bg); bottom: auto; font-size: 0;}
+#mbt-button[data-state="167"]::before, #mode-dropdown button[data-state="167"]::before { content: "167"; display: block; font-size: 16px; }
+#mbt-button[data-state="167"]::after, #mode-dropdown button[data-state="167"]::after { display: none; }
+#mode-dropdown { position: absolute; top: calc(100% + 2px); right: -6px;padding:6px;background-color: var(--color-light); z-index: 100; border: none; min-width: 0; flex-direction: column; gap: 8px; }
+#mode-dropdown button { position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; margin: 0; background: var(--color-text); border: 1px solid var(--color-text); color: transparent; font-family: 'Afacad Flux'; font-weight: 600; overflow: hidden; cursor: pointer; }
+#mode-dropdown button:active { background: var(--color-dark); }
 
 /* --- Plateau de Jeu --- */
 #board-section {width:100%;padding-top: 8px;text-align: center;position: relative;z-index:99;}
 #backgammonBoard {transform: scaleX(1) translateX(0);width:95%;}
 #backgammonBoard.counter-clockwise {transform: scaleX(-1) translateX(0);}
-#backgammonBoard.dark-mode-canvas {filter: invert(100%) brightness(1) contrast(0.7) saturate(0);}
+#backgammonBoard.dark-mode-canvas, #mbt-alert-preview.dark-mode-canvas {filter: invert(100%) brightness(1) contrast(0.7) saturate(0);}
 
 /* --- Contrôles de Jeu et Affichage --- */
-#controls, #controlscube { display: flex; justify-content: flex-start; align-items: center; padding: 8px; position: relative; }
-#controlscube { display: none;}
+#controls, #controlscube, #controlspip { display: flex; justify-content: flex-start; align-items: center; padding: 8px; position: relative; }
+#controlscube, #controlspip { display: none;}
 #dice1top, #dice1cube { margin-left: 2%; margin-right: 0; }
 #dice2top { margin-right: auto; margin-left: 10px; }
 #command_text { position: absolute; left: 50%; transform: translateX(-50%); width: 40%; text-align: center; padding: 10px; font-size: 16px; background-color: var(--color-medium); color: var(--color-text); border: 0px; z-index: 1; }
 #cubeMatch {width:60%; margin-left:11%; text-align:center;}
-#run_simulation, #run_simulationcube, #run_tuto { margin-left: auto; padding: 10px 30px; font-size: 16px; background-color: var(--color-accent); color: var(--color-light); border: none; cursor: pointer; border-radius: 5px; z-index: 2; margin-right:8px; }
-#run_tuto { margin-right:auto; margin-bottom:10px; }
+#run_simulation, #run_simulationcube, #run_tuto, #run_lg, #run_clg { margin-left: auto; padding: 10px 30px; font-size: 16px; background-color: var(--color-accent); color: var(--color-light); border: none; cursor: pointer; border-radius: 5px; z-index: 2; margin-right:8px; }
+#run_tuto, #run_lg, #run_clg { margin-right:auto; margin-bottom:10px; }
+#run_clg {background-color: transparent;border: 0px solid var(--color-dark);border-bottom:1px solid var(--color-medium);color: var(--color-accent);}
 #run_simulation:disabled, #run_simulationcube:disabled { background-color: var(--color-dark); cursor: not-allowed; }
 #command_text:focus { outline: none; border: none; }
 #dice-1-final, #dice-2-final {width:0px;height:0px;overflow:hidden;opacity:0;display:none;visibility:hidden;font-size:18px;font-weight: 200;}
@@ -122,8 +130,8 @@ body {background-color: var(--color-light);color: var(--color-text);display: fle
 .dicecube i { font-size: 30px; font-style: normal; font-weight: 600; line-height: 38px; display: block; text-align: center; margin: auto;  margin-top: 10px; }
 
 /* --- boite de texte --- */
-#result_text, #result_textcube {display: flex;justify-content: space-between;align-items: center;padding: 8px 10px 18px 10px;border-bottom: 1px solid var(--color-accent);text-align:center;line-height:16px;height:56px;overflow:hidden}
-#result_textcube {display: none;}
+#result_text, #result_textcube, #result_pip {display: flex;justify-content: space-between;align-items: center;padding: 8px 10px 18px 10px;border-bottom: 1px solid var(--color-accent);text-align:center;line-height:16px;height:56px;overflow:hidden}
+#result_textcube, #result_pip {display: none;}
 #run_anwser, #cube_anwser {width:100%;}
 .dot {opacity: 0;animation: blinkOpacity 1.5s infinite both;
 }
@@ -138,8 +146,15 @@ body {background-color: var(--color-light);color: var(--color-text);display: fle
 #move_hints {width:0px;height:0px;overflow:hidden;opacity:0;display:none;visibility:hidden;}
 
 /* --- Clavier Virtuel --- */
-#virtual-keyboard, #virtual-keyboardcube {padding: 18px 10px 0px 10px;border-top: 1px solid var(--color-medium);background-color: var(--color-light);color: var(--color-text);z-index:1;min-height:260px;}
-#virtual-keyboardcube { display:none; }
+#virtual-keyboard, #virtual-keyboardcube, #virtual-keyboardpip {padding: 18px 10px 0px 10px;border-top: 1px solid var(--color-medium);background-color: var(--color-light);color: var(--color-text);z-index:1;min-height:260px;}
+.pip-inline-input { display: inline-block; width: 64px; text-align: center; padding: 0px 2px; margin: 0 8px; font-size: inherit; font-family: 'Afacad Flux'; background-color: transparent; color: var(--color-text); border: 0; border-bottom: 1px solid var(--color-text); vertical-align: baseline; line-height: normal; -webkit-user-select: none; user-select: none; caret-color: transparent; }
+.pip-inline-input.pip-active { border-bottom-width: 2px; }
+#pip-input-relative { width: 62px; }
+#pip-guess-inline-row, #pip-rest-label { width: 100%; }
+#pip-guess-inline-row-relative { width: 100%; }
+#gain-guess-label { width: 100%; }
+.pip-redacted-block { display: inline-block; width: 130px; max-width: 55%; height: 0.9em; background-color: var(--color-text); border-radius: 3px; vertical-align: middle; }
+#virtual-keyboardcube, #virtual-keyboardpip { display:none; }
 .keyboard-row {display: flex;justify-content: space-between;margin-bottom: 1px;color: var(--color-text); flex-wrap: wrap;}
 .key-button {flex-grow: 1;margin: 2px;padding: 15px 0;font-size: 16px;background-color: var(--color-bg);border: 0px solid var(--color-dark);cursor: pointer;border-radius: 5px;transition: background-color 0.1s;font-family: 'Afacad Flux';font-weight: 500;color: var(--color-text);} 
 .keyboard-row:not(:last-child) .key-button {flex:1 1 0; min-width:0; }
@@ -161,6 +176,9 @@ body {background-color: var(--color-light);color: var(--color-text);display: fle
 .hintslist:disabled {background-color: var(--color-medium);cursor: not-allowed;}
 #gnubg_log {display:none;width:96%;margin:0 2%;margin-bottom:15px;}
 .key-button-subm, button { border-radius:0px !important;cursor: pointer;}
+#gain-choice-row .key-button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.2vw, 16px); padding-left: 2px; padding-right: 2px; }
+#pip-submit, #gain-submit { color: var(--color-light); padding: 10px 0px; line-height: 30px; }
+#pip-submit:disabled, #gain-submit:disabled {background-color: var(--color-dark);cursor: not-allowed;}
 .keyboard-row:has(.touchshow[style*="block"]) 
 #command_form {flex: 0 0 calc(100% - 4px) !important;}
 #command_form2 {flex: 0 0 calc(100% - 4px) !important;}
@@ -184,28 +202,32 @@ button, input, select, textarea { font-family: inherit;}
 /* --- Popups et Fenêtres Modales --- */
 .modal {position: fixed;top: 0;left: 0;width: 100%;height: 100%;background-color: rgba(0, 0, 0, 0);display: none; justify-content: center;align-items: center;z-index: 100;}
 #modal-tabs, #stats-tab, #set-tab {display:flex;flex-wrap:wrap;gap:0px}
-#modal-tabs > button, #stats-tab > button, #set-tab > button, .clear, #clearko, .lang-switcher > a, .lang-switcher > span {display:flex;margin: 2px;padding: 10px 15px;font-size: 16px;background-color: var(--color-accent);border: 0px solid var(--color-dark);cursor: pointer;transition: background-color 0s;font-family: 'Afacad Flux';font-weight: 500;color: var(--color-light);}
-#set-tab > button:disabled, .lang-switcher > span {background-color: var(--color-medium) !important;cursor: not-allowed;}
-#set-tab > button, .clear, #clearko, .lang-switcher > a, .lang-switcher > span {background-color: transparent;border: 0px solid var(--color-dark);border-bottom:1px solid var(--color-medium);color: var(--color-accent);}
+#modal-tabs > button, #stats-tab > button, #set-tab > div > button, .clear, #clearko, .lang-switcher > a, .lang-switcher > span {display:flex;margin: 2px;padding: 10px 15px;font-size: 16px;background-color: var(--color-accent);border: 0px solid var(--color-dark);cursor: pointer;transition: background-color 0s;font-family: 'Afacad Flux';font-weight: 500;color: var(--color-light);}
+#set-tab > div > button:disabled, .lang-switcher > span {background-color: var(--color-medium) !important;cursor: not-allowed;}
+#set-tab > div > button, .clear, #clearko, .lang-switcher > a, .lang-switcher > span {background-color: transparent;border: 0px solid var(--color-dark);border-bottom:1px solid var(--color-medium);color: var(--color-accent);}
 #stats-tab > button {float:right;}
-#set-tab > button, .lang-switcher > a, .lang-switcher > span {float:left;}
+#set-tab > div > button, .lang-switcher > a, .lang-switcher > span {float:left;}
 #modal-tabs > button.active-tab {background-color: var(--color-medium);cursor: not-allowed;}
 .flex-break {flex-basis: 100%;height: 10px;}
 .modal-content {background-color: var(--color-light);padding: 20px;max-width: 600px;height: 100%;margin:auto;overflow: auto;color: var(--color-accent);}
-#gameListModal, #hintsListModal, #tutoModal {display: none; position: absolute; z-index: 98; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background-color: rgba(0,0,0,0);}
+#gameListModal, #hintsListModal, #tutoModal, #lgModal {display: none; position: absolute; z-index: 98; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background-color: rgba(0,0,0,0);}
 #hintsListModal { z-index: 78;}
-#gameListModalcont, #hintscontainer, #tutocontainer {background-color: var(--color-light);padding: 0 20px 0 20px;width: 100%;max-width: 600px; text-align:center; overflow:hidden;}
+#gameListModalcont, #hintscontainer, #tutocontainer, #lgcontainer {background-color: var(--color-light);padding: 0 5px 0 5px;width: 100%;max-width: 600px; text-align:center; overflow:hidden;}
+#lgcontainer {overflow-y: auto;}
 #gameListContent, #hintsListContent, #tutoContent { margin: 0 auto; width: 90%; height:50px;font-family: 'Afacad Flux', Helvetica, sans-serif; white-space: pre-wrap; word-wrap: break-word; text-align: center; overflow-y: scroll; padding: 10px; box-sizing: border-box;}
-#gameListModalcont > span, #hintscontainer > span { float: right; font-size: 28px; font-weight: bold; cursor: pointer;}
+#gameListModalcont > span, #hintscontainer > span { float: right; font-size: 28px; font-weight: bold; cursor: pointer;margin-right: 15px;}
 #gameListModalcont > pre, #tutocontainer > pre {  white-space: pre-wrap;word-wrap: break-word;padding: 10px;overflow-y: auto;max-height:300px;}
-#hintscontainer > h2, #tutocontainer > h2 {text-align:center;}
+#hintscontainer > h2, #tutocontainer > h2, #lgcontainer > h2 {text-align:center;}
 #hintscontainer > pre, #tutocontainer > pre {  margin:0; font-family:'Afacad Flux', Helvetica, sans-serif; white-space: pre-wrap; word-wrap: break-word;max-height: 300px;overflow-y: auto;width:90;margin-left:5%;text-align:center}
 #hintscontainer > pre, #gameListModalcont > pre { overflow: auto; -webkit-overflow-scrolling: touch; }
 @media (max-width: 768px) {
     #hintscontainer > pre, #gameListModalcont > pre { scrollbar-width: none; -ms-overflow-style: none; }
     #hintscontainer > pre::-webkit-scrollbar, #gameListModalcont > pre::-webkit-scrollbar { display: none; }
 }
-#hintscontainer > pre > u { text-decoration:none;opacity:0.5; font-size:16px;display:block;margin-top:0px;}
+#hintscontainer pre u { text-decoration:none;opacity:0.5; font-size:16px;display:block;margin-top:0px;}
+.hint-move-row { cursor: pointer; padding:0; }
+.hint-active-number { text-decoration: underline; }
+#linkMG {cursor:pointer; margin-top: -15px; margin-bottom: -15px; display: block;}
 #gameListContent, #hintsListContent, #tutoContent { margin: 0 auto; width: 90%; font-family: 'Afacad Flux', Helvetica, sans-serif; white-space: pre-wrap; word-wrap: break-word; text-align: center; overflow-y: auto; max-height: none !important; padding: 10px; box-sizing: border-box; }
 #gameListModalcont h2, #hintscontainer h2, #tutoContent h2 { margin: 0 !important; padding-top: 10px !important; text-align: center; line-height: 1.2;}
 .copygame {flex-grow: 1;margin: auto;padding: 10px;font-size: 16px;background-color: var(--color-bg);border: 0px solid var(--color-dark);cursor: pointer;border-radius: 5px;transition: background-color 0.1s;color: var(--color-text);font-family:'Afacad Flux', Helvetica, sans-serif;font-weight:500;}
@@ -216,13 +238,15 @@ td { padding: 5px; border: 1px solid var(--color-medium); text-align: center; }
 .relicat { position:absolute;top:0;left:0;background:transparent;width:0px;height:0px;overflow:hidden;display:none;opacity:0;visibility:hidden; }
 mark {background: var(--color-dark);padding: 0px 5px;color: var(--color-light);}
 button#ply {display:none;}
-#screenshots, #shareid, .copygame {display:flex;margin: 2px;padding: 10px 15px;font-size: 16px;background-color: var(--color-accent);border: 0px solid var(--color-dark);cursor: pointer;border-radius: 5px;transition: background-color 0s;font-family: 'Afacad Flux';font-weight: 500;color: var(--color-light);}
-#screenshots, #shareid, .copygame {padding:10px 15px;margin:auto;margin-top:10px;display:block;z-index:99;}
+#screenshots, #shareid, .copygame, #reportpos {display:flex;margin: 2px;padding: 10px 15px;font-size: 16px;background-color: var(--color-accent);border: 0px solid var(--color-dark);cursor: pointer;border-radius: 5px;transition: background-color 0s;font-family: 'Afacad Flux';font-weight: 500;color: var(--color-light);}
+#screenshots, #shareid, .copygame, #reportpos {padding:10px 15px;margin:auto;margin-top:10px;display:block;z-index:99;}
 .copygame {display:inline-block; margin-left: 5px;margin-right:5px;}
-#screenshots, #shareid {display:inline-block; margin-left: 5px;margin-right:5px;}
+#screenshots, #shareid, #reportpos {display:inline-block; margin-left: 5px;margin-right:5px;}
+#reportpos { background-color: transparent; border: 0px solid var(--color-dark); border-bottom: 1px solid var(--color-medium); color: var(--color-accent); }
 #watermark { display:none; opacity:0; visibility:hidden; position: absolute; right: 10px; bottom: 30px; transform: rotate(90deg); transform-origin: right top; }
 #capture-sandbox { display: none; position: absolute; left: -9999px; top: 0; width: 600px; height: 965px; overflow: hidden; background-color: white; z-index: -1; }
 #blunder-count-cp, #blunder-count-cube {color: var(--color-light); font-weight: bold;margin-left:3px;font-style:italic;}
+#lgmodaltarget {font-style:italic;}
 
 /* --- kocode --- */
 #ko-tab {overflow-y:hidden;}
@@ -240,26 +264,42 @@ button#ply {display:none;}
 .ko-row div, .ko-row button {display:flex; justify-content:center; align-items:center;}
 .ko-row button:active{background:var(--color-medium)}
 .ko-dice {display:grid;grid-template-columns:1fr 1fr;gap:0px;width:100%;padding:8px 0;}
-.ko-match, .ko-cube {display:grid;grid-template-columns:1fr;gap:0px;width:75%;padding:8px 0;}
+.ko-match, .ko-cube, .ko-cubeO {display:grid;grid-template-columns:1fr;gap:0px;width:80%;padding:8px 0;}
 .dice-row {display:grid;grid-template-columns:24% 25% 20% 25%;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--color-medium);text-align: center; line-height: 20px;}
-.score-row, .cube-row {display:grid;grid-template-columns:44% 20% 15% 20%;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--color-medium);text-align: center; line-height: 20px;}
+.score-row, .cube-row, .cubeO-row {display:grid;grid-template-columns:44% 20% 15% 20%;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--color-medium);text-align: center; line-height: 20px;}
 .dice-row:first-child {margin-right:4px;}
 .dice-row:not(:first-child) {margin-left:4px;}
-.dice-row span, .score-row span, .cube-row span {display:flex;justify-content:center;align-items:center;width:100%;font-size:20px;font-weight:500;color:var(--color-text)}
-.dice-row input, .score-row input, .cube-row input {display:flex;justify-content:center;align-items:center;width:100%;min-width:0;font-size:20px;font-weight:500;text-align:center;border:none;border-radius:5px;background:var(--color-light);color:var(--color-text);height:30px;box-sizing:border-box}
-.dice-row button, .score-row button, .cube-row button {display:flex;justify-content:center;align-items:center;width:100%;height:30px;background:var(--color-light);border:0px solid var(--color-dark);border-radius:5px;font-size:20px;color:var(--color-accent);cursor:pointer;transition:background-color .1s}
-.dice-row button:active, .score-row button:active, .cube-row button:active {background:var(--color-medium)}
+.dice-row span, .score-row span, .cube-row span, .cubeO-row span {display:flex;justify-content:center;align-items:center;width:100%;font-size:20px;font-weight:500;color:var(--color-text)}
+.dice-row input, .score-row input, .cube-row input, .cubeO-row input {display:flex;justify-content:center;align-items:center;width:100%;min-width:0;font-size:20px;font-weight:500;text-align:center;border:none;border-radius:5px;background:var(--color-light);color:var(--color-text);height:30px;box-sizing:border-box}
+.dice-row button, .score-row button, .cube-row button, .cubeO-row button {display:flex;justify-content:center;align-items:center;width:100%;height:30px;background:var(--color-light);border:0px solid var(--color-dark);border-radius:5px;font-size:20px;color:var(--color-accent);cursor:pointer;transition:background-color .1s}
+.dice-row button:active, .score-row button:active, .cube-row button:active, .cubeO-row button:active {background:var(--color-medium)}
+.ko-paste-row { display: flex;  justify-content: flex-start; align-items: center; margin-bottom:20px;}
+.ko-paste-row input { text-align: center; padding: 10px; font-size: 16px; background-color: var(--color-medium); color: var(--color-text); border: 0px; z-index: 1; margin-right:3px;width: 50%;}
+.ko-paste-row button {display:flex;align-items:center;justify-content:center;margin: 2px;padding: 10px 15px;font-size: 16px;background-color: var(--color-accent);border: 0px solid var(--color-dark);cursor: pointer;border-radius: 0px;transition: background-color 0s;font-family: 'Afacad Flux';font-weight: 500;color: var(--color-light);}
 #submitko, #blundersCP button:not(.clear), #blundersCube button:not(.clear) {display:flex;margin: 2px;padding: 10px 15px;font-size: 16px;background-color: var(--color-accent);border: 0px solid var(--color-dark);cursor: pointer;border-radius: 0px;transition: background-color 0s;font-family: 'Afacad Flux';font-weight: 500;color: var(--color-light);}
+.mbt-tip-box { margin-top: 30px; padding: 14px 16px; border: 1px solid var(--color-medium); border-radius: 0px; color: var(--color-text); }
+.mbt-tip-title { margin: 0 0 10px 0; font-weight: bold; }
+.mbt-tip-subtitle { margin: 0 0 4px 0; font-weight: bold; }
+.mbt-tip-formula { margin: 0 0 8px 0; }
+.mbt-tip-code { margin: 0 0 16px 0; padding: 8px 10px; background-color: var(--color-medium); border-radius: 0px; word-break: break-all; }
+.mbt-tip-code:last-child { margin-bottom: 0; }
 
 /* --- About --- */
 #about-tab h3:has(span) { cursor: pointer;  user-select: none; }
 #about-tab h3:has(span) + p { display: none; }
+#def-tab h3:has(span) { cursor: pointer;  user-select: none; }
+#def-tab h3:has(span) + p, #def-tab h3:has(span) + div { display: none; }
+#set-tab h3:has(span) { cursor: pointer;  user-select: none; }
+#set-tab h3:has(span) + p, #set-tab h3:has(span) + div { display: none; }
+.tab-content > div > h4 {font-weight:400;}
 
 /* --- MBT Alert --- */
 #mbt-modal-alert {display: none; background-color: rgba(0,0,0,0);}
 #mbt-modal-alert .modal-content {width: 80%; max-width: 500px; height: auto; margin: auto; padding: 12px; display: flex; flex-direction: column; justify-content: center;border:1px solid var(--color-light); background-color: var(--color-accent) ;color: var(--color-light);}
 #mbt-modal-alert .modal-content #mbt-alert-message {margin-bottom: 14px; line-height: 22px; font-size: 20px; text-align: center; width: 100%;border-bottom: 1px solid var(--color-light);padding-bottom:10px;}
 #mbt-modal-alert .modal-content #mbt-alert-actions {display: flex; gap: 10px; justify-content: flex-end; width: 100%;}
+#mbt-alert-preview {display:none; margin: -22px auto -8px auto;}
+#mbt-alert-preview.counter-clockwise {transform: scaleX(-1);}
 
 /* --- Daily Check In --- */
 #mbt-button[data-state="daily"]::before { display: none; }
@@ -287,7 +327,7 @@ h6 { font-size:11.9px; }
 #logo { font-size: 26px; }
 #help-button { font-size: 20px; }
 #run_simulation { font-size: 18px; }
-#run_simulationcube, #run_tuto { font-size: 18px; }
+#run_simulationcube, #run_tuto, #run_lg, #run_clg { font-size: 18px; }
 #command_text { font-size: 18px; }
 .key-button { font-size: 18px; }
 .key-button-subm { font-size: 18px; }
@@ -299,10 +339,10 @@ h6 { font-size:11.9px; }
 #status { font-size:20px; }
 #gameListModalcont > span, #hintscontainer > span { font-size: 28px; }
 .copygame { font-size: 16px; }
-#run_anwser, #cube_anwser, #cubeMatch { font-size: 22px; }
+#run_anwser, #cube_anwser, #cubeMatch, #pip-rest-label, #pip-guess-inline-row, #pip-guess-inline-row-relative, #gain-guess-label, #pipModeLabel { font-size: 22px; }
 }
 @media screen and (max-width: 400px){
-#run_simulation, #run_simulationcube, #run_tuto { padding: 10px 20px; }
+#run_simulation, #run_simulationcube, #run_tuto, #run_lg, #run_clg { padding: 10px 20px; }
 #command_text { width: 34%; }
 }
 

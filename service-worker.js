@@ -1,4 +1,4 @@
-const CACHE_NAME = 'backgammon-trainer-version-1.9.9';
+const CACHE_NAME = 'backgammon-trainer-version-2.0.0';
 const urlsToCache = [
     './',
     './index.html',
@@ -6,11 +6,11 @@ const urlsToCache = [
     './es.html',
     './de.html',
     './tr.html',
-    './style.css?99',
+    './style.css?200',
     './manifest.json',
-    './mbt.js?99',
+    './mbt.js?200',
     './favicon.png?92',
-    './graphics.js?98c',
+    './graphics.js?200',
     './html2canvas.min.js',
     './gnubg.wasm',
     './gnubg.js?92',
@@ -27,10 +27,9 @@ const urlsToCache = [
 
 // 1. Installation : Mise en cache forcée depuis le serveur (sans cache réseau du navigateur)
 self.addEventListener('install', event => {
-    self.skipWaiting(); // Force le nouveau SW à s'activer immédiatement
+    self.skipWaiting();
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
-            // Force le navigateur à ignorer son propre cache HTTP pour récupérer le HTML tout neuf sur le serveur
             const requestsWithNoCache = urlsToCache.map(url => new Request(url, { cache: 'reload' }));
             return cache.addAll(requestsWithNoCache);
         })
@@ -41,22 +40,18 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
     event.waitUntil(
         caches.keys().then(keys => {
-            // Détection : Si un autre cache existait déjà, c'est une MISE À JOUR
             const isUpdate = keys.length > 0 && keys.some(key => key !== CACHE_NAME);
-
             return Promise.all(
                 keys.map(key => {
                     if (key !== CACHE_NAME) {
-                        return caches.delete(key); // Suppression de l'ancien cache
+                        return caches.delete(key); 
                     }
                 })
             ).then(() => {
-                // SI C'EST UNE MISE À JOUR : On prend le contrôle immédiat et on ordonne le rechargement
                 if (isUpdate) {
                     return self.clients.claim().then(() => {
                         return self.clients.matchAll({ type: 'window' }).then(clients => {
                             clients.forEach(client => {
-                                // Signal unique destiné au Web classique et à l'APK Bubblewrap
                                 client.postMessage({ type: 'SW_VERSION_UPDATED' });
                             });
                         });

@@ -39,7 +39,7 @@ diceVerticalStartPoint = (boardHeight - dieSize) / 2 + verticalMargin;
 playerColor = "#000000";
 opponentColor = "#FFFFFF";
 
-function drawCheckers(ctx, numCheckers, pointStart, direction) {
+function drawCheckers(ctx, numCheckers, pointStart, direction, flipYText) {
     if (numCheckers == 0) {
         return;
     }
@@ -69,8 +69,8 @@ function drawCheckers(ctx, numCheckers, pointStart, direction) {
 		ctx.beginPath();
 		ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
 		ctx.fillStyle = (ctx.fillStyle === "#ffffff" || ctx.fillStyle === "#FFFFFF") 
-			? "rgba(0,0,0,0.5)"   // Reflet noir sur pion blanc
-			: "rgba(255,255,255,0.5)"; // Reflet blanc sur pion noir
+			? "rgba(0,0,0,0.5)" 
+			: "rgba(255,255,255,0.5)";
 		ctx.fill();
 		ctx.beginPath();
 		ctx.arc(centerX, centerY - radius * 0.1, radius, 0, 2 * Math.PI);
@@ -91,12 +91,18 @@ function drawCheckers(ctx, numCheckers, pointStart, direction) {
 		if (isCounterClockwise) {
 			ctx.scale(-1, 1);
 		}
-        ctx.fillText(text, -textWidth / 2, 0);
+		if (flipYText) {
+			ctx.scale(1, -1);
+			ctx.textBaseline = "middle";
+			ctx.fillText(text, -textWidth / 2, 5);
+		} else {
+			ctx.fillText(text, -textWidth / 2, 0);
+		}
         ctx.restore();
     }
     ctx.fillStyle = "black";
 }
-function drawBarCheckers(ctx, numCheckers, direction) {
+function drawBarCheckers(ctx, numCheckers, direction, flipYText) {
     if (numCheckers == 0) {
         return;
     }
@@ -141,10 +147,16 @@ function drawBarCheckers(ctx, numCheckers, direction) {
             let centerX = barCenter;
             let centerY = checkerCenterVertical - direction * checkerDiameter + 2;
             ctx.translate(centerX, centerY);
-			if (isCounterClockwise) {
-				ctx.scale(-1, 1);
-			}
-            ctx.fillText(text, -textWidth / 2, 0);
+				if (isCounterClockwise) {
+					ctx.scale(-1, 1);
+				}
+				if (flipYText) {
+					ctx.scale(1, -1);
+					ctx.textBaseline = "middle";
+					ctx.fillText(text, -textWidth / 2, -2);
+				} else {
+					ctx.fillText(text, -textWidth / 2, 0);
+				}
             ctx.restore();
         } else {
             ctx.fillText(text, barCenter - textWidth / 2, checkerCenterVertical - direction * checkerDiameter + 2);
@@ -486,13 +498,15 @@ function drawDice(ctx, n1, n2, turn) {
 // Click
 let remainingDice = [];
 let originalDice = [];
+let dieOrderSwapped = false;
 function initDice(d1, d2) {
     if (d1 === d2) {
         remainingDice = [d1, d1, d1, d1];
     } else {
-        remainingDice = [d1, d2];
+        remainingDice = [Math.max(d1, d2), Math.min(d1, d2)];
     }
     originalDice = [...remainingDice];
+    dieOrderSwapped = false;
 }
 function getMoveDistance(from, to) {
     const valFrom = (from === 0 || from === 25) ? 25 : Number(from);
@@ -602,7 +616,11 @@ function onBoardClick(e) {
     }
     const point = getPointFromCoordinates(x, y);
     if (point !== null) {
-        handlePointSelection(point);
+        if (typeof checkerMoveMode !== 'undefined' && checkerMoveMode === '1click') {
+            handlePointSelectionOneClick(point);
+        } else {
+            handlePointSelection(point);
+        }
     }
 }
 function getPointFromCoordinates(x, y) {
@@ -627,6 +645,16 @@ function getPointFromCoordinates(x, y) {
         return isTop ? 18 - index : index + 7;
     }
     return null;
+}
+function canBearOff(p) {
+    const c0 = previewBoard[0];
+    const c25 = previewBoard[25];
+    const onBar = (p === 1 && (c0 > 0 || c25 > 0)) || (p === -1 && (c0 < 0 || c25 < 0));
+    if (onBar) return false;
+    for (let pt = 7; pt <= 24; pt++) {
+        if ((p === 1 && previewBoard[pt] > 0) || (p === -1 && previewBoard[pt] < 0)) return false;
+    }
+    return true;
 }
 function handlePointSelection(point) {
     const p = (lastTurnMBT === 1) ? 1 : -1;
@@ -670,6 +698,9 @@ function handlePointSelection(point) {
     } else {
         valTo = Number(to);
     }
+    if (valTo === 0 && !canBearOff(p)) {
+        return;
+    }
     if (valTo >= valFrom) {
         return;
     }
@@ -688,6 +719,148 @@ function handlePointSelection(point) {
     keytouch = 1;
     updateCommandText();
     previewUserMove(from, to);
+}
+function getActiveDieValue() {
+    if (remainingDice.length === 0) return null;
+    if (remainingDice.length === 1) return remainingDice[0];
+    const allEqual = remainingDice.every(d => d === remainingDice[0]);
+    if (allEqual) return remainingDice[0];
+    const sorted = [...remainingDice].sort((a, b) => b - a);
+    return dieOrderSwapped ? sorted[sorted.length - 1] : sorted[0];
+}
+
+function toggleDieOrder() {
+    if (typeof checkerMoveMode !== 'undefined' && checkerMoveMode !== '1click') return;
+    if (typeof IsItPip !== 'undefined' && IsItPip === 1) return;
+    if (typeof IsItCube !== 'undefined' && IsItCube === 1) return;
+    if (moveDraft.moves.length !== 0) return;
+    if (remainingDice.length < 2) return;
+    const allEqual = remainingDice.every(d => d === remainingDice[0]);
+    if (allEqual) return;
+    dieOrderSwapped = !dieOrderSwapped;
+    const d1 = originalDice[0];
+    const d2 = originalDice[1];
+    if (dieOrderSwapped) {
+        updateDiceDisplay('.dice1', d2);
+        updateDiceDisplay('.dice2', d1);
+    } else {
+        updateDiceDisplay('.dice1', d1);
+        updateDiceDisplay('.dice2', d2);
+    }
+}
+function getCandidateDieValues() {
+    if (remainingDice.length === 0) return [];
+    if (remainingDice.length === 1) return [remainingDice[0]];
+    const allEqual = remainingDice.every(d => d === remainingDice[0]);
+    if (allEqual) return [remainingDice[0]];
+    const sorted = [...remainingDice].sort((a, b) => b - a);
+    return dieOrderSwapped ? [sorted[sorted.length - 1], sorted[0]] : [sorted[0], sorted[sorted.length - 1]];
+}
+
+function handlePointSelectionOneClick(point) {
+    if (point === 'off') return;
+    if (moveDraft.from !== null) {
+        handlePointSelection(point);
+        return;
+    }
+    const p = (lastTurnMBT === 1) ? 1 : -1;
+    let pieceCount = 0;
+    if (point === 0 || point === 25) {
+        const c0 = previewBoard[0];
+        const c25 = previewBoard[25];
+        if ((p === 1 && (c0 > 0 || c25 > 0)) || (p === -1 && (c0 < 0 || c25 < 0))) {
+            pieceCount = p;
+        }
+    } else {
+        pieceCount = previewBoard[point];
+    }
+    const isOwner = (p === 1 && pieceCount > 0) || (p === -1 && pieceCount < 0);
+    if (!isOwner) return;
+    const candidateDice = getCandidateDieValues();
+    if (candidateDice.length === 0) return;
+    const valFrom = (point === 0 || point === 25) ? 25 : Number(point);
+    const movesBefore = moveDraft.moves.length;
+    for (const dieValue of candidateDice) {
+        const rawTo = valFrom - dieValue;
+        const to = rawTo <= 0 ? 'off' : rawTo;
+        handlePointSelection(point);
+        handlePointSelection(to);
+        if (moveDraft.moves.length !== movesBefore) {
+            return;
+        }
+        moveDraft.from = null;
+    }
+    highlightedPoint = null;
+    drawBoardWithHighlight();
+}
+function drawPreviewBoard(canvasId, board, flipYText) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = "95%";
+    canvas.style.height = "auto";
+    canvas.width = boardWidth * dpr;
+    canvas.height = (boardHeight + 2 * verticalMargin) * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    ctx.rect(2, verticalMargin, boardWidth - 3, boardHeight);
+    ctx.fillStyle = "#EAEAEA";
+    ctx.fill();
+    ctx.strokeStyle = "#000000";
+    ctx.stroke();
+    ctx.moveTo(barLeftBoundary, verticalMargin);
+    ctx.lineTo(barLeftBoundary, boardHeight + verticalMargin);
+    ctx.moveTo(barRightBoundary, verticalMargin);
+    ctx.lineTo(barRightBoundary, boardHeight + verticalMargin);
+    ctx.stroke();
+    var pointStart = gapBetweenCheckers;
+    for (var i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(pointStart, verticalMargin + 1);
+        ctx.lineTo(pointStart + checkerDiameter / 2, pointHeight + verticalMargin + 1);
+        ctx.lineTo(pointStart + checkerDiameter, verticalMargin + 1);
+        ctx.fillStyle = (i % 2 == 0) ? "#CCCCCC" : "#666666";
+        ctx.fill();
+        drawCheckers(ctx, board[24 - i], pointStart, 1, flipYText);
+        pointStart += (checkerDiameter + gapBetweenCheckers);
+    }
+    pointStart += (barLength + gapBetweenCheckers);
+    for (var i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(pointStart, verticalMargin + 1);
+        ctx.lineTo(pointStart + checkerDiameter / 2, pointHeight + verticalMargin + 1);
+        ctx.lineTo(pointStart + checkerDiameter, verticalMargin + 1);
+        ctx.fillStyle = (i % 2 == 0) ? "#CCCCCC" : "#666666";
+        ctx.fill();
+        drawCheckers(ctx, board[18 - i], pointStart, 1, flipYText);
+        pointStart += (checkerDiameter + gapBetweenCheckers);
+    }
+    pointStart = gapBetweenCheckers;
+    for (var i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(pointStart, boardHeight + verticalMargin - 1);
+        ctx.lineTo(pointStart + checkerDiameter / 2, boardHeight - pointHeight + verticalMargin - 1);
+        ctx.lineTo(pointStart + checkerDiameter, boardHeight + verticalMargin - 1);
+        ctx.fillStyle = (i % 2 == 1) ? "#CCCCCC" : "#666666";
+        ctx.fill();
+        drawCheckers(ctx, board[i + 1], pointStart, -1, flipYText);
+        pointStart += (checkerDiameter + gapBetweenCheckers);
+    }
+    pointStart += (barLength + gapBetweenCheckers);
+    for (var i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(pointStart, boardHeight + verticalMargin - 1);
+        ctx.lineTo(pointStart + checkerDiameter / 2, boardHeight - pointHeight + verticalMargin - 1);
+        ctx.lineTo(pointStart + checkerDiameter, boardHeight + verticalMargin - 1);
+        ctx.fillStyle = (i % 2 == 1) ? "#CCCCCC" : "#666666";
+        ctx.fill();
+        drawCheckers(ctx, board[i + 7], pointStart, -1, flipYText);
+        pointStart += (checkerDiameter + gapBetweenCheckers);
+    }
+    drawBarCheckers(ctx, board[25], -1, flipYText);
+    drawBarCheckers(ctx, board[0], 1, flipYText);
 }
 function drawBoardWithHighlight() {
     drawBoard(
@@ -712,11 +885,18 @@ function drawBoardWithHighlight() {
     if (highlightedPoint !== null && highlightedPoint !== 'off') {
         highlightPoint(highlightedPoint);
     }
+    drawHintArrows();
 }
-function getCoordinatesFromPoint(point) {
+function getCoordinatesFromPoint(point, depthOffset, isArrival) {
     if (!previewBoard) return null;
+    depthOffset = depthOffset || 0;
     const count = Math.abs(previewBoard[point]);
-    const numCheckers = Math.max(1, count);
+    const isBarPoint = (point === 0 || point === 25);
+    const displayCap = isBarPoint ? maxBarCheckersShown : maxCheckersShown;
+    const displayCount = Math.min(count, displayCap);
+    const numCheckers = isArrival
+        ? Math.min(displayCount + depthOffset + 1, displayCap)
+        : Math.max(1, displayCount - depthOffset);
     const sectionWidth = checkerDiameter + gapBetweenCheckers;
     let x = 0;
     let y = 0;
@@ -772,6 +952,68 @@ function highlightPoint(point) {
     ctx.arc(coords.x, coords.y, checkerDiameter / 2 + 4, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.restore();
+}
+// --- Fleches de coup ---
+const hintArrowColor = "#888888";
+let activeHintArrowMoves = null;
+function drawArrowBetweenPoints(ctx, from, to, fromDepthOffset, toDepthOffset) {
+    const start = getCoordinatesFromPoint(from, fromDepthOffset);
+    if (!start) return;
+    let end;
+    if (to === 'OFF') {
+        end = { x: 0, y: start.y };
+    } else {
+        end = getCoordinatesFromPoint(to, toDepthOffset, true);
+    }
+    if (!end) return;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist === 0) return;
+    const midX = (start.x + end.x) / 2;
+    const midY = (start.y + end.y) / 2;
+    const curveOffset = Math.min(dist * 0.25, 40);
+    const nx = -dy / dist;
+    const ny = dx / dist;
+    const ctrlX = midX + nx * curveOffset;
+    const ctrlY = midY + ny * curveOffset;
+    ctx.save();
+    ctx.strokeStyle = hintArrowColor;
+    ctx.fillStyle = hintArrowColor;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, end.x, end.y);
+    ctx.stroke();
+    const angle = Math.atan2(end.y - ctrlY, end.x - ctrlX);
+    const headLen = 12;
+    ctx.beginPath();
+    ctx.moveTo(end.x, end.y);
+    ctx.lineTo(end.x - headLen * Math.cos(angle - Math.PI / 6), end.y - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(end.x - headLen * Math.cos(angle + Math.PI / 6), end.y - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+function drawHintArrows() {
+    if (typeof IsItCube !== 'undefined' && IsItCube === 1) return;
+    if (typeof IsItPip !== 'undefined' && IsItPip === 1) return;
+    if (!activeHintArrowMoves || activeHintArrowMoves.length === 0) return;
+    if (!boardCanvas) return;
+    const ctx = boardCanvas.getContext("2d");
+    if (!ctx) return;
+    const fromUsageCount = {};
+    const toUsageCount = {};
+    activeHintArrowMoves.forEach(pair => {
+        const fromUsageIndex = fromUsageCount[pair.from] || 0;
+        fromUsageCount[pair.from] = fromUsageIndex + 1;
+        let toUsageIndex = 0;
+        if (pair.to !== 'OFF') {
+            toUsageIndex = toUsageCount[pair.to] || 0;
+            toUsageCount[pair.to] = toUsageIndex + 1;
+        }
+        drawArrowBetweenPoints(ctx, pair.from, pair.to, fromUsageIndex, toUsageIndex);
+    });
 }
 function formatPoint(p) {
     if (p === 0) return "bar";
