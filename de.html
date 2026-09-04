@@ -23,6 +23,11 @@
     <meta property="og:url" content="https://backgammon-trainer.ovh/de.html">
     <script data-goatcounter="https://mbt.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 	<script> 
+	try {
+		if (document.referrer.includes('android-app://')) {
+			sessionStorage.setItem('mbt_is_play_store_session', '1');
+		}
+	} catch (e) {}
     function localStorageAvailable() {
         try {
             const test = '__test__';
@@ -1735,7 +1740,7 @@
 		const TextModalSubDE = "Entdecken Sie die neue Version :)";
 		const TextModalSubES = "Descubra la nueva versión :)";
 		const TextModalSubTR = "Yeni sürümü keşfedin :)";
-		const VersWhatNew = 1;
+		const VersWhatNew = 3;
 		const TextWhatNew = "<br/>- Neuer Trainingsmodus für Pip und Positionsbewertung<br/>- Vergleich zwischen Cube-Match und Money-Game-Equity<br/>- Benutzerdefinierte Position: Fügen Sie eine vollständige GNUbg-ID ein<br/>- Verschiedene Einstellungen, darunter das Verschieben eines Spielsteins mit einem Klick oder die schnelle Analyse<br/>- Verbesserter Klassifizierungsalgorithmus<br/>";
 		const BtnWhatNew = "Spielen";
 		// Avis
@@ -1743,7 +1748,7 @@
 const TextClose = "Schließen";
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?200"></script>
+    <script src="mbt.js?200f"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>
