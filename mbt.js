@@ -62,7 +62,11 @@
 
 // ### BLUNDERS
 
+// ### MY POSITIONS
+
 // ### DAILY CHECK IN
+
+// ### PREV/NEXT
 
 // ###############
 
@@ -332,7 +336,7 @@ async function initialSetup() {
     document.getElementById('gnubg_log').innerHTML = "";
     document.getElementById('loaderTuto').style.display = "none";
     document.getElementById('run_tuto').style.display = "block";
-  requestPersistentStorage();
+    requestPersistentStorage();
 }
 
 // *********
@@ -677,8 +681,8 @@ document.addEventListener('DOMContentLoaded', checkDeviceAndAlert);
 
 const REVIEW_PROMPT_COUNT_KEY = 'mbt_review_prompt_sim_count';
 const REVIEW_PROMPT_DONE_KEY = 'mbt_review_prompt_done';
-const REVIEW_PROMPT_FIRST_THRESHOLD = 50; //50
-const REVIEW_PROMPT_REPEAT_INTERVAL = 200; //400
+const REVIEW_PROMPT_FIRST_THRESHOLD = 50;
+const REVIEW_PROMPT_REPEAT_INTERVAL = 200;
 const REVIEW_PROMPT_NEXT_TARGET_KEY = 'mbt_review_prompt_next_target';
 
 function getExistingTotalRunsPlayed() {
@@ -797,7 +801,7 @@ function mbtAlert(textvariable, type, customLabels) {
         message.innerText = textvariable;
         actions.innerHTML = '';
         modal.style.display = 'flex';
-        const btnStyle = "padding: 10px 30px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; font-family: 'Afacad Flux'; font-weight: 500; min-width: 100px;";
+        const btnStyle = "flex: 1 1 0; min-width: 0; max-width: 160px; padding: 10px 16px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; font-family: 'Afacad Flux'; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box;";
         const dismiss = (result) => {
             modal.style.display = 'none';
             document.removeEventListener('keydown', escHandler);
@@ -1026,7 +1030,6 @@ async function applyModeState(target) {
         IsItMix = 0;
         IsItPip = 0;
         document.querySelectorAll('.hide-in-mix-or-pip').forEach(el => el.style.display = '');
-        //document.querySelectorAll('.hide-in-mix').forEach(el => el.style.display = '');
         document.querySelectorAll('.itispip-hide').forEach(el => el.style.display = '');
         elements.forEach(id => {
             const el = document.getElementById(id);
@@ -1045,7 +1048,6 @@ async function applyModeState(target) {
         IsItMix = 1;
         IsItPip = 0;
         document.querySelectorAll('.hide-in-mix-or-pip').forEach(el => el.style.display = 'none');
-        //document.querySelectorAll('.hide-in-mix').forEach(el => el.style.display = 'none');
         document.querySelectorAll('.itispip-hide').forEach(el => el.style.display = '');
         elements.forEach(id => {
             const el = document.getElementById(id);
@@ -1062,7 +1064,6 @@ async function applyModeState(target) {
         IsItMix = 0;
         IsItPip = 1;
         document.querySelectorAll('.hide-in-mix-or-pip').forEach(el => el.style.display = 'none');
-        //document.querySelectorAll('.hide-in-mix').forEach(el => el.style.display = '');
         document.querySelectorAll('.itispip-hide').forEach(el => el.style.display = 'none');
         elements.forEach(id => {
             const el = document.getElementById(id);
@@ -1079,7 +1080,6 @@ async function applyModeState(target) {
         IsItCube = 0;
         IsItPip = 0;
         document.querySelectorAll('.hide-in-mix-or-pip').forEach(el => el.style.display = '');
-        //document.querySelectorAll('.hide-in-mix').forEach(el => el.style.display = '');
         document.querySelectorAll('.itispip-hide').forEach(el => el.style.display = '');
         elements.forEach(id => {
             const el = document.getElementById(id);
@@ -1098,7 +1098,8 @@ async function applyModeState(target) {
         document.getElementById('command_text').value = '';
         hideAllDiceDots();
         document.querySelector('#dice1cube i').textContent = '64';
-        document.getElementById("cubeMatch").innerHTML = "GNUbg 0 - 0 " + TextMe + " [0]";
+
+        document.getElementById("cubeMatch").innerHTML = getUnderlinedName("GNUbg", opponentColor) + " 0 - 0 " + getUnderlinedName(TextMe, playerColor) + " [0]";
         document.getElementById('btncube1').classList.remove('selected');
         document.getElementById('btncube2').classList.remove('selected');
         if (IsItPip !== 1) {
@@ -1335,6 +1336,9 @@ function showTab(tabId) {
     if (tabId === 'daily') {
         displayDailyCheckIn();
     }
+    if (tabId === 'mypos') {
+        renderMyPositions();
+    }
 }
 document.addEventListener('DOMContentLoaded', () => {
     showTab('stats');
@@ -1375,13 +1379,13 @@ async function showhintslist() {
         const item = rawHintsForEquity && rawHintsForEquity[0];
         let probaHtml = "";
         if (item) {
-            probaHtml = "<p></br>" + TextGainHintMe + "Win:" + percentBef + (item.MeWin * 100).toFixed(1) + percentAft + " &middot; G:" + percentBef + (item.MeGam * 100).toFixed(1) + percentAft + " &middot; BG:" + percentBef + (item.MeBack * 100).toFixed(1) + percentAft + "</p>" +
-                "<p>" + TextGainHintGnubg + "Win:" + percentBef + (item.AdWin * 100).toFixed(1) + percentAft + " &middot; G:" + percentBef + (item.AdGam * 100).toFixed(1) + percentAft + " &middot; BG:" + percentBef + (item.AdBack * 100).toFixed(1) + percentAft + "</p>";
+            probaHtml = "<p></br>" + getUnderlinedName(TextGainHintMe, playerColor) + "Win:" + percentBef + (item.MeWin * 100).toFixed(1) + percentAft + " &middot; G:" + percentBef + (item.MeGam * 100).toFixed(1) + percentAft + " &middot; BG:" + percentBef + (item.MeBack * 100).toFixed(1) + percentAft + "</p>" +
+                "<p>" + getUnderlinedName(TextGainHintGnubg, opponentColor) + "Win:" + percentBef + (item.AdWin * 100).toFixed(1) + percentAft + " &middot; G:" + percentBef + (item.AdGam * 100).toFixed(1) + percentAft + " &middot; BG:" + percentBef + (item.AdBack * 100).toFixed(1) + percentAft + "</p>";
         }
         contentElement.innerHTML = probaHtml + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button>";
     } else if (IsItCube === 0) {
         const moveHintsElement = document.getElementById("move_hints");
-        contentElement.innerHTML = moveHintsElement.innerHTML + "<button id=\"reportpos\" onclick=\"reportPos()\">" + TextReport + "</button><button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>";
+        contentElement.innerHTML = moveHintsElement.innerHTML + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>" + myPosButtonHtml() + "<br/><button id=\"reportpos\" onclick=\"reportPos()\">" + TextReport + "</button>";
         if (typeof lastUserRank === 'number' && lastUserRank > 0) {
             contentElement.querySelectorAll('mark').forEach(u => {
                 const parent = u.parentNode;
@@ -1415,7 +1419,7 @@ async function showhintslist() {
         if (window.moneyCubeHints) {
             linkHtml = "<p><br/><i id=\"linkMG\" onclick=\"toggleMoneyCubeHint()\">" + (showMoneyHint ? LinkMGR : LinkMG) + "</i></p>";
         }
-        const extraButtons = showMoneyHint ? "" : "<button id=\"reportpos\" onclick=\"reportPos()\">" + TextReport + "</button><button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>";
+        const extraButtons = showMoneyHint ? "" : "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>" + myPosButtonHtml() + "<br/><button id=\"reportpos\" onclick=\"reportPos()\">" + TextReport + "</button>";
         contentElement.innerHTML = displayedCubeHint + linkHtml + "</br>" + extraButtons;
     }
 }
@@ -1462,6 +1466,7 @@ async function showGameListReport() {
     content.style.height = remainingHeight + "px";
     const subremainingHeight = remainingHeight - h2Height;
     subcontent.style.height = subremainingHeight + "px";
+    refreshColorUnderline('gameListContent');
 }
 async function copyGameListContentRunner(contentElement, btn) {
     if (contentElement && btn) {
@@ -1517,7 +1522,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     });
                     content.style.display = "block";
                     span.textContent = "-";
-                    header.scrollIntoView({ behavior: "smooth", block: "start" });
+                    header.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
                 }
             }
         }
@@ -1546,7 +1554,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     });
                     content.style.display = "block";
                     span.textContent = "-";
-                    header.scrollIntoView({ behavior: "smooth", block: "start" });
+                    header.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
                 }
             }
         }
@@ -1595,6 +1606,8 @@ let levelThresholdCP = Infinity;
 let levelThresholdCube = Infinity;
 let levelStopProb = 0;
 let levelStopProbMix = 0;
+const BEGINNER_THRESHOLD_CP = 0.04;
+const BEGINNER_THRESHOLD_CUBE = 0.08;
 
 function setPlayerLevel(level) {
     const playerlevelButtons = document.querySelectorAll('[data-playerlevel-button]');
@@ -1613,6 +1626,10 @@ function setPlayerLevel(level) {
         levelThresholdCube = 0.12;
         levelStopProb = 2 / 3;
         levelStopProbMix = 1 / 4;
+    } else if (level === 'beg') {
+        playerlevel = 3;
+        levelStopProb = 0;
+        levelStopProbMix = 0;
     } else {
         playerlevel = 0;
         levelThresholdCP = Infinity;
@@ -1627,6 +1644,12 @@ async function PlayerLevel(event) {
     if (selectedplayerlevel === "exp") {
         const confirmExpert = await mbtAlert(AlertMaster, 1);
         if (!confirmExpert) {
+            return;
+        }
+    }
+    if (selectedplayerlevel === "beg") {
+        const confirmBeginner = await mbtAlert(AlertBeginner, 1);
+        if (!confirmBeginner) {
             return;
         }
     }
@@ -1805,6 +1828,8 @@ applySavedSpeedMode();
 // ORIENTATION
 // **************
 let isCounterClockwise = true;
+let alternateOrientation = false;
+const alternate_KEY = 'backgammonalternateorientation';
 
 function setOrientationButtonsDisabled(clock) {
     const clockButtons = document.querySelectorAll('[data-clock-button]');
@@ -1854,6 +1879,68 @@ function applySavedclock() {
 }
 applySavedclock();
 
+function setAlternateOrientation(mode) {
+    const alternateButtons = document.querySelectorAll('[data-alternate-button]');
+    alternateButtons.forEach(btn => {
+        btn.disabled = btn.dataset.alternate === mode;
+    });
+    alternateOrientation = (mode === 'on');
+    if (!alternateOrientation) {
+        let savedclockForToggle;
+        try {
+            savedclockForToggle = localStorage.getItem(CLOCK_KEY) || 'counter';
+        } catch (e) {
+            savedclockForToggle = 'counter';
+        }
+        isCounterClockwise = (savedclockForToggle === 'counter');
+        const backgammonCanvasForToggle = document.getElementById('backgammonBoard');
+        if (backgammonCanvasForToggle) {
+            backgammonCanvasForToggle.classList.toggle('counter-clockwise', isCounterClockwise);
+        }
+        if (lastBoard) {
+            updateBoard(lastBoard);
+        }
+    }
+}
+
+async function AlternateOrientation(event) {
+    const clickedBtn = event.currentTarget;
+    const selectedalternate = clickedBtn.dataset.alternate;
+    setAlternateOrientation(selectedalternate);
+    try {
+        localStorage.setItem(alternate_KEY, selectedalternate);
+    } catch (e) {}
+}
+
+function applySavedAlternateOrientation() {
+    let savedalternate;
+    try {
+        savedalternate = localStorage.getItem(alternate_KEY) || 'off';
+    } catch (e) {
+        savedalternate = 'off';
+    }
+    setAlternateOrientation(savedalternate);
+}
+applySavedAlternateOrientation();
+
+let alternateNextIsCounterClockwise = null;
+
+function applyOrientationForNewPuzzle() {
+    if (!alternateOrientation) return;
+    const backgammonCanvas = document.getElementById('backgammonBoard');
+    if (!backgammonCanvas) return;
+    if (alternateNextIsCounterClockwise === null) {
+        alternateNextIsCounterClockwise = Math.random() < 0.5;
+    } else {
+        alternateNextIsCounterClockwise = !alternateNextIsCounterClockwise;
+    }
+    isCounterClockwise = alternateNextIsCounterClockwise;
+    backgammonCanvas.classList.toggle('counter-clockwise', isCounterClockwise);
+    if (lastBoard) {
+        updateBoard(lastBoard);
+    }
+}
+
 // *****************
 // CHECKER COLOR
 // *****************
@@ -1884,6 +1971,8 @@ function chooseColor() {
         updateBoard(lastBoard);
     }
     updateDiceColors();
+    refreshColorUnderline('cubeMatch');
+    refreshPipGuessLabels();
 }
 
 function invertCheckerColor() {
@@ -1903,7 +1992,10 @@ function invertCheckerColor() {
     if (lastBoard) {
         updateBoard(lastBoard);
     }
+    refreshColorUnderline('cubeMatch');
+    refreshPipGuessLabels();
 }
+
 function applySavedColor() {
     let savedColor;
     try {
@@ -1927,6 +2019,75 @@ function applySavedColor() {
     updateDiceColors();
 }
 applySavedColor();
+
+const BOARDSTYLE_KEY = 'backgammonBoardStyle';
+
+function setBoardStyleButtonsDisabled(style) {
+    const boardStyleButtons = document.querySelectorAll('[data-boardstyle-button]');
+    boardStyleButtons.forEach(btn => {
+        btn.disabled = btn.dataset.boardstyle === style;
+    });
+}
+
+function applyBoardStyle(style) {
+    boardStyle = style;
+    setBoardStyleButtonsDisabled(style);
+    if (previewBoard) {
+        drawBoardWithHighlight();
+    }
+}
+
+async function chooseBoardStyle(event) {
+    const clickedBtn = event.currentTarget;
+    const selectedStyle = clickedBtn.dataset.boardstyle;
+    const styleDef = BOARD_STYLES[selectedStyle];
+    if (!styleDef) return;
+    if (!styleDef.available) {
+        await mbtAlert(AlertBoardSoon, 0);
+        return;
+    }
+    applyBoardStyle(selectedStyle);
+    try {
+        localStorage.setItem(BOARDSTYLE_KEY, selectedStyle);
+    } catch (e) {}
+}
+
+function applySavedBoardStyle() {
+    let savedStyle;
+    try {
+        savedStyle = localStorage.getItem(BOARDSTYLE_KEY) || 'classic';
+    } catch (e) {
+        savedStyle = 'classic';
+    }
+    if (!BOARD_STYLES[savedStyle] || !BOARD_STYLES[savedStyle].available) {
+        savedStyle = 'classic';
+    }
+    applyBoardStyle(savedStyle);
+}
+applySavedBoardStyle();
+
+function getUnderlinedName(name, color) {
+    if (color !== "#000000") return name;
+    return `<span style="text-decoration:underline;">${name.charAt(0)}</span>${name.slice(1)}`;
+}
+
+function refreshColorUnderline(elementId) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    let html = el.innerHTML;
+    html = html.replace(/<span style="text-decoration:underline;">G<\/span>NUbg/, "GNUbg");
+    if (opponentColor === "#000000") {
+        html = html.replace("GNUbg", `<span style="text-decoration:underline;">G</span>NUbg`);
+    }
+    const meFirstChar = TextMe.charAt(0);
+    const meRest = TextMe.slice(1);
+    const underlinedMePattern = new RegExp(`<span style="text-decoration:underline;">${meFirstChar}</span>${meRest}`);
+    html = html.replace(underlinedMePattern, TextMe);
+    if (playerColor === "#000000") {
+        html = html.replace(TextMe, `<span style="text-decoration:underline;">${meFirstChar}</span>${meRest}`);
+    }
+    el.innerHTML = html;
+}
 
 function updateDiceColors() {
     const root = document.documentElement;
@@ -2250,7 +2411,7 @@ function resetInterface() {
     document.getElementById('hintslistcube').disabled = true;
     hideAllDiceDots();
     document.querySelector('#dice1cube i').textContent = '64';
-    document.getElementById("cubeMatch").innerHTML = "GNUbg 0 - 0 " + TextMe + " [0]";
+    document.getElementById("cubeMatch").innerHTML = getUnderlinedName("GNUbg", opponentColor) + " 0 - 0 " + getUnderlinedName(TextMe, playerColor) + " [0]";
     document.getElementById('btncube1').classList.remove('selected');
     document.getElementById('btncube2').classList.remove('selected');
     document.getElementById('hintsListModal').style.display = 'none';
@@ -2414,6 +2575,17 @@ function setshowPipGuess(showpip) {
     pipGuessRelative = (showpip === 'relative');
 }
 
+function refreshPipGuessLabels() {
+    const gnubgLabel = document.getElementById('pip-guess-gnubg-label');
+    const meLabel = document.getElementById('pip-guess-me-label');
+    if (gnubgLabel) gnubgLabel.innerHTML = getUnderlinedName("GNUbg", opponentColor);
+    if (meLabel) meLabel.innerHTML = getUnderlinedName(TextMe, playerColor);
+    const gnubgLabelRel = document.getElementById('pip-guess-gnubg-label-relative');
+    const meLabelRel = document.getElementById('pip-guess-me-label-relative');
+    if (gnubgLabelRel) gnubgLabelRel.innerHTML = getUnderlinedName("GNUbg", opponentColor);
+    if (meLabelRel) meLabelRel.innerHTML = getUnderlinedName(TextMe, playerColor);
+}
+
 async function showpipornot(event) {
     const clickedBtn = event.currentTarget;
     const selectedshowpip = clickedBtn.dataset.showpip;
@@ -2573,6 +2745,7 @@ function showPipGuessRow() {
         document.getElementById('pip-guess-inline-row').style.display = 'inline';
     }
     updatePipFillerRows();
+    refreshPipGuessLabels();
 }
 
 function hidePipGuessRow(keepKeypadVisible) {
@@ -2602,6 +2775,7 @@ function hidePipGuessRow(keepKeypadVisible) {
     document.getElementById('pip-guess-inline-row').style.display = 'none';
     document.getElementById('pip-guess-inline-row-relative').style.display = 'none';
     updatePipFillerRows();
+    refreshPipGuessLabels();
 }
 
 function revealCubeDecisionNow() {
@@ -2678,7 +2852,7 @@ async function submitPipGuess() {
 
         const contentElement2 = document.getElementById('gameListContent');
         if (contentElement2 && window.lastGameListAlertContent !== undefined) {
-            const revealedPipLine = "PIP. GNUbg " + real.gnubg + " / " + TextMe + " " + real.me;
+            const revealedPipLine = "PIP. " + getUnderlinedName("GNUbg", opponentColor) + " " + real.gnubg + " / " + getUnderlinedName(TextMe, playerColor) + " " + real.me;
             const copyButtons = (IsItCube === 1) ?
                 "<button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>" :
                 "<button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
@@ -2736,7 +2910,7 @@ async function submitPipGuess() {
 
     const contentElement2 = document.getElementById('gameListContent');
     if (contentElement2 && window.lastGameListAlertContent !== undefined) {
-        const revealedPipLine = "PIP. GNUbg " + real.gnubg + " / " + TextMe + " " + real.me;
+        const revealedPipLine = "PIP. " + getUnderlinedName("GNUbg", opponentColor) + " " + real.gnubg + " / " + getUnderlinedName(TextMe, playerColor) + " " + real.me;
         const copyButtonsPips = (IsItCube === 1) ?
             "<button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>" :
             "<button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
@@ -3199,6 +3373,9 @@ function setupPhysicalKeyboard() {
         }
     }
     document.addEventListener('keydown', async function(event) {
+        if (event.target && event.target.closest && event.target.closest('#mbt-alert-note-box')) {
+        return;
+        }
         if (document.activeElement !== commandInput) {
             commandInput.focus();
         }
@@ -3481,8 +3658,11 @@ function setupPhysicalKeyboard() {
 }
 document.addEventListener('DOMContentLoaded', setupPhysicalKeyboard);
 document.addEventListener('keydown', async (event) => {
-    const activeElement = document.activeElement; 
-       if (event.key.toLowerCase() === 'g') {
+    if (event.target && event.target.closest && event.target.closest('#mbt-alert-note-box')) {
+        return;
+    }
+    const activeElement = document.activeElement;
+    if (event.key.toLowerCase() === 'g') {
         event.preventDefault();
         const btnGameChecker = document.getElementById('gamelist');
         const btnGameCube = document.getElementById('gamelistcube');
@@ -3571,7 +3751,7 @@ function capture() {
     truncatedHintsHTML = truncatedHintsHTML.replace(/\s*<\/mark>/g, '.</mark>');
     truncatedHintsHTML = truncatedHintsHTML.replace(/<u[^>]*>/g, '<u style="background: transparent !important; text-decoration: none !important; color: inherit !important; opacity:0.5; font-size:18px;">');
     truncatedHintsHTML = truncatedHintsHTML.split(TextMe).join("Me");
-    truncatedHintsHTML = truncatedHintsHTML.split(TextGainHintMe).join("Me. ");
+    truncatedHintsHTML = truncatedHintsHTML.split(getUnderlinedName(TextGainHintMe, playerColor)).join(getUnderlinedName("Me. ", playerColor));
     if (IsItCube === 0 && (showprobas === 1 || showprobas === 2)) {
         const parts = truncatedHintsHTML.split('<b>6.</b>');
         if (parts.length > 1) {
@@ -3623,6 +3803,11 @@ function capture() {
     } else {
         TitleCapture = TextCaptureTitleDecision;
         CubeOrDice = document.getElementById('cubeMatch').textContent.replace("[", "<br>[").replace(TextMe, "ME");
+        if (playerColor === "#000000") {
+            CubeOrDice = CubeOrDice.replace("GNUbg", `<span style="text-decoration:underline;">G</span>NUbg`);
+        } else if (opponentColor === "#000000") {
+            CubeOrDice = CubeOrDice.replace("ME", `<span style="text-decoration:underline;">M</span>E`);
+        }
         CubeOrDice = `<p style="margin:5px 0 8px 0; font-size:14px; line-height:14px;width:120px; color:${colorBg} !important;background:${accent} !important;padding:3px 4px 4px 4px;border-radius:8px;text-align:center;">${CubeOrDice}</p>`;
     }
     sandbox.innerHTML = `
@@ -3728,7 +3913,7 @@ async function shareid(btn) {
         }
     } catch (err) {}
 }
-async function PlayShareCP(d1, d2, positionID) {
+async function PlayShareCP(d1, d2, positionID, ShareNote) {
     // --- 0. reset touch
     moveDraft.from = null;
     moveDraft.moves = [];
@@ -3788,19 +3973,22 @@ async function PlayShareCP(d1, d2, positionID) {
     if (match) {
         const oCount = match[1];
         const xCount = match[2];
-        pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
+        pipCountsFormatted = `PIP. ${getUnderlinedName("GNUbg", opponentColor)} ${oCount} / ${getUnderlinedName(TextMe, playerColor)} ${xCount}`;
     }
     const contentElement2 = document.getElementById('gameListContent');
     contentElement2.style.fontFamily = '\'Afacad Flux\'';
     contentElement2.style.whiteSpace = 'pre';
     const pipLineForDisplayChecker = (IsItPip === 1 && showPipGuess) ? 'PIP. <span class="pip-redacted-block"></span>' : pipCountsFormatted;
-    contentElement2.innerHTML = pipLineForDisplayChecker + "<br/>_____________<br/>...<br/><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
+    const infoLineChecker = ShareNote ? (TextMyPosNoteLabel + "<span style=\"white-space:pre-wrap;\">" + escapeMyPosNoteHtml(ShareNote) + "</span>") : "...";
+    contentElement2.innerHTML = pipLineForDisplayChecker + "<br/>_____________<br/>" + infoLineChecker + "<br/><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
     document.getElementById('gamelist').disabled = false;
     // --- 8. Position Id
     const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
     if (positionMatch) {
         window.positionID = positionMatch[1].trim();
     }
+    const matchIdMatchCP = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
+    window.positionMatch = matchIdMatchCP ? matchIdMatchCP[1].trim() : undefined;
     // --- 9. submit actif
     setSubmitButtonState(false);
     boardReadyForInput = (IsItPip === 0);
@@ -3818,8 +4006,8 @@ async function PlayShareCP(d1, d2, positionID) {
         command_textSpan.value = "";
     }
 }
-async function PlayShareCube(ShareMatchId, SharePositionId, ShareScoreOponent, ShareScoreCurrent, ShareMatchLenght, ShareWhat, ShareCubeValue) {
-    window.moneyCubeHints = null;    
+async function PlayShareCube(ShareMatchId, SharePositionId, ShareScoreOponent, ShareScoreCurrent, ShareMatchLenght, ShareWhat, ShareCubeValue, ShareNote) {
+    window.moneyCubeHints = null;
     window.cubeHintShowMoney = false;
     document.getElementById('run_simulationcube').disabled = true;
     window.positionMatch = ShareMatchId;
@@ -3958,7 +4146,7 @@ async function PlayShareCube(ShareMatchId, SharePositionId, ShareScoreOponent, S
         btn1.dataset.cubeEquity = (btn1.dataset.key === correctKey) ? "0" : "1";
         btn2.dataset.cubeEquity = (btn2.dataset.key === correctKey) ? "0" : "1";
     }
-    document.getElementById("cubeMatch").innerHTML = "GNUbg " + ShareScoreOponent + " - " + ShareScoreCurrent + " " + TextMe + " [" + ShareMatchLenght + "]";
+    document.getElementById("cubeMatch").innerHTML = getUnderlinedName("GNUbg", opponentColor) + " " + ShareScoreOponent + " - " + ShareScoreCurrent + " " + getUnderlinedName(TextMe, playerColor) + " [" + ShareMatchLenght + "]";
     document.getElementById('btncube1').disabled = false;
     document.getElementById('btncube2').disabled = false;
     document.getElementById('run_simulationcube').disabled = false;
@@ -3974,12 +4162,13 @@ async function PlayShareCube(ShareMatchId, SharePositionId, ShareScoreOponent, S
     if (match) {
         const oCount = match[1];
         const xCount = match[2];
-        pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
+        pipCountsFormatted = `PIP. ${getUnderlinedName("GNUbg", opponentColor)} ${oCount} / ${getUnderlinedName(TextMe, playerColor)} ${xCount}`;
     }
     const contentElement2 = document.getElementById('gameListContent');
     contentElement2.style.fontFamily = '\'Afacad Flux\'';
     contentElement2.style.whiteSpace = 'pre';
-    contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/>...<br/><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
+    const infoLineCube = ShareNote ? (TextMyPosNoteLabel + "<span style=\"white-space:pre-wrap;\">" + escapeMyPosNoteHtml(ShareNote) + "</span>") : "...";
+    contentElement2.innerHTML = pipCountsFormatted + "<br/>_____________<br/>" + infoLineCube + "<br/><button class=\"copygame\" onclick=\"copyGameListContent(this)\">" + CopyId + "</button>";
     document.getElementById('gamelist').disabled = false;
     document.getElementById('run_simulationcube').disabled = false;
 }
@@ -4722,7 +4911,7 @@ function updateStats(userRank, gameTypeKey, equityLossValue, isCube = false) {
     }
     const cs = stats[finalKey];
     const val = Number(equityLossValue) || 0;
-    const isBlunder = val <= -0.08;
+    const isBlunder = val <= blunderThreshold;
     if (!isCube) {
         if (isBlunder) {
             stats.checkerStreakCurrent = 0;
@@ -4872,6 +5061,9 @@ function exportStatsToJson() {
         mbtAlert(AlertSErrorExport, 0);
         return;
     }
+    try {
+        stats.myPositions = loadMyPositions();
+    } catch (e) {}
     const dataStr = JSON.stringify(stats, null, 2);
     const blob = new Blob([dataStr], {
         type: 'application/json'
@@ -5010,6 +5202,10 @@ function importStatsFromJson() {
                 }
                 if (!importedStats.dailyCheckInLastAttempt) {
                     importedStats.dailyCheckInLastAttempt = '';
+                }
+                if (importedStats.myPositions !== undefined) {
+                    importMyPositions(importedStats.myPositions);
+                    delete importedStats.myPositions;
                 }
                 localStorage.setItem(STATS_KEY, JSON.stringify(importedStats));
                 displayStats();
@@ -5827,7 +6023,9 @@ function isSomebodyTop(fullOutput) {
 let currentReplayData = null;
 
 function runSimulation() {
-    SequenceTimeMove = (speedMode || playerlevel === 2) ? 0 : 30;
+    navContext = null;
+    updateNavArrows();
+    SequenceTimeMove = (speedMode || playerlevel === 2 || playerlevel === 3) ? 0 : 30;
     if (IsItMix === 1 || dailyCheckInActive) {
         ['virtual-keyboard', 'virtual-keyboardcube', 'dice1cube', 'cubeMatch', 'dice1top', 'dice2top', 'command_text'].forEach(id => {
             const el = document.getElementById(id);
@@ -5835,6 +6033,7 @@ function runSimulation() {
         });
     }
     trackActiveSession();
+    applyOrientationForNewPuzzle();
     moveDraft.from = null;
     moveDraft.moves = [];
     updateCommandText();
@@ -6113,7 +6312,7 @@ function runSimulation() {
             let pipCountsFormatted = "";
             const match = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
             if (match) {
-                pipCountsFormatted = `PIP. GNUbg ${match[1]} / ${TextMe} ${match[2]}`;
+                pipCountsFormatted = `PIP. ${getUnderlinedName("GNUbg", opponentColor)} ${match[1]} / ${getUnderlinedName(TextMe, playerColor)} ${match[2]}`;
             }
 
             const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
@@ -6186,7 +6385,7 @@ function runSimulation() {
             if (match) {
                 const oCount = match[1];
                 const xCount = match[2];
-                pipCountsFormatted = `PIP. GNUbg ${oCount} / ${TextMe} ${xCount}`;
+                pipCountsFormatted = `PIP. ${getUnderlinedName("GNUbg", opponentColor)} ${oCount} / ${getUnderlinedName(TextMe, playerColor)} ${xCount}`;
             }
             // position id
             const positionMatch = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
@@ -6214,6 +6413,13 @@ function runSimulation() {
             if (playerlevel === 2 && rawAvailableMoves.length >= 2) {
                 finalEquityLoss = Math.abs(parseFloat(rawAvailableMoves[1].eq) || 0);
                 if (finalEquityLoss > 0.06) {
+                    window.setTimeout(runSimulation, 100);
+                    return;
+                }
+            }
+            if (playerlevel === 3 && rawAvailableMoves.length >= 2) {
+                finalEquityLoss = Math.abs(parseFloat(rawAvailableMoves[1].eq) || 0);
+                if (finalEquityLoss < BEGINNER_THRESHOLD_CP) {
                     window.setTimeout(runSimulation, 100);
                     return;
                 }
@@ -6475,7 +6681,9 @@ async function warmUpJacobyIfNeeded() {
 }
 
 function runSimulationcube() {
-    SequenceTimeMove = (speedMode || playerlevel === 2) ? 0 : 30;
+    navContext = null;
+    updateNavArrows();
+    SequenceTimeMove = (speedMode || playerlevel === 2 || playerlevel === 3) ? 0 : 30;
     if (IsItMix === 1 || dailyCheckInActive) {
         ['virtual-keyboard', 'virtual-keyboardcube', 'dice1cube', 'cubeMatch', 'dice1top', 'dice2top', 'command_text'].forEach(id => {
             const el = document.getElementById(id);
@@ -6483,6 +6691,7 @@ function runSimulationcube() {
         });
     }
     trackActiveSession();
+    applyOrientationForNewPuzzle();
     window.moneyCubeHints = null;
     window.cubeHintShowMoney = false;
     moveDraft.from = null;
@@ -6547,7 +6756,7 @@ function runSimulationcube() {
     // --- 3. Nombre de coups aléatoire
     let MATCH_LENGTH_CUBE = Math.floor(Math.random() * (20 - 8 + 1)) + 8;
     window.currentMatchLength = matchSettings.typeM;
-    document.getElementById("cubeMatch").innerHTML = "GNUbg " + opponentPlayerScore + " - " + currentPlayerScore + " " + TextMe + " [" + window.currentMatchLength + "]";
+    document.getElementById("cubeMatch").innerHTML = getUnderlinedName("GNUbg", opponentColor) + " " + opponentPlayerScore + " - " + currentPlayerScore + " " + getUnderlinedName(TextMe, playerColor) + " [" + window.currentMatchLength + "]";
     // --- 4. Variables joueurs
     let currentPlayerName = 'gnubg';
     let opponentPlayerName = 'somebody';
@@ -6606,6 +6815,8 @@ function runSimulationcube() {
                 const cubeStopChance = (levelStopProb > 0) ?
                     1 / 2 + (1 / 2) * cubeProgress :
                     1 / 3 + (2 / 3) * cubeProgress;
+
+
                 if (playerlevel === 2) {
                     document.getElementById('gnubg_log').innerHTML = "";
                     await sequenceCommand("show turn", SequenceTime);
@@ -6621,7 +6832,24 @@ function runSimulationcube() {
                     if (Math.abs(CubeEquityLost) < 0.08) {
                         break;
                     }
+                } else if (playerlevel === 3) {
+                    document.getElementById('gnubg_log').innerHTML = "";
+                    await sequenceCommand("show turn", SequenceTime);
+                    const isSomebodyTurnBeg = lastCommandOutput.includes("somebody");
+                    await sequenceCommand("hint", SequenceTime);
+                    let celMatchBeg;
+                    if (isSomebodyTurnBeg) {
+                        celMatchBeg = lastCommandOutput.match(/\(\s*([-+]\d+\.\d+)\s*\)\s*\n?\s*Proper cube action/);
+                    } else {
+                        celMatchBeg = lastCommandOutput.match(/\d\.\s+(?:No double|Double, take|Double, pass)\s+[+-]\d+\.\d+\s+\(\s*([-+]\d+\.\d+)\s*\)/);
+                    }
+                    CubeEquityLost = celMatchBeg ? parseFloat(celMatchBeg[1]) : 0;
+                    if (Math.abs(CubeEquityLost) >= BEGINNER_THRESHOLD_CUBE) {
+                        break;
+                    }
                 } else if (absEquity >= cubeWindowMin && absEquity <= cubeWindowMax && Math.random() < cubeStopChance) {
+
+
                     await sequenceCommand("hint", SequenceTime);
                     const checkData = parseCubeHint(lastCommandOutput);
                     if (checkData.action !== "Unknown") {
@@ -6724,7 +6952,7 @@ function runSimulationcube() {
             if (positionMatch) window.positionMatch = positionMatch[1].trim();
             const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
             const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-            pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
+            pipCountsFormatted = matchPip ? `PIP. ${getUnderlinedName("GNUbg", opponentColor)} ${matchPip[1]} / ${getUnderlinedName(TextMe, playerColor)} ${matchPip[2]}` : "";
             const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
             window.gnubgScore = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
             window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
@@ -6735,20 +6963,20 @@ function runSimulationcube() {
             const FinalEquity = eqMatch2 ? parseFloat(eqMatch2[1]) : 0;
             const gnuIsAtOneAway = (limitLength > 0 && opponentPlayerScore === limitLength - 1);
             if (FinalEquity >= 0.48 && FinalEquity <= 0.78 && Math.random() < 0.7 && !gnuIsAtOneAway) {
-			what = "take/pass";
-			await sequenceCommand("double", SequenceTime);
-			await sequenceCommand("copy", SequenceTime);
-			const finalcopyOutput = lastCommandOutput;
-			const positionId = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
-			if (positionId) window.positionID = positionId[1].trim();
-			const positionMatch = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
-			if (positionMatch) window.positionMatch = positionMatch[1].trim();
-			const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
-			const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-			pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
-			const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
-			window.gnubgScore = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
-			window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
+                what = "take/pass";
+                await sequenceCommand("double", SequenceTime);
+                await sequenceCommand("copy", SequenceTime);
+                const finalcopyOutput = lastCommandOutput;
+                const positionId = finalcopyOutput.match(/Position ID\s*:\s*([A-Za-z0-9+/]+)/i);
+                if (positionId) window.positionID = positionId[1].trim();
+                const positionMatch = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
+                if (positionMatch) window.positionMatch = positionMatch[1].trim();
+                const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
+                const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
+                pipCountsFormatted = matchPip ? `PIP. ${getUnderlinedName("GNUbg", opponentColor)} ${matchPip[1]} / ${getUnderlinedName(TextMe, playerColor)} ${matchPip[2]}` : "";
+                const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
+                window.gnubgScore = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
+                window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
             } else {
                 what = "double/no double";
                 if ((FinalEquity < 0.35 || FinalEquity > 0.85) && Math.random() < 0.75) {
@@ -6801,7 +7029,7 @@ function runSimulationcube() {
                 if (positionMatch) window.positionMatch = positionMatch[1].trim();
                 const pipCountsRaw = (finalcopyOutput.match(/Pip counts\s*:\s*(.*)/) || [])[1]?.trim() || "";
                 const matchPip = pipCountsRaw.match(/O\s*(\d+),\s*X\s*(\d+)/);
-                pipCountsFormatted = matchPip ? `PIP. GNUbg ${matchPip[1]} / ${TextMe} ${matchPip[2]}` : "";
+                pipCountsFormatted = matchPip ? `PIP. ${getUnderlinedName("GNUbg", opponentColor)} ${matchPip[1]} / ${getUnderlinedName(TextMe, playerColor)} ${matchPip[2]}` : "";
                 const scoreMatch = finalcopyOutput.match(/is:\s*gnubg\s+(\d+),\s*somebody\s+(\d+)/);
                 window.gnubgScore = scoreMatch ? parseInt(scoreMatch[1]) : opponentPlayerScore;
                 window.somebodyScore = scoreMatch ? parseInt(scoreMatch[2]) : currentPlayerScore;
@@ -6817,12 +7045,32 @@ function runSimulationcube() {
         cubeDatasHint = formatCubeHint(cubeDatas, what);
         const cubeEquityItem = extractEquityFromCubeHint(cubeDatas);
         rawHintsForEquity = cubeEquityItem ? [cubeEquityItem] : [];
+
+
+
+
+
         if (playerlevel === 2 && Math.abs(CubeEquityLost) > 0.08) {
             document.getElementById('gnubg_log').innerHTML = "";
             if (dailyCheckInActive) {
                 runSimulationcube();
                 return;
             }
+
+            if (IsItMix === 1) {
+                window.setTimeout(lastMixWasCube ? runSimulationcube : runSimulation, 2);
+            } else {
+                window.setTimeout(runSimulationcube, 100);
+            }
+            return;
+        }
+        if (playerlevel === 3 && Math.abs(CubeEquityLost) < BEGINNER_THRESHOLD_CUBE) {
+            document.getElementById('gnubg_log').innerHTML = "";
+            if (dailyCheckInActive) {
+                runSimulationcube();
+                return;
+            }
+
             if (IsItMix === 1) {
                 window.setTimeout(lastMixWasCube ? runSimulationcube : runSimulation, 2);
             } else {
@@ -6831,6 +7079,9 @@ function runSimulationcube() {
             return;
         }
         // --- 5.8. Boutons
+
+
+
         const lines = cubeDatas.trim().split('\n');
         const properActionLine = lines[lines.length - 1].toLowerCase().replace(/redouble/g, "double").replace(/never double/g, "no double");
         const btn1 = document.getElementById('btncube1');
@@ -6921,9 +7172,9 @@ function runSimulationcube() {
         if (!dailyCheckInActive) document.getElementById('run_simulationcube').disabled = false;
         document.getElementById('single-match-selector').disabled = false;
         document.getElementById('gamelistcube').disabled = false;
-		if (IsItMix === 1) {
-			document.getElementById('gamelist').disabled = false;
-		}
+        if (IsItMix === 1) {
+            document.getElementById('gamelist').disabled = false;
+        }
         cube_anwserSpan.innerHTML = TextTurnCube;
         document.getElementById('mbt-button').disabled = false;
         if (IsItMix === 1 && pipGainInMix && !dailyCheckInActive && (showPipGuess || gainGuessMode !== 'off')) {
@@ -7138,6 +7389,27 @@ function resetboard() {
     document.getElementById("koscore3").value = 0;
     document.getElementById("kocube1").value = 64;
 }
+
+function invertBoard() {
+    const values = [];
+    for (let i = 0; i <= 25; i++) {
+        const input = document.getElementById("pos" + i);
+        values[i] = input ? (parseInt(input.value, 10) || 0) : 0;
+    }
+    for (let i = 0; i <= 25; i++) {
+        const newValue = -values[25 - i];
+        const input = document.getElementById("pos" + i);
+        const display = document.getElementById("display-" + i);
+        if (input) input.value = newValue;
+        if (display) {
+            display.textContent = newValue;
+            display.classList.remove("white", "black");
+            if (newValue > 0) display.classList.add("white");
+            if (newValue < 0) display.classList.add("black");
+        }
+    }
+}
+
 document.querySelectorAll('#koinput > div').forEach(row => {
     const leftSpan = row.querySelector('span:first-child');
     const rightSpan = row.querySelector('span:last-child');
@@ -7220,10 +7492,124 @@ async function pastePositionId() {
     }
 }
 
+function decodeXGIDBoard(xgBoardStr) {
+    const alphabet = "abcdefghijklmnopqrstuvwxyz";
+    const board = new Array(26).fill(0);
+    for (let i = 0; i < 26 && i < xgBoardStr.length; i++) {
+        const ch = xgBoardStr[i];
+        if (ch === '-') continue;
+        const lower = ch.toLowerCase();
+        const count = alphabet.indexOf(lower) + 1;
+        if (count <= 0) continue;
+        const isUpper = (ch === ch.toUpperCase());
+        board[i] = isUpper ? count : -count;
+    }
+    return board;
+}
+
+function encodePositionId(board) {
+    const anBoard = [new Array(25).fill(0), new Array(25).fill(0)];
+    anBoard[0][24] = -board[0];
+    anBoard[1][24] = board[25];
+    for (let p = 1; p <= 24; p++) {
+        if (board[p] > 0) anBoard[1][p - 1] = board[p];
+        if (board[p] < 0) anBoard[0][24 - p] = -board[p];
+    }
+    let bits = [];
+    for (let player = 0; player < 2; player++) {
+        for (let point = 0; point < 25; point++) {
+            for (let c = 0; c < anBoard[player][point]; c++) bits.push(1);
+            bits.push(0);
+        }
+    }
+    while (bits.length < 80) bits.push(0);
+    bits = bits.slice(0, 80);
+    const bytes = new Uint8Array(10);
+    for (let i = 0; i < 80; i++)
+        if (bits[i]) bytes[Math.floor(i / 8)] |= (1 << (i % 8));
+    let bitStr = "";
+    for (let i = 0; i < 10; i++) bitStr += bytes[i].toString(2).padStart(8, "0");
+    bitStr = bitStr.padEnd(84, "0");
+    const b64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let posId = "";
+    for (let i = 0; i < 14; i++) posId += b64[parseInt(bitStr.slice(i * 6, i * 6 + 6), 2)];
+    return posId;
+}
+
+async function checkXGID(rawId) {
+    const playBtn = document.getElementById('submitko');
+    if (playBtn) playBtn.disabled = true;
+
+    const body = rawId.slice(5);
+    const parts = body.split(':');
+    if (parts.length < 9) {
+        mbtAlert(AlertPosIDFalse, 0);
+        if (validateBtn) validateBtn.innerHTML = originalLabel;
+        if (playBtn) playBtn.disabled = false;
+        return;
+    }
+    const [xgBoard, cubeStr, cubeOwnerStr, turnStr, diceStr, score1Str, score2Str, crawfordStr, matchLenStr] = parts;
+
+    const boardRaw = decodeXGIDBoard(xgBoard);
+    const board = boardRaw.map((_, i) => -boardRaw[25 - i]);
+    if (board.every(v => v === 0)) {
+        mbtAlert(AlertPosIDFalse, 0);
+        if (validateBtn) validateBtn.innerHTML = originalLabel;
+        if (playBtn) playBtn.disabled = false;
+        return;
+    }
+    const gnubgPositionId = encodePositionId(board);
+
+    const cubeValue = Math.pow(2, parseInt(cubeStr, 10) || 0);
+    const cubeOwner = parseInt(cubeOwnerStr, 10) || 0;
+    const matchLength = parseInt(matchLenStr, 10) || 0;
+    const score1 = parseInt(score1Str, 10) || 0;
+    const score2 = parseInt(score2Str, 10) || 0;
+    const crawford = parseInt(crawfordStr, 10) || 0;
+    const turnIsBottom = (turnStr === "1");
+    const dice1 = diceStr && diceStr.length >= 1 ? parseInt(diceStr[0], 10) : 0;
+    const dice2 = diceStr && diceStr.length >= 2 ? parseInt(diceStr[1], 10) : 0;
+
+    await sequenceCommand("new game", SequenceTime);
+    await sequenceCommand(`set matchlength ${matchLength}`, SequenceTime);
+    await sequenceCommand("new match", SequenceTime);
+    await sequenceCommand(`set score ${score2} ${score1}`, SequenceTime);
+    await sequenceCommand("set cube use on", SequenceTime);
+    await sequenceCommand(`set cube value ${cubeValue}`, SequenceTime);
+    if (cubeOwner !== 0) {
+        await sequenceCommand(cubeOwner === 1 ? "set cube owner somebody" : "set cube owner gnubg", SequenceTime);
+    } else {
+        await sequenceCommand("set cube center", SequenceTime);
+    }
+    await sequenceCommand(crawford === 1 ? "set crawford on" : "set crawford off", SequenceTime);
+    await sequenceCommand(turnIsBottom ? "set turn somebody" : "set turn gnubg", SequenceTime);
+    if (dice1 > 0 && dice2 > 0) {
+        await sequenceCommand(`set dice ${dice1} ${dice2}`, SequenceTime);
+    }
+    await sequenceCommand("copy", SequenceTime);
+
+    const copyOutput = lastCommandOutput;
+    const matchIdMatch = copyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
+
+    if (!matchIdMatch) {
+        mbtAlert(AlertPosIDFalse, 0);
+        if (validateBtn) validateBtn.innerHTML = originalLabel;
+        if (playBtn) playBtn.disabled = false;
+        return;
+    }
+
+    document.getElementById('paste-positionid').value = `${gnubgPositionId}:${matchIdMatch[1].trim()}`;
+    await checkPositionId();
+}
+
 async function checkPositionId() {
     const rawId = document.getElementById('paste-positionid').value.trim();
     if (!rawId) {
         mbtAlert(AlertPosIDFalse, 0);
+        return;
+    }
+    if (rawId.toUpperCase().startsWith('XGID=')) {
+        await checkXGID(rawId);
         return;
     }
     const [posId, matchIdPart] = rawId.split(':');
@@ -7355,12 +7741,23 @@ function adjustCubeO(s, delta) {
 }
 
 document.getElementById("submitko").addEventListener("click", () => {
-	clearMoveHints();
+    clearMoveHints();
     moveDraft.from = null;
     moveDraft.moves = [];
     updateCommandText();
     (async () => {
         customplay = 1;
+        let savedclockForCustom;
+        try {
+            savedclockForCustom = localStorage.getItem(CLOCK_KEY) || 'counter';
+        } catch (e) {
+            savedclockForCustom = 'counter';
+        }
+        isCounterClockwise = (savedclockForCustom === 'counter');
+        const backgammonCanvasForCustom = document.getElementById('backgammonBoard');
+        if (backgammonCanvasForCustom) {
+            backgammonCanvasForCustom.classList.toggle('counter-clockwise', isCounterClockwise);
+        }
         document.getElementById('submitko').innerHTML = TextInProgress;
         let koboard = [];
         const koboardRaw = [];
@@ -7486,7 +7883,6 @@ document.getElementById("submitko").addEventListener("click", () => {
             const finalcopyOutput = lastCommandOutput;
             const positionMatch2 = finalcopyOutput.match(/Match ID\s*:\s*([A-Za-z0-9+/]+)/i);
             if (positionMatch2) window.positionMatch = positionMatch2[1].trim();
-            // --- Verification cube mort, avant tout basculement d'ecran ---
             if (finalCubeValue === "D") {
                 const cubeCheckValue = (finalCubeStake && finalCubeStake > 1) ? finalCubeStake : 1;
                 await sequenceCommand("set cube center", SequenceTime);
@@ -7846,6 +8242,8 @@ window.addEventListener("load", function() {
         };
         if (userRank === 1) {
             runAnswerElement.innerHTML = TextCongrat + buildClassSuffix();
+        } else if (userRank > 1 && userRank <= MAX_RANK && equityLossValue === 0) {
+            runAnswerElement.innerHTML = TextCongratTie + buildClassSuffix();
         } else if (userRank > 1 && userRank <= MAX_RANK) {
             if (userRank == 2) {
                 userRank = userRank + TextSecond;
@@ -7873,7 +8271,7 @@ window.addEventListener("load", function() {
         document.querySelector('button[data-key="clear"]').disabled = true;
         // --- 10. Replay Blunder ---
         if (currentReplayData && window.positionID && window.positionID.trim() === currentReplayData.posId.trim()) {
-            const isStillBlunder = (equityLossValue <= -0.08);
+            const isStillBlunder = (equityLossValue <= blunderThreshold);
             let stats;
             try {
                 stats = JSON.parse(localStorage.getItem(STATS_KEY)) || getInitialStats();
@@ -7898,6 +8296,10 @@ window.addEventListener("load", function() {
             currentReplayData = null;
             displayBlunders();
             updateBlunderBadge();
+            if (navContext && navContext.source === 'blunder') {
+                navContext.rank -= 1;
+                updateNavArrows();
+            }
         }
         // --- 10. Passer en retry ---
         setRetryMode();
@@ -9329,10 +9731,9 @@ function handleCubeClick(event) {
         updateDailyCheckInCounter();
         onDailyPuzzleSubmitted();
     }
-    // --- LOGIQUE REPLAY CUBE ---
     const playedPositionIdForReplayCheck = window.positionID;
     if (currentReplayData && currentReplayData.isCube && playedPositionIdForReplayCheck && playedPositionIdForReplayCheck.trim() === currentReplayData.posId.trim()) {
-        const isStillBlunder = (lossValue <= -0.08);
+        const isStillBlunder = (lossValue <= blunderThreshold);
         let stats;
         try {
             stats = JSON.parse(localStorage.getItem(STATS_KEY)) || getInitialStats();
@@ -9360,6 +9761,10 @@ function handleCubeClick(event) {
         currentReplayData = null;
         displayBlunders();
         updateBlunderBadge();
+        if (navContext && navContext.source === 'blunder') {
+            navContext.rank -= 1;
+            updateNavArrows();
+        }
     }
     if (result === "0") {
         if (showclassboard) {
@@ -9487,6 +9892,52 @@ if (btn2) btn2.onclick = handleCubeClick;
 // #############
 // ### BLUNDERS ###
 // #############
+
+
+let blunderThreshold = -0.08;
+const BLUNDER_THRESHOLD_KEY = 'backgammonBlunderThreshold';
+const BLUNDER_THRESHOLD_MAP = {
+    't03': -0.03,
+    't055': -0.055,
+    't08': -0.08
+};
+const BLUNDER_THRESHOLD_MAP_REVERSE = {
+    '-0.03': 't03',
+    '-0.055': 't055',
+    '-0.08': 't08'
+};
+
+function setBlunderThresholdButtonsDisabled(key) {
+    const buttons = document.querySelectorAll('[data-blunderthreshold-button]');
+    buttons.forEach(btn => {
+        btn.disabled = btn.dataset.blunderthreshold === key;
+    });
+}
+
+function setBlunderThreshold(event) {
+    const clickedBtn = event.target;
+    const selectedKey = clickedBtn.dataset.blunderthreshold;
+    if (!(selectedKey in BLUNDER_THRESHOLD_MAP)) return;
+    blunderThreshold = BLUNDER_THRESHOLD_MAP[selectedKey];
+    setBlunderThresholdButtonsDisabled(selectedKey);
+    try {
+        localStorage.setItem(BLUNDER_THRESHOLD_KEY, selectedKey);
+    } catch (e) {}
+}
+
+function applySavedBlunderThreshold() {
+    let savedKey;
+    try {
+        savedKey = localStorage.getItem(BLUNDER_THRESHOLD_KEY) || 't08';
+    } catch (e) {
+        savedKey = 't08';
+    }
+    if (!(savedKey in BLUNDER_THRESHOLD_MAP)) savedKey = 't08';
+    blunderThreshold = BLUNDER_THRESHOLD_MAP[savedKey];
+    setBlunderThresholdButtonsDisabled(savedKey);
+}
+applySavedBlunderThreshold();
+
 function updateBlunders(retryCount = 0) {
     let stats;
     try {
@@ -9580,7 +10031,7 @@ function displayBlunders() {
             return `<span style="font-style: italic;">${TextWaitBlunB} ${remainingDays} ${numberofday}</span>`;
         }
     };
-    // --- AFFICHAGE CHECKERPLAY ---
+
     if (blundersCP) {
         let htmlCP = ``;
         const highCheck = stats.checkerStreakHigh || 0;
@@ -9590,10 +10041,11 @@ function displayBlunders() {
             htmlCP += "<p>" + TextNoBlun + "</p>";
         } else {
             htmlCP += "<table><tbody>";
-            stats.checkerBlunderLogs.forEach(log => {
+
+            stats.checkerBlunderLogs.forEach((log, i) => {
                 const parts = log.split(" / ");
                 if (parts.length >= 5) {
-                    const actionCell = getPlayContent(parts[4], 'playBlunderCP', `data-pos="${parts[0]}" data-dice="${parts[1]}" data-type="${parts[2]}" data-try="${parts[3]}"`);
+                    const actionCell = getPlayContent(parts[4], 'playBlunderCP', `data-pos="${parts[0]}" data-dice="${parts[1]}" data-type="${parts[2]}" data-try="${parts[3]}" data-blunder-idx="${i}"`);
                     const storedLang = localStorage.getItem('langPref');
                     if (storedLang && ['fr'].includes(storedLang.toLowerCase())) {
                         parts[4] = parts[4].slice(0, 10);
@@ -9611,7 +10063,7 @@ function displayBlunders() {
                     } else if (parts[2] === "bearoff") {
                         parts[2] = TypeEnd;
                     }
-                    htmlCP += `<tr style="height:48px">
+                    htmlCP += `<tr style="height:38px">
 					<td style="text-decoration:underline dotted;" onclick="showPositionPreview('${parts[5] ? `${parts[0]}:${parts[5]}` : `${parts[0]}`}', '${TextDice} ${parts[1]}', undefined, this)">
 					${parts[4]}
 					</td>
@@ -9625,7 +10077,7 @@ function displayBlunders() {
         }
         blundersCP.innerHTML = htmlCP;
     }
-    // --- AFFICHAGE CUBE ---
+
     if (blundersCube) {
         let htmlCube = ``;
         const highCube = stats.cubeStreakHigh || 0;
@@ -9635,11 +10087,12 @@ function displayBlunders() {
             htmlCube += "<p>" + TextNoBlun + "</p>";
         } else {
             htmlCube += "<table><tbody>";
-            stats.cubeBlunderLogs.forEach(log => {
+
+            stats.cubeBlunderLogs.forEach((log, i) => {
                 const parts = log.split(" / ");
                 if (parts.length >= 8) {
                     const actionCell = getPlayContent(parts[7], 'playBlunderCube',
-                        `data-pos="${parts[0]}" data-match="${parts[1]}" data-what="${parts[2]}" data-try="${parts[3]}" data-gnuscore="${parts[4]}" data-myscore="${parts[5]}" data-matchlen="${parts[6]}"`);
+                        `data-pos="${parts[0]}" data-match="${parts[1]}" data-what="${parts[2]}" data-try="${parts[3]}" data-gnuscore="${parts[4]}" data-myscore="${parts[5]}" data-matchlen="${parts[6]}" data-blunder-idx="${i}"`);
                     const storedLang = localStorage.getItem('langPref');
                     if (storedLang && ['fr'].includes(storedLang.toLowerCase())) {
                         parts[7] = parts[7].slice(0, 10);
@@ -9650,7 +10103,7 @@ function displayBlunders() {
                     } else {
                         parts[7] = parts[7].replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
                     }
-                    htmlCube += `<tr style="height:48px">
+                    htmlCube += `<tr style="height:38px">
 					<td style="text-decoration:underline dotted;" onclick="showPositionPreview('${parts[0]}:${parts[1]}', 'GNUbg ${parts[4]} - ${TextMe} ${parts[5]} [Match: ${parts[6]}]', '${parts[2]}', this)">
 					${parts[7]}
 					</td>
@@ -9687,8 +10140,47 @@ async function clearBlundersList(type) {
     updateBlunderBadge();
 }
 
+function buildBlunderNavList(kind) {
+    let stats;
+    try {
+        const storedStats = localStorage.getItem(STATS_KEY);
+        stats = storedStats ? JSON.parse(storedStats) : null;
+    } catch (e) {
+        stats = null;
+    }
+    const logs = (kind === 'cp') ? (stats && stats.checkerBlunderLogs) : (stats && stats.cubeBlunderLogs);
+    if (!Array.isArray(logs)) return [];
+    const now = new Date();
+    const delayMs = 10 * 24 * 60 * 60 * 1000;
+    const dateFieldIndex = (kind === 'cp') ? 4 : 7;
+    const eligible = [];
+    logs.forEach((log, i) => {
+        const parts = log.split(" / ");
+        if (parts.length < dateFieldIndex + 1) return;
+        const [datePart, timePart] = parts[dateFieldIndex].split(" - ");
+        const [day, month, year] = datePart.split("/");
+        const [hour, minute] = timePart.replace('h', ':').split(":");
+        const blunderDate = new Date(year, month - 1, day, hour, minute, 0);
+        if (now - blunderDate >= delayMs) {
+            eligible.push(i);
+        }
+    });
+    return eligible;
+}
+
 function playBlunderCP(btn) {
     clearMoveHints();
+    let savedclockForBlunder;
+    try {
+        savedclockForBlunder = localStorage.getItem(CLOCK_KEY) || 'counter';
+    } catch (e) {
+        savedclockForBlunder = 'counter';
+    }
+    isCounterClockwise = (savedclockForBlunder === 'counter');
+    const backgammonCanvasForBlunder = document.getElementById('backgammonBoard');
+    if (backgammonCanvasForBlunder) {
+        backgammonCanvasForBlunder.classList.toggle('counter-clockwise', isCounterClockwise);
+    }
     const posId = btn.getAttribute('data-pos');
     const dice = btn.getAttribute('data-dice');
     const dice1 = dice.charAt(0);
@@ -9703,6 +10195,14 @@ function playBlunderCP(btn) {
         type,
         tries
     };
+    const navList = buildBlunderNavList('cp');
+    const rawIndexClicked = parseInt(btn.getAttribute('data-blunder-idx'), 10);
+    navContext = {
+        source: 'blunder',
+        kind: 'cp',
+        rank: navList.indexOf(rawIndexClicked)
+    };
+    updateNavArrows();
     PlayShareCP(dice1, dice2, posId);
     setSubmitMode();
     customplay = 1;
@@ -9727,6 +10227,17 @@ function playBlunderCP(btn) {
 
 function playBlunderCube(btn) {
     clearMoveHints();
+    let savedclockForBlunder;
+    try {
+        savedclockForBlunder = localStorage.getItem(CLOCK_KEY) || 'counter';
+    } catch (e) {
+        savedclockForBlunder = 'counter';
+    }
+    isCounterClockwise = (savedclockForBlunder === 'counter');
+    const backgammonCanvasForBlunder = document.getElementById('backgammonBoard');
+    if (backgammonCanvasForBlunder) {
+        backgammonCanvasForBlunder.classList.toggle('counter-clockwise', isCounterClockwise);
+    }
     const posId = btn.getAttribute('data-pos');
     const matchId = btn.getAttribute('data-match');
     const originalWhat = btn.getAttribute('data-what');
@@ -9745,8 +10256,15 @@ function playBlunderCube(btn) {
         matchLen,
         isCube: true
     };
+    const navList = buildBlunderNavList('cube');
+    const rawIndexClicked = parseInt(btn.getAttribute('data-blunder-idx'), 10);
+    navContext = {
+        source: 'blunder',
+        kind: 'cube',
+        rank: navList.indexOf(rawIndexClicked)
+    };
+    updateNavArrows();
     PlayShareCube(matchId, posId, gnuScore, myScore, matchLen, shortWhat);
-    customplay = 1;
     const helpModalContent = document.querySelector('#helpModal .modal-content');
     if (helpModalContent) {
         helpModalContent.scrollTop = 0;
@@ -9814,6 +10332,7 @@ function decodePositionId(posId) {
         bytes[i] = parseInt(bitStr.slice(i * 8, i * 8 + 8), 2);
     }
     let bitPos = 0;
+
     function getBit() {
         const byte = bytes[Math.floor(bitPos / 8)] || 0;
         const bit = (byte >> (bitPos % 8)) & 1;
@@ -9828,7 +10347,7 @@ function decodePositionId(posId) {
             anBoard[player][point] = count;
         }
     }
-   const board = new Array(26).fill(0);
+    const board = new Array(26).fill(0);
     for (let p = 1; p <= 24; p++) {
         board[p] -= anBoard[0][24 - p];
         board[p] += anBoard[1][p - 1];
@@ -9838,9 +10357,8 @@ function decodePositionId(posId) {
     return board;
 }
 
-async function showPositionPreview(gnubgId, infoText, cubeWhat, triggerEl) {
+function renderMyPosPreviewBoard(posId, cubeWhat) {
     const canvas = document.getElementById('mbt-alert-preview');
-    const posId = gnubgId.split(':')[0];
     let boardOk = false;
     try {
         let board = decodePositionId(posId);
@@ -9849,27 +10367,727 @@ async function showPositionPreview(gnubgId, infoText, cubeWhat, triggerEl) {
             board = original.map((_, i) => -original[25 - i]);
         }
         const mainCanvas = document.getElementById('backgammonBoard');
-        const isMirroredX = mainCanvas && mainCanvas.classList.contains('counter-clockwise');
+        let savedclockForPreview;
+        try {
+            savedclockForPreview = localStorage.getItem(CLOCK_KEY) || 'counter';
+        } catch (e) {
+            savedclockForPreview = 'counter';
+        }
+        const isMirroredX = (savedclockForPreview === 'counter');
         canvas.classList.toggle('dark-mode-canvas', mainCanvas && mainCanvas.classList.contains('dark-mode-canvas'));
         canvas.classList.toggle('counter-clockwise', isMirroredX);
         const savedIsCounterClockwise = isCounterClockwise;
         isCounterClockwise = isMirroredX;
         drawPreviewBoard('mbt-alert-preview', board);
         isCounterClockwise = savedIsCounterClockwise;
+        const pointLabel = document.getElementById('mbt-alert-point-label');
+        if (pointLabel) {
+            pointLabel.textContent = isMirroredX ? '12' : '1';
+        }
         boardOk = true;
     } catch (e) {}
     canvas.style.display = boardOk ? 'block' : 'none';
-    const replayBtn = triggerEl ? triggerEl.closest('tr')?.querySelector('button') : null;
+    const pointLabel2 = document.getElementById('mbt-alert-point-label');
+    if (pointLabel2) pointLabel2.style.display = boardOk ? 'block' : 'none';
+}
+
+function buildMyPosNoteBoxFor(kind, idx) {
+    const p = parseMyPosLine(kind, loadMyPositions()[kind][idx]);
+    if (!p) return null;
+    const noteBox = buildMyPosNoteBox(p.note);
+    noteBox.dataset.mposKind = kind;
+    noteBox.dataset.mposIdx = idx;
+    noteBox.dataset.mposId = p.id;
+    document.getElementById('mbt-alert-preview-wrap').insertAdjacentElement('afterend', noteBox);
+    return noteBox;
+}
+
+function renderMyPosPreviewMessage(gnubgId, infoText, cubeWhat) {
+    const message = document.getElementById('mbt-alert-message');
+    if (!message) return;
+    let html = gnubgId + "<br>" + infoText;
+    html = html.replace("GNUbg", getUnderlinedName("GNUbg", playerColor));
+    html = html.replace(TextMe, getUnderlinedName(TextMe, opponentColor));
+    message.innerHTML = html;
+}
+
+async function showPositionPreview(gnubgId, infoText, cubeWhat, triggerEl, okLabel, myPosCtx) {
+    const posId = gnubgId.split(':')[0];
+    renderMyPosPreviewBoard(posId, cubeWhat);
+    let noteBox = null;
+    if (myPosCtx && MYPOS_NOTE_ENABLED) {
+        noteBox = buildMyPosNoteBoxFor(myPosCtx.kind, myPosCtx.idx);
+    }
+    if (myPosCtx && MYPOS_PREVIEW_NAV_ENABLED) {
+        const navList = buildMyPosNavList(myPosCtx.kind);
+        mbtPosPreviewNav = {
+            kind: myPosCtx.kind,
+            list: navList,
+            position: navList.indexOf(myPosCtx.idx)
+        };
+    } else {
+        mbtPosPreviewNav = null;
+    }
+    updateMyPosPreviewNavArrows();
+    const replayBtn = triggerEl ? (triggerEl.closest('tr')?.querySelector('button[data-mypos-play]') || triggerEl.closest('tr')?.querySelector('button')) : null;
     if (replayBtn) {
-        const confirmed = await mbtAlert(gnubgId + "\n" + infoText, 1, { cancel: TextClose, ok: TextRetryBlun });
-        canvas.style.display = 'none';
+        const alertPromise = mbtAlert(gnubgId + "\n" + infoText, 1, {
+            cancel: TextClose,
+            ok: okLabel || TextRetryBlun
+        });
+        attachMyPosEditButton(noteBox);
+        renderMyPosPreviewMessage(gnubgId, infoText, cubeWhat);
+        const confirmed = await alertPromise;
+        document.getElementById('mbt-alert-preview').style.display = 'none';
+        const pointLabel2 = document.getElementById('mbt-alert-point-label');
+        if (pointLabel2) pointLabel2.style.display = 'none';
+        finalizeMyPosNoteBox(document.getElementById('mbt-alert-note-box'));
+        let liveReplayBtn = replayBtn;
+        if (mbtPosPreviewNav) {
+            const liveKind = mbtPosPreviewNav.kind;
+            const liveIdx = mbtPosPreviewNav.list[mbtPosPreviewNav.position];
+            const liveBtn = document.querySelector('#mypos' + (liveKind === 'cube' ? 'Cube' : 'CP') + ' button[data-act="play"][data-kind="' + liveKind + '"][data-idx="' + liveIdx + '"]');
+            if (liveBtn) liveReplayBtn = liveBtn;
+        }
+        mbtPosPreviewNav = null;
+        updateMyPosPreviewNavArrows();
         if (confirmed) {
-            replayBtn.click();
+            liveReplayBtn.click();
         }
     } else {
-        await mbtAlert(gnubgId + "\n" + infoText, 0);
-        canvas.style.display = 'none';
+        const alertPromise = mbtAlert(gnubgId + "\n" + infoText, 0);
+        attachMyPosEditButton(noteBox);
+        renderMyPosPreviewMessage(gnubgId, infoText, cubeWhat);
+        await alertPromise;
+        document.getElementById('mbt-alert-preview').style.display = 'none';
+        const pointLabel2 = document.getElementById('mbt-alert-point-label');
+        if (pointLabel2) pointLabel2.style.display = 'none';
+        finalizeMyPosNoteBox(document.getElementById('mbt-alert-note-box'));
+        mbtPosPreviewNav = null;
+        updateMyPosPreviewNavArrows();
     }
+}
+
+// ####################
+// ### MY POSITIONS (Mark) ###
+// ####################
+
+const MYPOS_KEY = 'backgammonMyPositions';
+const MYPOS_MAX = 501;
+const MYPOS_SEP = " / ";
+const MYPOS_TAG_NONE = "0";
+const MYPOS_NOTE_ENABLED = 1;
+const MYPOS_PREVIEW_NAV_ENABLED = 1;
+const MYPOS_RE_ID = /^[A-Za-z0-9+/]{8,14}$/;
+const MYPOS_RE_DATE = /^\d{2}\/\d{2}\/\d{4} - \d{2}h\d{2}$/;
+let myPosLastPlayed = null;
+const myPosOpen = {
+    cp: null,
+    cube: null
+};
+let navContext = null;
+let mbtPosPreviewNav = null;
+
+function getMyPosTags() {
+    return [{
+            key: "1",
+            label: TextMyPosTag1
+        },
+        {
+            key: "2",
+            label: TextMyPosTag2
+        },
+        {
+            key: "3",
+            label: TextMyPosTag3
+        },
+        {
+            key: "4",
+            label: TextMyPosTag4
+        },
+        {
+            key: "5",
+            label: TextMyPosTag5
+        },
+        {
+            key: "6",
+            label: TextMyPosTag6
+        },
+        {
+            key: "7",
+            label: TextMyPosTag7
+        },
+        {
+            key: "8",
+            label: TextMyPosTag8
+        }
+    ];
+}
+
+function loadMyPositions() {
+    let data = null;
+    try {
+        data = JSON.parse(localStorage.getItem(MYPOS_KEY));
+    } catch (e) {
+        data = null;
+    }
+    if (!data || typeof data !== 'object') data = {};
+    if (!Array.isArray(data.cp)) data.cp = [];
+    if (!Array.isArray(data.cube)) data.cube = [];
+    return data;
+}
+
+function saveMyPositions(data) {
+    try {
+        localStorage.setItem(MYPOS_KEY, JSON.stringify(data));
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+
+function parseMyPosLine(kind, line) {
+    if (typeof line !== 'string') return null;
+    const p = line.split(MYPOS_SEP);
+    if (kind === 'cp') {
+        if (p.length < 5) return null;
+        const o = {
+            posId: p[0],
+            dice: p[1],
+            type: p[2] === "-" ? "" : p[2],
+            date: p[3],
+            tag: p[4],
+            matchId: (p[5] === undefined || p[5] === "-") ? "" : p[5],
+            note: p.length > 6 ? p.slice(6).join(MYPOS_SEP).slice(0, 300) : ""
+        };
+        if (!MYPOS_RE_ID.test(o.posId)) return null;
+        if (!/^[1-6]{2}$/.test(o.dice)) return null;
+        if (o.type !== "" && o.type !== "opening" && o.type !== "middle" && o.type !== "bearoff") return null;
+        if (!MYPOS_RE_DATE.test(o.date)) return null;
+        if (!/^[0-8]$/.test(o.tag)) return null;
+        if (o.matchId !== "" && !MYPOS_RE_ID.test(o.matchId)) return null;
+        o.id = o.posId + "|" + o.dice;
+        return o;
+    }
+    if (kind === 'cube') {
+        if (p.length < 8) return null;
+        const o = {
+            posId: p[0],
+            matchId: p[1],
+            what: p[2],
+            gnu: p[3],
+            my: p[4],
+            len: p[5],
+            date: p[6],
+            tag: p[7],
+            note: p.length > 8 ? p.slice(8).join(MYPOS_SEP).slice(0, 300) : ""
+        };
+        if (!MYPOS_RE_ID.test(o.posId) || !MYPOS_RE_ID.test(o.matchId)) return null;
+        if (o.what !== "double/no double" && o.what !== "take/pass") return null;
+        if (!/^\d{1,3}$/.test(o.gnu) || !/^\d{1,3}$/.test(o.my) || !/^\d{1,3}$/.test(o.len)) return null;
+        if (!MYPOS_RE_DATE.test(o.date)) return null;
+        if (!/^[0-8]$/.test(o.tag)) return null;
+        o.id = o.posId + "|" + o.matchId + "|" + o.what;
+        return o;
+    }
+    return null;
+}
+
+function escapeMyPosNoteHtml(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function saveMyPosNote(kind, idx, expectedId, noteText) {
+    const data = loadMyPositions();
+    const now = parseMyPosLine(kind, data[kind][idx]);
+    if (!now || now.id !== expectedId) return false;
+    const clean = String(noteText || "").trim().slice(0, 300);
+    if (clean === now.note) return false;
+    const headCount = (kind === 'cp') ? 6 : 8;
+    const parts = data[kind][idx].split(MYPOS_SEP).slice(0, headCount);
+    data[kind][idx] = clean ? parts.concat([clean]).join(MYPOS_SEP) : parts.join(MYPOS_SEP);
+    saveMyPositions(data);
+    return true;
+}
+
+function buildMyPosNoteBox(noteText) {
+    const box = document.createElement('div');
+    box.id = 'mbt-alert-note-box';
+    box.style.cssText = "margin:10px 0 0 0; text-align:center;";
+    box.dataset.mposNoteOriginal = noteText || "";
+    const display = document.createElement('div');
+    display.style.cssText = "height:6em; line-height:1.5em; overflow-y:auto; white-space:pre-wrap; word-wrap:break-word; font-size:16px; margin-bottom:10px;";
+    display.textContent = noteText || TextMyPosNoteEmpty;
+    box.appendChild(display);
+    return box;
+}
+
+function attachMyPosEditButton(noteBox) {
+    if (!noteBox) return;
+    const actions = document.getElementById('mbt-alert-actions');
+    if (!actions) return;
+    const oldEditBtn = document.getElementById('mbt-note-editbtn');
+    if (oldEditBtn) oldEditBtn.remove();
+    const oldCounter = document.getElementById('mbt-note-counter');
+    if (oldCounter) oldCounter.remove();
+    const display = noteBox.querySelector('div');
+    const editBtn = document.createElement('button');
+    editBtn.id = 'mbt-note-editbtn';
+    editBtn.type = 'button';
+    editBtn.textContent = TextMyPosNoteEdit;
+    editBtn.style.cssText = "flex: 1 1 0; min-width: 0; max-width: 160px; padding: 10px 16px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; font-family: 'Afacad Flux'; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; background-color: transparent; border-bottom: 1px solid var(--color-medium); color: var(--color-light);";
+    editBtn.onclick = () => {
+        const ta = document.createElement('textarea');
+        ta.maxLength = 300;
+        ta.value = noteBox.dataset.mposNoteOriginal || "";
+        ta.style.cssText = "width:100%; height:6em; line-height:1.5em; overflow-y:auto; font-size:16px; font-family:'Afacad Flux'; background-color:var(--color-light); color:var(--color-text); border:0; padding:6px; box-sizing:border-box; resize:none; margin-bottom:10px;";
+        display.remove();
+        editBtn.remove();
+        noteBox.appendChild(ta);
+        ta.focus();
+        const counter = document.createElement('div');
+        counter.id = 'mbt-note-counter';
+        counter.style.cssText = "flex: 1 1 0; min-width: 0; max-width: 160px; padding: 10px 16px; font-size: 16px; font-family: 'Afacad Flux'; font-weight: 500; color: var(--color-light); text-align: center; box-sizing: border-box; cursor: pointer;";
+        counter.textContent = ta.value.length + "/300";
+        ta.addEventListener('input', () => {
+            counter.textContent = ta.value.length + "/300";
+        });
+        counter.onclick = () => {
+            saveMyPosNote(noteBox.dataset.mposKind, parseInt(noteBox.dataset.mposIdx, 10), noteBox.dataset.mposId, ta.value);
+            renderMyPositions();
+            noteBox.dataset.mposNoteOriginal = String(ta.value || "").trim().slice(0, 300);
+            display.textContent = noteBox.dataset.mposNoteOriginal || TextMyPosNoteEmpty;
+            ta.remove();
+            counter.remove();
+            noteBox.appendChild(display);
+            actions.insertBefore(editBtn, actions.firstChild);
+        };
+        actions.insertBefore(counter, actions.firstChild);
+    };
+    actions.insertBefore(editBtn, actions.firstChild);
+}
+
+function finalizeMyPosNoteBox(box) {
+    if (!box) return;
+    const ta = box.querySelector('textarea');
+    if (ta) {
+        saveMyPosNote(box.dataset.mposKind, parseInt(box.dataset.mposIdx, 10), box.dataset.mposId, ta.value);
+        renderMyPositions();
+    }
+    box.remove();
+}
+
+function myPosNowStamp() {
+
+    return new Intl.DateTimeFormat('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    }).format(new Date()).replace(/[\s,]+/, ' - ').replace(':', 'h');
+}
+
+function formatMyPosDate(dateStr) {
+
+    let lang = '';
+    try {
+        lang = (localStorage.getItem('langPref') || '').toLowerCase();
+    } catch (e) {}
+    if (lang === 'fr') {
+        return dateStr.slice(0, 10);
+    } else if (lang === 'de' || lang === 'tr') {
+        return dateStr.replace(/\//g, '.').replace(/(\d+)h(\d+)/, '$1:$2').slice(0, 10);
+    }
+    return dateStr.replace(/(\d+)h(\d+)/, '$1:$2').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$2/$1/$3').slice(0, 10);
+}
+
+
+function getMyPosCandidate() {
+    const posId = window.positionID;
+    if (typeof posId !== 'string' || !MYPOS_RE_ID.test(posId.trim())) return null;
+    const pos = posId.trim();
+    if (IsItCube === 0) {
+        const d1 = document.getElementById('dice-1-final');
+        const d2 = document.getElementById('dice-2-final');
+        const dice = (((d1 ? d1.textContent : "") + (d2 ? d2.textContent : "")).replace(/\s/g, '')).split('').sort().reverse().join('');
+        if (!/^[1-6]{2}$/.test(dice)) return null;
+        let type = "";
+        if (currentReplayData && !currentReplayData.isCube) {
+            type = currentReplayData.type || "";
+        } else if (customplay === 0) {
+            type = window.currentGameType || ((typeof gameSettings !== 'undefined' && gameSettings && gameSettings.type) ? gameSettings.type : "");
+        }
+        if (type !== "opening" && type !== "middle" && type !== "bearoff") type = "";
+
+        //let matchId = (customplay === 0 && typeof window.positionMatch === 'string') ? window.positionMatch.trim() : "";
+        let matchId = (typeof window.positionMatch === 'string') ? window.positionMatch.trim() : "";
+        if (!MYPOS_RE_ID.test(matchId)) matchId = "";
+        const line = [pos, dice, type || "-", myPosNowStamp(), MYPOS_TAG_NONE, matchId || "-"].join(MYPOS_SEP);
+        return {
+            kind: 'cp',
+            line: line,
+            id: pos + "|" + dice
+        };
+    }
+    const matchId = (typeof window.positionMatch === 'string') ? window.positionMatch.trim() : "";
+    if (!MYPOS_RE_ID.test(matchId)) return null;
+    if (what !== "double/no double" && what !== "take/pass") return null;
+    const gnu = String(window.gnubgScore);
+    const my = String(window.somebodyScore);
+    const len = String(limitLength);
+    if (!/^\d{1,3}$/.test(gnu) || !/^\d{1,3}$/.test(my) || !/^\d{1,3}$/.test(len)) return null;
+    const line = [pos, matchId, what, gnu, my, len, myPosNowStamp(), MYPOS_TAG_NONE].join(MYPOS_SEP);
+    return {
+        kind: 'cube',
+        line: line,
+        id: pos + "|" + matchId + "|" + what
+    };
+}
+
+function isMyPosMarked(candidate) {
+    const list = loadMyPositions()[candidate.kind];
+    return list.some(l => {
+        const p = parseMyPosLine(candidate.kind, l);
+        return p && p.id === candidate.id;
+    });
+}
+
+
+function myPosButtonHtml() {
+    let c = null;
+    try {
+        c = getMyPosCandidate();
+    } catch (e) {
+        c = null;
+    }
+    if (!c) return "";
+    const marked = isMyPosMarked(c);
+    return "<button id=\"markpos\" onclick=\"markPosition(this)\"" + (marked ? " disabled" : "") + ">" + (marked ? TextMarked : TextMark) + "</button>";
+}
+
+async function markPosition(btn) {
+    if (!btn || btn.disabled) return;
+    const c = getMyPosCandidate();
+    if (!c) return;
+    const data = loadMyPositions();
+    if (isMyPosMarked(c)) {
+        btn.disabled = true;
+        btn.textContent = TextMarked;
+        return;
+    }
+    if (data[c.kind].length >= MYPOS_MAX) {
+        await mbtAlert(AlertMyPosFull, 0);
+        return;
+    }
+    data[c.kind].push(c.line);
+    if (!saveMyPositions(data)) return;
+    btn.disabled = true;
+    btn.textContent = TextMarked;
+}
+
+function renderMyPositions() {
+    const containers = {
+        cp: document.getElementById('myposCP'),
+        cube: document.getElementById('myposCube')
+    };
+    if (!containers.cp && !containers.cube) return;
+    const data = loadMyPositions();
+    const tags = getMyPosTags();
+    const sections = [{
+        key: MYPOS_TAG_NONE,
+        label: TextMyPosUnclassified
+    }].concat(tags);
+    ['cp', 'cube'].forEach(kind => {
+        const container = containers[kind];
+        if (!container) return;
+        const list = data[kind];
+        const byTag = {};
+        for (let i = list.length - 1; i >= 0; i--) {
+            const p = parseMyPosLine(kind, list[i]);
+            if (!p) continue;
+            if (!byTag[p.tag]) byTag[p.tag] = [];
+            byTag[p.tag].push({
+                p: p,
+                idx: i
+            });
+        }
+        let html = "";
+        let openStillExists = false;
+        sections.forEach(sec => {
+            const rows = byTag[sec.key] || [];
+            if (rows.length === 0 && sec.key !== MYPOS_TAG_NONE) return;
+            const isOpen = (myPosOpen[kind] === sec.key);
+            if (isOpen) openStillExists = true;
+            html += "<h3 data-tag=\"" + sec.key + "\">" + rows.length + " " + sec.label + " <span class=\"mypos-toggle-icon\">" + (isOpen ? "-" : "+") + "</span></h3>";
+            html += "<div" + (isOpen ? " style=\"display:block\"" : "") + ">";
+            if (rows.length === 0) {
+                html += "<p>" + TextMyPosEmpty + "</p>";
+            } else {
+                html += "<table><tbody>";
+                rows.forEach(r => {
+                    const p = r.p;
+                    let typeLabel;
+                    if (kind === 'cp') {
+                        typeLabel = p.type === "opening" ? TypeOpen : p.type === "middle" ? TypeMid : p.type === "bearoff" ? TypeEnd : "-";
+                    } else {
+                        typeLabel = (p.len === "0") ? CubeHintMoney : (TextMyPosMatch + " " + p.len);
+                    }
+                    const isLast = myPosLastPlayed && myPosLastPlayed.kind === kind && myPosLastPlayed.id === p.id;
+                    const attrs = "data-kind=\"" + kind + "\" data-idx=\"" + r.idx + "\"";
+                        html += "<tr" + (isLast ? " class=\"mypos-last\"" : "") + " style=\"height:38px\">" +
+                        "<td style=\"text-decoration:underline dotted;\" data-act=\"preview\" " + attrs + ">" + formatMyPosDate(p.date) + ((MYPOS_NOTE_ENABLED && p.note) ? " &bull;" : "") + "</td>" +
+                        "<td>" + typeLabel + "</td>" +
+                        "<td><button data-act=\"tag\" " + attrs + " style=\"display:inline\">" + TextMyPosTag + "</button></td>" +
+                        "<td style=\"border:none\"><button data-act=\"play\" data-mypos-play=\"1\" " + attrs + " style=\"display:inline\">" + TextPlayRun + "</button></td>" +
+                        "</tr>";
+                });
+                html += "</tbody></table>";
+            }
+            html += "</div><br/>";
+        });
+        if (!openStillExists) myPosOpen[kind] = null;
+        html += "<p style=\"text-align:right;opacity:0.15;\"><i>" + list.length + "/" + MYPOS_MAX + "</i></p>";
+        container.innerHTML = html;
+    });
+}
+
+function toggleMyPosSection(h) {
+    const section = h.parentElement;
+    const kind = (section && section.id === 'myposCube') ? 'cube' : 'cp';
+    const span = h.querySelector('.mypos-toggle-icon');
+    const content = h.nextElementSibling;
+    if (!span || !content) return;
+    const wasOpen = (content.style.display === "block");
+    section.querySelectorAll('h3').forEach(x => {
+        const s = x.querySelector('.mypos-toggle-icon');
+        const c = x.nextElementSibling;
+        if (s && c && c.style.display === "block") {
+            c.style.display = "none";
+            s.textContent = "+";
+        }
+    });
+    if (wasOpen) {
+        myPosOpen[kind] = null;
+    } else {
+        content.style.display = "block";
+        span.textContent = "-";
+        myPosOpen[kind] = h.dataset.tag;
+        h.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const tab = document.getElementById("mypos-tab");
+    if (!tab) return;
+    tab.addEventListener("click", (event) => {
+        const h = event.target.closest("h3");
+        if (h && tab.contains(h) && h.dataset.tag !== undefined) {
+            toggleMyPosSection(h);
+            return;
+        }
+        const el = event.target.closest("[data-act]");
+        if (!el || !tab.contains(el)) return;
+        const kind = el.dataset.kind;
+        const idx = parseInt(el.dataset.idx, 10);
+        if ((kind !== 'cp' && kind !== 'cube') || isNaN(idx)) return;
+        if (el.dataset.act === 'preview') previewMyPosition(kind, idx, el);
+        else if (el.dataset.act === 'tag') changeMyPosTag(kind, idx);
+        else if (el.dataset.act === 'play') playMyPosition(kind, idx);
+    });
+});
+
+function previewMyPosition(kind, idx, td) {
+    const p = parseMyPosLine(kind, loadMyPositions()[kind][idx]);
+    if (!p) return;
+    if (kind === 'cp') {
+        showPositionPreview(p.matchId ? (p.posId + ":" + p.matchId) : p.posId, TextDice + " " + p.dice, undefined, td, TextPlayRun, { kind: kind, idx: idx });
+    } else {
+        showPositionPreview(p.posId + ":" + p.matchId, "GNUbg " + p.gnu + " - " + TextMe + " " + p.my + " [Match: " + p.len + "]", p.what, td, TextPlayRun, { kind: kind, idx: idx });
+    }
+}
+
+function mbtTagPicker(currentKey) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById('mbt-modal-alert');
+        const message = document.getElementById('mbt-alert-message');
+        const actions = document.getElementById('mbt-alert-actions');
+        message.innerText = '';
+        message.style.display = 'none';
+        actions.innerHTML = '';
+        actions.classList.add('mbt-tag-list');
+        modal.style.display = 'flex';
+        const dismiss = (result) => {
+            modal.style.display = 'none';
+            message.style.display = '';
+            actions.classList.remove('mbt-tag-list');
+            actions.innerHTML = '';
+            document.removeEventListener('keydown', escHandler);
+            resolve(result);
+        };
+        const escHandler = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                dismiss(null);
+            }
+        };
+        document.addEventListener('keydown', escHandler);
+        
+      const addBtn = (label, value, isCurrent) => {
+            const b = document.createElement('button');
+            b.className = 'mbt-tag-btn';
+            const wrap = document.createElement('span');
+            wrap.className = 'mbt-tag-label-wrap';
+            const dot = document.createElement('span');
+            dot.className = 'mbt-tag-dot';
+            dot.textContent = isCurrent ? '\u25CF' : '';
+            wrap.appendChild(dot);
+            wrap.appendChild(document.createTextNode(label));
+            b.appendChild(wrap);
+            b.onclick = () => dismiss(value);
+            actions.appendChild(b);
+        };
+        getMyPosTags().forEach(t => addBtn(t.label, t.key, currentKey === t.key));
+        addBtn(TextMyPosUnclassified, MYPOS_TAG_NONE, currentKey === MYPOS_TAG_NONE);
+        addBtn(TextMyPosDelete, 'delete', false);
+        const btnCancel = document.createElement('button');
+        btnCancel.innerText = "OK";
+        btnCancel.style.cssText = "padding: 10px 30px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; font-family: 'Afacad Flux'; font-weight: 500; min-width: 100px; background-color: var(--color-light); color: var(--color-accent); margin-top: 10px; border-top: 1px solid var(--color-light); align-self: flex-end; width: auto;";
+        btnCancel.onclick = () => dismiss(null);
+        actions.appendChild(btnCancel);
+    });
+}
+
+async function changeMyPosTag(kind, idx) {
+    let data = loadMyPositions();
+    const before = parseMyPosLine(kind, data[kind][idx]);
+    if (!before) return;
+    const choice = await mbtTagPicker(before.tag);
+    if (choice === null) return;
+    let confirmed = true;
+    if (choice === 'delete') {
+        confirmed = await mbtAlert(AlertMyPosDelete, 1);
+    }
+    if (!confirmed) return;
+    data = loadMyPositions();
+    const now = parseMyPosLine(kind, data[kind][idx]);
+    if (!now || now.id !== before.id) return;
+    if (choice === 'delete') {
+        data[kind].splice(idx, 1);
+        if (myPosLastPlayed && myPosLastPlayed.kind === kind && myPosLastPlayed.id === before.id) myPosLastPlayed = null;
+    } else {
+        if (choice === now.tag) return;
+        const parts = data[kind][idx].split(MYPOS_SEP);
+        parts[kind === 'cp' ? 4 : 7] = choice;
+        data[kind][idx] = parts.join(MYPOS_SEP);
+    }
+    saveMyPositions(data);
+    renderMyPositions();
+}
+
+function buildMyPosNavList(kind) {
+    const data = loadMyPositions();
+    const list = data[kind];
+    const tags = getMyPosTags();
+    const sectionKeys = [MYPOS_TAG_NONE].concat(tags.map(t => t.key));
+    const byTag = {};
+    for (let i = list.length - 1; i >= 0; i--) {
+        const p = parseMyPosLine(kind, list[i]);
+        if (!p) continue;
+        if (!byTag[p.tag]) byTag[p.tag] = [];
+        byTag[p.tag].push(i);
+    }
+    const nav = [];
+    sectionKeys.forEach(key => {
+        (byTag[key] || []).forEach(rawIdx => nav.push(rawIdx));
+    });
+    return nav;
+}
+
+function playMyPosition(kind, idx) {
+    const p = parseMyPosLine(kind, loadMyPositions()[kind][idx]);
+    if (!p) return;
+    clearMoveHints();
+    let savedclockForMyPos;
+    try {
+        savedclockForMyPos = localStorage.getItem(CLOCK_KEY) || 'counter';
+    } catch (e) {
+        savedclockForMyPos = 'counter';
+    }
+    isCounterClockwise = (savedclockForMyPos === 'counter');
+    const backgammonCanvasForMyPos = document.getElementById('backgammonBoard');
+    if (backgammonCanvasForMyPos) {
+        backgammonCanvasForMyPos.classList.toggle('counter-clockwise', isCounterClockwise);
+    }
+    currentReplayData = null;
+    myPosLastPlayed = {
+        kind: kind,
+        id: p.id
+    };
+    const navList = buildMyPosNavList(kind);
+    navContext = {
+        source: 'mypos',
+        kind: kind,
+        list: navList,
+        position: navList.indexOf(idx)
+    };
+    updateNavArrows();
+    const noteForShare = MYPOS_NOTE_ENABLED ? p.note : undefined;
+    if (kind === 'cp') {
+        finalDice1 = parseInt(p.dice.charAt(0));
+        finalDice2 = parseInt(p.dice.charAt(1));
+        PlayShareCP(p.dice.charAt(0), p.dice.charAt(1), p.posId, noteForShare);
+        setSubmitMode();
+    } else {
+        const shortWhat = (p.what === "double/no double") ? "D" : "T";
+        PlayShareCube(p.matchId, p.posId, p.gnu, p.my, p.len, shortWhat, undefined, noteForShare);
+    }
+    customplay = 1;
+    const helpModalContent = document.querySelector('#helpModal .modal-content');
+    if (helpModalContent) {
+        helpModalContent.scrollTop = 0;
+    }
+    const modalgame = document.getElementById('gameListModal');
+    if (modalgame) {
+        if (window.getComputedStyle(modalgame).display !== 'none') {
+            modalgame.style.display = 'none';
+        }
+    }
+    const modalhint = document.getElementById('hintsListModal');
+    if (modalhint) {
+        if (window.getComputedStyle(modalhint).display !== 'none') {
+            modalhint.style.display = 'none';
+        }
+    }
+    hideModal('helpModal');
+}
+
+
+function importMyPositions(raw) {
+    if (!raw || typeof raw !== 'object') return;
+    if (!Array.isArray(raw.cp) && !Array.isArray(raw.cube)) return;
+    const clean = {
+        cp: [],
+        cube: []
+    };
+    ['cp', 'cube'].forEach(kind => {
+        const src = Array.isArray(raw[kind]) ? raw[kind] : [];
+        const seen = new Set();
+        src.forEach(line => {
+            const p = parseMyPosLine(kind, line);
+            if (p && !seen.has(p.id)) {
+                seen.add(p.id);
+                clean[kind].push(line);
+            }
+        });
+        if (clean[kind].length > MYPOS_MAX) clean[kind] = clean[kind].slice(-MYPOS_MAX);
+    });
+    saveMyPositions(clean);
 }
 
 // ################
@@ -10053,7 +11271,7 @@ async function dailyCheckInNext() {
 }
 async function startDailyCheckIn() {
     document.getElementById('tutoModal').style.display = 'none';
-	updateDiceColors();
+    updateDiceColors();
     let stats;
     try {
         const stored = localStorage.getItem(STATS_KEY);
@@ -10082,7 +11300,6 @@ async function startDailyCheckIn() {
     IsItPip = 0;
     gainGuessPending = false;
     document.querySelectorAll('.hide-in-mix-or-pip').forEach(el => el.style.display = 'none');
-    //document.querySelectorAll('.hide-in-mix').forEach(el => el.style.display = 'none');
     const elements = [
         'virtual-keyboard', 'virtual-keyboardcube',
         'dice1cube', 'cubeMatch',
@@ -10228,7 +11445,8 @@ function onDailyPuzzleSubmitted() {
     if (dailyCheckInRemaining === 0) {
         const btnCP = document.getElementById('run_simulation');
         const btnCube = document.getElementById('run_simulationcube');
-        if (btnCP) {            btnCP.textContent = 'Finish';
+        if (btnCP) {
+            btnCP.textContent = 'Finish';
             btnCP.onclick = () => endDailyCheckIn();
         }
         if (btnCube) {
@@ -10236,4 +11454,145 @@ function onDailyPuzzleSubmitted() {
             btnCube.onclick = () => endDailyCheckIn();
         }
     }
+}
+
+
+// ################
+// ### Prev/Next ###
+// ################
+
+
+function updateNavArrows() {
+    if (!navContext) {
+        const prevBtnCP = document.getElementById('nav-prev-cp');
+        const nextBtnCP = document.getElementById('nav-next-cp');
+        const prevBtnCube = document.getElementById('nav-prev-cube');
+        const nextBtnCube = document.getElementById('nav-next-cube');
+        if (prevBtnCP) prevBtnCP.style.display = 'none';
+        if (nextBtnCP) nextBtnCP.style.display = 'none';
+        if (prevBtnCube) prevBtnCube.style.display = 'none';
+        if (nextBtnCube) nextBtnCube.style.display = 'none';
+        const runEl = document.getElementById('run_anwser');
+        const cubeEl = document.getElementById('cube_anwser');
+        if (runEl) runEl.classList.remove('has-nav-arrows');
+        if (cubeEl) cubeEl.classList.remove('has-nav-arrows');
+        return;
+    }
+    const suffix = (navContext.kind === 'cube') ? 'cube' : 'cp';
+    const prevBtn = document.getElementById('nav-prev-' + suffix);
+    const nextBtn = document.getElementById('nav-next-' + suffix);
+    const answerEl = (suffix === 'cube') ? document.getElementById('cube_anwser') : document.getElementById('run_anwser');
+    let hasPrev, hasNext;
+    if (navContext.source === 'blunder') {
+        const freshList = buildBlunderNavList(navContext.kind);
+        hasPrev = navContext.rank > 0;
+        hasNext = navContext.rank < freshList.length - 1;
+        if (freshList.length === 0) {
+            hasPrev = false;
+            hasNext = false;
+        }
+    } else {
+        hasPrev = navContext.position > 0;
+        hasNext = navContext.position < navContext.list.length - 1;
+    }
+    if (!hasPrev && !hasNext) {
+        if (answerEl) answerEl.classList.remove('has-nav-arrows');
+    } else if (answerEl) {
+        answerEl.classList.add('has-nav-arrows');
+    }
+    if (prevBtn) prevBtn.style.display = hasPrev ? 'inline' : 'none';
+    if (nextBtn) nextBtn.style.display = hasNext ? 'inline' : 'none';
+}
+
+
+function navigatePosition(direction) {
+    if (!navContext) return;
+    if (navContext.source === 'blunder') {
+        const freshList = buildBlunderNavList(navContext.kind);
+        const newRank = navContext.rank + direction;
+        if (newRank < 0 || newRank >= freshList.length) return;
+        const rawIdx = freshList[newRank];
+        let stats;
+        try {
+            stats = JSON.parse(localStorage.getItem(STATS_KEY)) || getInitialStats();
+        } catch (e) {
+            stats = getInitialStats();
+        }
+        const logs = (navContext.kind === 'cp') ? stats.checkerBlunderLogs : stats.cubeBlunderLogs;
+        const log = logs[rawIdx];
+        const parts = log.split(" / ");
+        const fakeBtn = document.createElement('button');
+        fakeBtn.setAttribute('data-blunder-idx', rawIdx);
+        if (navContext.kind === 'cp') {
+            fakeBtn.setAttribute('data-pos', parts[0]);
+            fakeBtn.setAttribute('data-dice', parts[1]);
+            fakeBtn.setAttribute('data-type', parts[2]);
+            fakeBtn.setAttribute('data-try', parts[3]);
+            playBlunderCP(fakeBtn);
+        } else {
+            fakeBtn.setAttribute('data-pos', parts[0]);
+            fakeBtn.setAttribute('data-match', parts[1]);
+            fakeBtn.setAttribute('data-what', parts[2]);
+            fakeBtn.setAttribute('data-try', parts[3]);
+            fakeBtn.setAttribute('data-gnuscore', parts[4]);
+            fakeBtn.setAttribute('data-myscore', parts[5]);
+            fakeBtn.setAttribute('data-matchlen', parts[6]);
+            playBlunderCube(fakeBtn);
+        }
+    } else {
+        const newPosition = navContext.position + direction;
+        if (newPosition < 0 || newPosition >= navContext.list.length) return;
+        navContext.position = newPosition;
+        const rawIdx = navContext.list[newPosition];
+        playMyPosition(navContext.kind, rawIdx);
+    }
+    updateNavArrows();
+}
+
+function navigateMyPosPreview(direction) {
+    if (!MYPOS_PREVIEW_NAV_ENABLED) return;
+    if (!mbtPosPreviewNav) return;
+    const newPosition = mbtPosPreviewNav.position + direction;
+    if (newPosition < 0 || newPosition >= mbtPosPreviewNav.list.length) return;
+    finalizeMyPosNoteBox(document.getElementById('mbt-alert-note-box'));
+    mbtPosPreviewNav.position = newPosition;
+    const kind = mbtPosPreviewNav.kind;
+    const idx = mbtPosPreviewNav.list[newPosition];
+    const p = parseMyPosLine(kind, loadMyPositions()[kind][idx]);
+    if (!p) {
+        updateMyPosPreviewNavArrows();
+        return;
+    }
+    let gnubgId, infoText, cubeWhat;
+    if (kind === 'cp') {
+        gnubgId = p.matchId ? (p.posId + ":" + p.matchId) : p.posId;
+        infoText = TextDice + " " + p.dice;
+        cubeWhat = undefined;
+    } else {
+        gnubgId = p.posId + ":" + p.matchId;
+        infoText = "GNUbg " + p.gnu + " - " + TextMe + " " + p.my + " [Match: " + p.len + "]";
+        cubeWhat = p.what;
+    }
+    renderMyPosPreviewBoard(p.posId, cubeWhat);
+    renderMyPosPreviewMessage(gnubgId, infoText, cubeWhat);
+    if (MYPOS_NOTE_ENABLED) {
+        const newNoteBox = buildMyPosNoteBoxFor(kind, idx);
+        attachMyPosEditButton(newNoteBox);
+    }
+    updateMyPosPreviewNavArrows();
+}
+
+function updateMyPosPreviewNavArrows() {
+    const prevBtn = document.getElementById('mbt-alert-nav-prev');
+    const nextBtn = document.getElementById('mbt-alert-nav-next');
+    if (!prevBtn || !nextBtn) return;
+    if (!MYPOS_PREVIEW_NAV_ENABLED || !mbtPosPreviewNav) {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        return;
+    }
+    const hasPrev = mbtPosPreviewNav.position > 0;
+    const hasNext = mbtPosPreviewNav.position < mbtPosPreviewNav.list.length - 1;
+    prevBtn.style.display = hasPrev ? 'block' : 'none';
+    nextBtn.style.display = hasNext ? 'block' : 'none';
 }

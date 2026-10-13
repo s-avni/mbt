@@ -1,4 +1,4 @@
-const CACHE_NAME = 'backgammon-trainer-version-2.0.0f';
+const CACHE_NAME = 'backgammon-trainer-version-2.0.3';
 const urlsToCache = [
     './',
     './index.html',
@@ -6,11 +6,11 @@ const urlsToCache = [
     './es.html',
     './de.html',
     './tr.html',
-    './style.css?200',
+    './style.css?203',
     './manifest.json',
-    './mbt.js?200f',
+    './mbt.js?203',
     './favicon.png?92',
-    './graphics.js?200',
+    './graphics.js?203',
     './html2canvas.min.js',
     './gnubg.wasm',
     './gnubg.js?92',
