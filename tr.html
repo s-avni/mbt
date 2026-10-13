@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minimalist Backgammon Trainer | Tavla Eğitimi</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?200">
+    <link rel="stylesheet" href="style.css?203">
     <link rel="icon" href="favicon.png?92" />
     <link rel="canonical" href="https://backgammon-trainer.ovh/tr.html" /> 
     <link rel="alternate" hreflang="tr" href="https://backgammon-trainer.ovh/tr.html" />
@@ -170,21 +170,25 @@
         <section id="controlspip">
 			<span id="pipModeLabel"></span>
         </section>
-        
-        <section id="result_text">
-            <span id="move_hints"></span>
-            <span id="run_anwser">Haydi başlayalım! Başlamak için Oyna!</span>        
-        </section>
-        
-        <section id="result_textcube">    
-            <span id="cube_anwser">Haydi başlayalım! Başlamak için Oyna!</span>   
-        </section>
+
+		<section id="result_text">
+			<span id="move_hints"></span>
+			<span id="run_anwser">Haydi başlayalım! Başlamak için Oyna!</span>
+			<button id="nav-prev-cp" class="nav-chevron nav-chevron-left" onclick="navigatePosition(-1)" style="display:none">‹</button>
+			<button id="nav-next-cp" class="nav-chevron nav-chevron-right" onclick="navigatePosition(1)" style="display:none">›</button>
+		</section>
+
+		<section id="result_textcube"> 
+			<span id="cube_anwser">Haydi başlayalım! Başlamak için Oyna!</span>
+			<button id="nav-prev-cube" class="nav-chevron nav-chevron-left" onclick="navigatePosition(-1)" style="display:none">‹</button>
+			<button id="nav-next-cube" class="nav-chevron nav-chevron-right" onclick="navigatePosition(1)" style="display:none">›</button>
+		</section>
 
         <section id="result_pip">
-            <span id="pip-guess-inline-row" style="display:none;">GNUbg <input type="text" readonly id="pip-input-gnubg" class="pip-inline-input pip-active" onclick="selectPipField('gnubg')" /> - Ben <input type="text" readonly id="pip-input-me" class="pip-inline-input" onclick="selectPipField('me')" /></span>
-            <span id="pip-guess-inline-row-relative" style="display:none;">Ben - GNUbg = <input type="text" readonly id="pip-input-relative" class="pip-inline-input" /></span>
-            <span id="gain-guess-label" style="display:none;">Win<input type="text" readonly id="gain-input-win" class="pip-inline-input pip-active" onclick="selectGainField('win')" /><span id="gain-gammon-field" style="display:none;"> &middot; G<input type="text" readonly id="gain-input-gammon" class="pip-inline-input" onclick="selectGainField('gammon')" /></span><span id="gain-backgammon-field" style="display:none;"> &middot; BG<input type="text" readonly id="gain-input-backgammon" class="pip-inline-input" onclick="selectGainField('backgammon')" /></span></span>
-            <span id="pip-rest-label" style="display:none;">Haydi başlayalım! Başlamak için Oyna!</span>
+			<span id="pip-guess-inline-row" style="display:none;"><span id="pip-guess-gnubg-label">GNUbg</span> <input type="text" readonly id="pip-input-gnubg" class="pip-inline-input pip-active" onclick="selectPipField('gnubg')" /> - <span id="pip-guess-me-label">Ben</span> <input type="text" readonly id="pip-input-me" class="pip-inline-input" onclick="selectPipField('me')" /></span>
+			<span id="pip-guess-inline-row-relative" style="display:none;"><span id="pip-guess-me-label-relative">Ben</span> - <span id="pip-guess-gnubg-label-relative">GNUbg</span> = <input type="text" readonly id="pip-input-relative" class="pip-inline-input" /></span>
+			<span id="gain-guess-label" style="display:none;">Win<input type="text" readonly id="gain-input-win" class="pip-inline-input pip-active" onclick="selectGainField('win')" /><span id="gain-gammon-field" style="display:none;"> &middot; G<input type="text" readonly id="gain-input-gammon" class="pip-inline-input" onclick="selectGainField('gammon')" /></span><span id="gain-backgammon-field" style="display:none;"> &middot; BG<input type="text" readonly id="gain-input-backgammon" class="pip-inline-input" onclick="selectGainField('backgammon')" /></span></span>
+			<span id="pip-rest-label" style="display:none;">Haydi başlayalım! Başlamak için Oyna!</span>
         </section>
         
         <section id="virtual-keyboard">
@@ -286,8 +290,9 @@
 						<sup class="itischecker" id="blunder-count-cp"></sup>
 						<sup class="itiscube" id="blunder-count-cube"></sup>
 					</button>
-					<button id="day" onclick="showTab('daily')">Değerlendirme</button>
+					<button class="hide-in-mix-or-pip" onclick="showTab('mypos')">Pozisyonlarım</button>
 					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;" aria-label="Diğer sekmeleri göster">+</button>
+					<button class="more-btn" id="day" onclick="showTab('daily')">Değerlendirme</button>
                     <button class="more-btn hide-in-mix-or-pip" onclick="showTab('ko')">Kişisel Pozisyon</button>
                     <button class="more-btn itispip-hide" onclick="showTab('def')">Referans</button>
                     <button class="more-btn" onclick="showTab('set')">Ayarlar</button>
@@ -304,13 +309,19 @@
 								<button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
 								<div style="width:100%; clear:both; height:10px;"></div>
 								<h4 style="margin-top:20px;margin-bottom:10px;">Pozisyon filtreleme</h4>
+								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="beg">Başlangıç</button>
 								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Klasik</button>
 								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Usta</button> 
 								<div style="width:100%; clear:both; height:10px;"></div>
 								<h4 style="margin-top:20px;margin-bottom:10px;">En iyi kararların sınıflandırılması ve hata türleri</h4>
 								<button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Göster</button>
 								<button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Maske</button>
-								<div style="width:100%; clear:both; height:10px;"></div>			
+								<div style="width:100%; clear:both; height:10px;"></div>		
+								<h4 style="margin-top:20px;margin-bottom:10px;">Blunder kayıt eşiği</h4>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t03">-0.03</button>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t055">-0.055</button>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t08" disabled>-0.08</button>
+								<div style="width:100%; clear:both; height:10px;"></div>	
 						</div>
 						<br/>                    
 						<h3>Pullar <span>+</span></h3>
@@ -374,6 +385,17 @@
 								<h4 style="margin-top:20px;margin-bottom:10px;">Tahtanın yönünü</h4>
 								<button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Saat yönünde</button>
 								<button onclick="orientation('')" data-clock-button data-clock="counter">Saat yönünün tersine</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Yönü değiştir (sadece oyun)</h4>
+								<button onclick="AlternateOrientation(event)" data-alternate-button data-alternate="on">Yes</button>
+								<button onclick="AlternateOrientation(event)" data-alternate-button data-alternate="off" disabled>No</button>				
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Tahta stili</h4>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="classic" disabled>&nbsp;#0&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="triangle">&nbsp;#1&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="curved">&nbsp;#2&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="prism">&nbsp;#3&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="lattice">&nbsp;#4&nbsp;</button>
 								<div style="width:100%; clear:both; height:10px;"></div>
 						</div>
 						<br/>                    
@@ -1110,9 +1132,9 @@
 					
                 <div id="ko-tab" class="tab-content" style="display: none;">
                     <br/>        
-                    <p>Bir GNUbg ID belirtin:</p> 
+                    <p>Bir GNUbg ID, bir XGID belirtin:</p> 
                     <p class="ko-paste-row">
-                        <input type="text" id="paste-positionid" inputmode="none" autocomplete="off" maxlength="50" placeholder="GNUbg ID">
+                        <input type="text" id="paste-positionid" inputmode="none" autocomplete="off" maxlength="60" placeholder="GNUbg ID">
                         <button onclick="pastePositionId()">Yapıştır</button>
                         <button id="checkPositionIdBtn" onclick="checkPositionId()">Gönder</button>
                     </p>
@@ -1188,6 +1210,7 @@
                     <br/>
                     <p style="display:flex;justify-content: flex-end;">
 					<button id="clearko" onclick="resetboard()">Temiz Tahta</button>
+					<button id="invertko" class="clear" onclick="invertBoard()">Tahtayı ters çevir</button>
 					<button id="submitko">Bu Pozisyonu Oyna</button>
                     </p>  
 					<div class="mbt-tip-box">
@@ -1210,6 +1233,13 @@
                     <section id="blundersCube" class="itiscube"></section>
                     <br/>
                 </div>  
+     
+				<div id="mypos-tab" class="tab-content" style="display: none;">
+                    <br/>
+                    <section id="myposCP" class="itischecker"></section>
+                    <section id="myposCube" class="itiscube"></section>
+                    <br/>
+                </div>
                 
                 <div id="daily-tab" class="tab-content" style="display: none;">
 					<div id="daily-checkin-content">
@@ -1236,10 +1266,10 @@
 						<br/>
 							&#9679; <b>Pip ve/veya Pozisyon Değerlendirmesi</b>: Hamle ve küp kararlarından ayrı olarak pip sayma ve kazanma/gammon/backgammon olasılık değerlendirme becerilerinizi geliştirin.<br/>
 						<br/>
-							&#9679; <b>Pozisyon filtreleme</b>: 'Klasik' mod, tüm zorluk seviyelerinde antrenman yapmanıza olanak tanır. 'Usta' modunu seçtiğinizde, uygulama yalnızca en karmaşık durumları ayırır. İşte hassasiyet verileri (1.000 pozisyonluk bir örneklem üzerinden hesaplanmıştır):<br/>
+							&#9679; <b>Pozisyon filtreleme</b>: 'Klasik' mod, tüm zorluk seviyelerinde antrenman yapmanıza olanak tanır. 'Başlangıç' modunu seçtiğinizde, pullar için yalnızca en iyi hamle ile ikinci hamle arasındaki farkın en az 0.04 olduğu pozisyonlar sunulur (küp için doğru ve yanlış karar arasında en az 0.08). 'Usta' modunu seçtiğinizde, uygulama yalnızca en karmaşık durumları ayırır. İşte hassasiyet verileri (1.000 pozisyonluk bir örneklem üzerinden hesaplanmıştır):<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Pullar: En iyi hamle ile ikinci hamle arasındaki maksimum ekviti (equity) kaybı -0.060 (ortalama: ~ -0.021 | medyan: ~ -0.017).<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Küp: Maksimum ekviti kaybı -0.080 (ortalama: ~ -0.036 | medyan: ~ -0.033).<br/>
-							Karmaşık pozisyonların oluşturulmasının daha uzun bir hesaplama süresi gerektirdiğini lütfen unutmayın (cihazınızın performansına bağlı olarak değişebilir).<br/>
+							Pozisyon filtrelemenin daha uzun bir hesaplama süresi gerektirdiğini lütfen unutmayın (cihazınızın performansına bağlı olarak değişebilir).<br/>
 						<br/>
 							&#9679; <b>Hızlı analiz</b>: Analiz derinliğini 3-ply (GNUbg’un 'Grandmaster' seviyesi) dan 2-ply ('World class' seviyesi) düşürerek ve taş animasyonunu hızlandırarak oyun akışını hızlandırır. Küp kararları değişmeden kalır (2-ply).<br/>
 						<br/>
@@ -1263,11 +1293,13 @@
 						<br/>
 							&#9679; <b>İstatistikler</b>: Her oyun türü için performans seviyenizi ve oynadığınız tüm oyunlar için Hata Oranınızı görüntüleyin. İstatistiklere yalnızca ilk yanıtınızın dahil edildiğini lütfen unutmayın (paylaşımlar, özel pozisyonlar ve yeniden oynanan blunder'lar sayılmaz).<br/>
 						<br/>
-							&#9679; <b>Blunders</b>: En büyük hatalarınızı yeniden oynamak için on gün bekleyin. MBT 100 adede kadar blunder kaydeder; onları silmek için daha iyi bir karar verin.<br/>
+							&#9679; <b>Blunders</b>: En büyük hatalarınızı yeniden oynamak için on gün bekleyin. MBT 100 adede kadar blunder kaydeder; onları silmek için daha iyi bir karar verin. Bir kararın ne zaman blunder listesine ekleneceğini belirlemek için ayarlardan blunder kayıt eşiğini seçin.<br/>
+						<br/>
+							&#9679; <b>Pozisyonlarım</b>: İşaretlemeye karar verdiğiniz pozisyonları ('İpuçları' ekranından) daha sonra yeniden çalışmak üzere burada bulun. Bunları 8 kategoriye ayırın. Oyun modu başına 501 pozisyonla sınırlıdır.<br/>
 						<br/>
 							&#9679; <b>Değerlendirme</b>: İstediğiniz zaman, 20 simülasyon (16 taş hamlesi ve 4 küp kararı) üzerinden bir değerlendirme başlatın. 24 saatte bir değerlendirme ile sınırlıdır. Trend grafiği ve son 40 testinizin geçmişi sayesinde gerçek ilerlemenizi takip edin.<br/>
 						<br/>
-							&#9679; <b>Kişisel Pozisyon</b>: Bir backgammon pozisyonunu manuel olarak girin, örneğin gerçek bir oyundan. Bu, oyun sonrası kararlarınızı gözden geçirmek, farklı oynayabileceğiniz hamleleri anlamak ve sorun yaşadığınız durumları pratik etmek için basit bir yoldur.<br/>
+							&#9679; <b>Kişisel Pozisyon</b>: Bir GNUbg kimliği veya XGID yapıştırın, ya da bir backgammon pozisyonunu manuel olarak girin, örneğin gerçek bir oyundan. Bu, oyun sonrası kararlarınızı gözden geçirmek, farklı oynayabileceğiniz hamleleri anlamak ve sorun yaşadığınız durumları pratik etmek için basit bir yoldur.<br/>
 						<br/>
 							&#9679; <b>Referans</b>: zarlar, hamleler, küp vb. ile ilgili bazı istatistikler ve temel kavramlar...<br/>
 						<br/>
@@ -1342,16 +1374,10 @@
                     <br/>
                     <h3>Son güncelleme <span>+</span></h3>
                     <p><br/>
-                    - Yeni eğitim modu: pip sayımı, göreceli pip ve pozisyon değerlendirmesi (win%, g% ve bg%).<br/>
-                    - Küp > İpuçları: maç eşitliği ile para oyunu eşitliğinin karşılaştırılması.<br/>
-                    - Pullar > İpuçları: her hamle için taş hareketlerinin görselleştirilmesi.<br/>
-                    - Blunders: tarihlere tıklayarak pozisyon önizlemesi.<br/>
-                    - Özel Pozisyon: tam bir GNUbg kimliğini yapıştırabilme imkânı.<br/>
-                    - Ayarlar > Pullar: taşları 1 tıklama veya 2 tıklama ile hareket ettirme.<br/>
-                    - Ayarlar > Pullar: analiz derinliğini 3-ply'dan 2-ply'a düşürerek ve taş animasyonunu hızlandırarak oyunu hızlandıran hızlı analiz. Küp kararları değişmeden kalır (2-ply).<br/>
-                    - Geliştirilmiş sınıflandırma algoritması ve genel olarak GNU Backgammon ile iletişimin iyileştirilmesi.<br/>
-                    - İstenmeyen sıfırlamaları azaltmak için oyun verilerinin kalıcılığı güçlendirildi. En iyi güvenlik için verilerinizi düzenli olarak Ayarlar menüsünden dışa aktarmanızı öneririz.<br/>
-                    - Menünün farklı bölümlerinin ve kısımlarının yeniden düzenlenmesi.</p>
+                    - Seçtiğiniz pozisyonları sınıflandırıp yeniden çalışabileceğiniz yeni 'Pozisyonlarım' bölümü.<br/>
+                    - Hataların en belirleyici olduğu pozisyonları oynayabileceğiniz yeni 'Başlangıç' modu.<br/>
+                    - Kişisel Pozisyon: GNUbg kimliğine ek olarak XGID içe aktarma.<br/>
+                    - Ayarlar: yapılandırılabilir blunder kayıt eşiği, değişken yön modu (saat yönünde/tersine) ve 4 yeni tahta stili.</p>
                     <br/>
                     <h3>Krediler <span>+</span></h3>
                     <p><br/>- <a href="https://www.gnu.org/software/gnubg/" title="The GNU Backgammon project" target="_blank"><u>GNU Backgammon</u></a> 1.05.000  31 Mayıs 2021<br/>
@@ -1367,7 +1393,7 @@
                     <br/>
                     <p><i>MBT hiçbir garanti verilmeksizin sunulmaktadır. Geliştirme ve test aşamalarında her türlü özen gösterilmesine rağmen sorunlarla karşılaşmanız mümkündür. Böyle bir durumda lütfen anlayış gösterin ve bana bildirmekten çekinmeyin :)</i></p>
                     <br/>
-                    <p style="text-align:right"><i>Sürüm 2.0.0</i></p>
+                    <p style="text-align:right"><i>Sürüm 2.0.3</i></p>
                     <br/>
                 </div>
 				
@@ -1396,7 +1422,12 @@
 		<div id="mbt-modal-alert" class="modal">
 			<div class="modal-content">
 				<p id="mbt-alert-message"></p>
-				<canvas id="mbt-alert-preview" style="display:none;"></canvas>
+				<div id="mbt-alert-preview-wrap" style="position:relative;">
+					<canvas id="mbt-alert-preview" style="display:none;"></canvas>
+					<div id="mbt-alert-point-label"></div>
+          <button id="mbt-alert-nav-prev" class="nav-chevron nav-chevron-left" onclick="navigateMyPosPreview(-1)" style="display:none; left:-10px; top:calc(50% - 7px); transform:translateY(-50%); color:var(--color-light);">‹</button>
+          <button id="mbt-alert-nav-next" class="nav-chevron nav-chevron-right" onclick="navigateMyPosPreview(1)" style="display:none; right:-10px; top:calc(50% - 7px); transform:translateY(-50%); color:var(--color-light);">›</button>
+				</div>
 				<div id="mbt-alert-actions"></div>
 			</div>
 		</div>
@@ -1430,7 +1461,7 @@
 
     <div class="relicat"><div id="info"></div><div id="instructions"></div><div id="roll"></div><div id="double"></div><div id="accept"></div><div id="reject"></div><div id="beaver"></div><div id="resign"></div><div id="newSession"></div><div id="newMatch"></div><div id="download"></div><div id="upload"></div></div>
     
-    <script src="graphics.js?200"></script>
+    <script src="graphics.js?203"></script>
     <script type="text/javascript">
 		// mode de jeu
         const TypeMix = "Mix";
@@ -1442,6 +1473,7 @@
         const AlertInvalid = "Geçersiz hamle formatı. Lütfen 'X/Y' formatını kullanın (en fazla 4 hamle), burada X ve Y BAR, OFF veya 1 ile 24 arasında bir sayıdır.";
         const AlertIllegal = "Bu hamle geçersiz, lütfen düzeltin!";
         const TextCongrat = "Tebrikler! En iyi hamleyi buldunuz!";
+        const TextCongratTie = "Tebrikler! En iyi hamlelerden birini buldunuz!";
         const TextFirst = ".";
 		const TextSecond = ".";
         const TextThird = ".";
@@ -1464,6 +1496,7 @@
         const TextAnalyse =  "Lütfen bekleyin, analiz devam ediyor<span class=\"dot\">.</span><span class=\"dot\">.</span><span class=\"dot\">.</span>";
         const AlertSlow = "Bu hesaplama için cihazınız biraz yavaş görünüyor. Daha hızlı bir analiz için Ayarlar > Pullar > Hız modu bölümünden Hız modunu etkinleştirebilirsiniz (uzman seviyesi, 2-ply).";
         const AlertSpeed = "Analiz derinliğini 3-ply (GNUbg’un 'Grandmaster' seviyesi) dan 2-ply ('World class' seviyesi) düşürerek ve taş animasyonunu hızlandırarak oyun akışını hızlandırır. Devam etmek istiyor musunuz?";
+        const AlertBoardSoon = "Bu tahta stili yakında kullanılabilir olacak.";
         const TextTurn = "Sıra sizde, en iyi hamleyi bulun!";
 		const TextTurnCube = "Sizin sıranız, en iyi kararı verin!";
 		const TextTurnCubeCorrect = "Tebrikler! En iyi kararı verdiniz!";
@@ -1665,7 +1698,8 @@
 		const AlertMonthlyPWA    = "Uzun bir aradan sonra bile ilerlemenizi kaybetmemek için uygulamayı ana ekranınıza ekleyin.\nVerilerinizi istediğiniz zaman Ayarlar menüsünden dışa aktarabilirsiniz.";
 		const AlertMonthlyExport = "İlerlemenizi yedeklemeyi unutmayın! Verilerinizi Ayarlar menüsünden dışa aktarın. Hızlıdır ve herhangi bir cihazda geri yükleyebilirsiniz.";
 		// AlerteMaster
-		const AlertMaster = "Karmaşık pozisyonların oluşturulması daha uzun bir hesaplama süresi gerektirir (cihazınızın performansına bağlı olarak değişebilir)."
+		const AlertMaster = "Pozisyon filtreleme daha uzun bir hesaplama süresi gerektirir (cihazınızın performansına bağlı olarak değişebilir)."
+		const AlertBeginner = "Pozisyon filtreleme daha uzun bir hesaplama süresi gerektirir (cihazınızın performansına bağlı olarak değişebilir)."
 		// Report		
 		const TextReport = "Bildir";
 		const ReportAlertInfo = "Bu pozisyonun sınıflandırması size hatalı mı görünüyor? Anonim olarak bildirin!";
@@ -1710,8 +1744,8 @@
 		const TextStatsDoubleNoDouble = "Double/No Double: ";
 		const TextStatsTakePass = "Take/Pass: ";
 		const TextStatsBlunders = "Blunders: ";
-		const LabelPip = "pip";
-		const LabelRelativePip = "Göreli pip";
+		const LabelPip = "Pip";
+		const LabelRelativePip = "Relative Pip";
 		const LabelGain = "Pozisyon Değerlendirmesi";
 		// Capture
 		const TextCaptureTitleMoves = "Optimal Moves";
@@ -1733,6 +1767,27 @@
 		const TextTradLgES = "MBT está disponible en español. Haga clic en 'Change' para cambiar o en 'Cancel' para continuar en inglés.";
 		const TextTradLgDE = "MBT ist auf Deutsch verfügbar. Klicken Sie auf 'Change', um zu wechseln, oder auf 'Cancel', um bei Englisch zu bleiben.";
 		const TextTradLgTR = "MBT Türkçe olarak mevcuttur. Değiştirmek için 'Change'e, İngilizce'de kalmak için 'Cancel'e tıklayın.";
+		// My Positions
+		const TextMark = "İşaretle";
+		const TextMarked = "İşaretlendi";
+		const TextMyPosTag = "Tag";
+		const TextMyPosUnclassified = "Sınıflandırılmamış";
+		const TextMyPosTag1 = "Usta hamle";
+		const TextMyPosTag2 = "Hata";
+		const TextMyPosTag3 = "Üzerinde çalışılacak";
+		const TextMyPosTag4 = "Akılda tutulacak";
+		const TextMyPosTag5 = "Sezgiye aykırı";
+		const TextMyPosTag6 = "Tuzak";
+		const TextMyPosTag7 = "İstisnalar";
+		const TextMyPosTag8 = "Açıklama gerekli";
+		const TextMyPosDelete = "Sil";
+		const TextMyPosEmpty = "Burada henüz pozisyon yok";
+		const TextMyPosMatch = "Maç";
+		const AlertMyPosDelete = "Bu pozisyon silinsin mi?";
+		const AlertMyPosFull = "Bölüm dolu. Yeni pozisyonlar kaydetmek için bazı pozisyonları silin.";
+		const TextMyPosNoteEmpty = "Not yok";
+    const TextMyPosNoteEdit = "Not ekle";
+    const TextMyPosNoteLabel = "Not: ";
 		// What's new
 		const TextModalSub = "Pure training, no distractions."
 		const TextModalSubEN = "Discover the new version :)";
@@ -1740,15 +1795,15 @@
 		const TextModalSubDE = "Entdecken Sie die neue Version :)";
 		const TextModalSubES = "Descubra la nueva versión :)";
 		const TextModalSubTR = "Yeni sürümü keşfedin :)";
-		const VersWhatNew = 3;
-		const TextWhatNew = "<br/>- Yeni pip ve pozisyon değerlendirme eğitim modu<br/>- Küp eşleşmesi ile para oyunu eşitliğinin karşılaştırılması<br/>- Özel Pozisyon: Tam bir GNUbg kimliğini yapıştırın<br/>- 1 tıklamayla taş hareket ettirme veya hızlı analiz dahil çeşitli ayarlar<br/>- Geliştirilmiş sınıflandırma algoritması<br/>";
+		const VersWhatNew = 5;
+		const TextWhatNew = "<br/>- Seçtiğiniz pozisyonları sınıflandırıp yeniden çalışmak için yeni 'Pozisyonlarım' bölümü<br/>- Hataların en belirleyici olduğu pozisyonları oynamak için yeni bir 'Başlangıç' modu<br/>- Kişisel Pozisyon: GNUbg kimliğine ek olarak XGID içe aktarma<br/>- Ayarlar: yapılandırılabilir blunder kayıt eşiği, saat yönünde ve tersine antrenman için değişken yön modu ve 4 yeni tahta stili<br/>";
 		const BtnWhatNew = "Oyna";
 		// Avis
 		const AlertReviewPrompt = "MBT'yi seviyor musunuz?\nPlay Store'da bırakacağınız kısa bir yorum bizi çok mutlu eder :)";
-const TextClose = "Kapat";
+		const TextClose = "Kapat";
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?200f"></script>
+    <script src="mbt.js?203"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>

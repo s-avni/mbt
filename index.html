@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minimalist Backgammon Trainer | Checker Play Training & Practice</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?200">
+    <link rel="stylesheet" href="style.css?203">
     <link rel="icon" href="favicon.png?92" />
     <link rel="canonical" href="https://backgammon-trainer.ovh/" />
     <link rel="alternate" hreflang="tr" href="https://backgammon-trainer.ovh/tr.html" />
@@ -171,20 +171,24 @@
 			<span id="pipModeLabel"></span>
         </section>
 
-        <section id="result_text">
-            <span id="move_hints"></span>
-            <span id="run_anwser">Press 'Play' to begin</span>        
-        </section>
-        
-        <section id="result_textcube"> 
-            <span id="cube_anwser">Press 'Play' to begin</span>
-        </section>
+		<section id="result_text">
+			<span id="move_hints"></span>
+			<span id="run_anwser">Press 'Play' to begin</span>
+			<button id="nav-prev-cp" class="nav-chevron nav-chevron-left" onclick="navigatePosition(-1)" style="display:none">‹</button>
+			<button id="nav-next-cp" class="nav-chevron nav-chevron-right" onclick="navigatePosition(1)" style="display:none">›</button>
+		</section>
+
+		<section id="result_textcube"> 
+			<span id="cube_anwser">Press 'Play' to begin</span>
+			<button id="nav-prev-cube" class="nav-chevron nav-chevron-left" onclick="navigatePosition(-1)" style="display:none">‹</button>
+			<button id="nav-next-cube" class="nav-chevron nav-chevron-right" onclick="navigatePosition(1)" style="display:none">›</button>
+		</section>
 
         <section id="result_pip">
-            <span id="pip-guess-inline-row" style="display:none;">GNUbg <input type="text" readonly id="pip-input-gnubg" class="pip-inline-input pip-active" onclick="selectPipField('gnubg')" /> - Me <input type="text" readonly id="pip-input-me" class="pip-inline-input" onclick="selectPipField('me')" /></span>
-            <span id="pip-guess-inline-row-relative" style="display:none;">Me - GNUbg = <input type="text" readonly id="pip-input-relative" class="pip-inline-input" /></span>
-            <span id="gain-guess-label" style="display:none;">Win<input type="text" readonly id="gain-input-win" class="pip-inline-input pip-active" onclick="selectGainField('win')" /><span id="gain-gammon-field" style="display:none;"> &middot; G<input type="text" readonly id="gain-input-gammon" class="pip-inline-input" onclick="selectGainField('gammon')" /></span><span id="gain-backgammon-field" style="display:none;"> &middot; BG<input type="text" readonly id="gain-input-backgammon" class="pip-inline-input" onclick="selectGainField('backgammon')" /></span></span>
-            <span id="pip-rest-label" style="display:none;">Press 'Play' to begin</span>
+			<span id="pip-guess-inline-row" style="display:none;"><span id="pip-guess-gnubg-label">GNUbg</span> <input type="text" readonly id="pip-input-gnubg" class="pip-inline-input pip-active" onclick="selectPipField('gnubg')" /> - <span id="pip-guess-me-label">Me</span> <input type="text" readonly id="pip-input-me" class="pip-inline-input" onclick="selectPipField('me')" /></span>
+			<span id="pip-guess-inline-row-relative" style="display:none;"><span id="pip-guess-me-label-relative">Me</span> - <span id="pip-guess-gnubg-label-relative">GNUbg</span> = <input type="text" readonly id="pip-input-relative" class="pip-inline-input" /></span>
+			<span id="gain-guess-label" style="display:none;">Win<input type="text" readonly id="gain-input-win" class="pip-inline-input pip-active" onclick="selectGainField('win')" /><span id="gain-gammon-field" style="display:none;"> &middot; G<input type="text" readonly id="gain-input-gammon" class="pip-inline-input" onclick="selectGainField('gammon')" /></span><span id="gain-backgammon-field" style="display:none;"> &middot; BG<input type="text" readonly id="gain-input-backgammon" class="pip-inline-input" onclick="selectGainField('backgammon')" /></span></span>
+			<span id="pip-rest-label" style="display:none;">Press 'Play' to begin</span>
         </section>
         
         <section id="virtual-keyboard">
@@ -286,8 +290,9 @@
 						<sup class="itischecker" id="blunder-count-cp"></sup>
 						<sup class="itiscube" id="blunder-count-cube"></sup>
 					</button>
-					<button id="day" onclick="showTab('daily')">Evaluation</button>
+					<button class="hide-in-mix-or-pip" onclick="showTab('mypos')">My Positions</button>
 					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;" aria-label="Show more tabs">+</button>
+					<button class="more-btn" id="day" onclick="showTab('daily')">Evaluation</button>
                     <button class="more-btn hide-in-mix-or-pip" onclick="showTab('ko')">Custom Position</button>
                     <button class="more-btn itispip-hide" onclick="showTab('def')">Reference</button>
                     <button class="more-btn" onclick="showTab('set')">Settings</button>
@@ -304,6 +309,7 @@
 								<button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
 								<div style="width:100%; clear:both; height:10px;"></div>								
 								<h4 style="margin-top:20px;margin-bottom:10px;">Position filtering</h4>
+								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="beg">Beginner</button>
 								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Classic</button>
 								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Master</button> 								
 								<div style="width:100%; clear:both; height:10px;"></div>							
@@ -311,6 +317,11 @@
 								<button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Show</button>
 								<button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Hide</button>								
 								<div style="width:100%; clear:both; height:10px;"></div>			
+								<h4 style="margin-top:20px;margin-bottom:10px;">Blunder recording threshold</h4>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t03">-0.03</button>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t055">-0.055</button>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t08" disabled>-0.08</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
 						</div>
 						<br/>                    
 						<h3>Checkers <span>+</span></h3>
@@ -371,9 +382,20 @@
 								<button onclick="chooseColor()" data-color-button data-color="black" disabled>Black</button>
 								<button onclick="chooseColor()" data-color-button data-color="white">White</button>								
 								<div style="width:100%; clear:both; height:10px;"></div>								
-								<h4 style="margin-top:20px;margin-bottom:10px;">Checker movement</h4>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Checker orientation</h4>
 								<button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Clockwise</button>
 								<button onclick="orientation('')" data-clock-button data-clock="counter">Counter-clockwise</button>								
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Alternate orientation (game only)</h4>
+								<button onclick="AlternateOrientation(event)" data-alternate-button data-alternate="on">Yes</button>
+								<button onclick="AlternateOrientation(event)" data-alternate-button data-alternate="off" disabled>No</button>				
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Board style</h4>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="classic" disabled>&nbsp;#0&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="triangle">&nbsp;#1&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="curved">&nbsp;#2&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="prism">&nbsp;#3&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="lattice">&nbsp;#4&nbsp;</button>
 								<div style="width:100%; clear:both; height:10px;"></div>
 						</div>
 						<br/>                    
@@ -1110,9 +1132,9 @@
 							
                 <div id="ko-tab" class="tab-content" style="display: none;">
                     <br/>    
-                    <p>Specify a GNUbg ID:</p> 
+                    <p>Specify a GNUbg ID, a XGID:</p> 
                     <p class="ko-paste-row">
-                        <input type="text" id="paste-positionid" inputmode="none" autocomplete="off" maxlength="50" placeholder="GNUbg ID">
+                        <input type="text" id="paste-positionid" inputmode="none" autocomplete="off" maxlength="60" placeholder="here">
                         <button onclick="pastePositionId()">Paste</button>
                         <button id="checkPositionIdBtn" onclick="checkPositionId()">Submit</button>
                     </p>
@@ -1188,6 +1210,7 @@
 					<br/>
 					<p style="display:flex;justify-content: flex-end;">
 					<button id="clearko" onclick="resetboard()">Clear board</button>
+					<button id="invertko" class="clear" onclick="invertBoard()">Invert Board</button>
 					<button id="submitko">Play This Position</button>
 					</p>  
 					<div class="mbt-tip-box">
@@ -1210,6 +1233,13 @@
                     <section id="blundersCube" class="itiscube"></section>
                     <br/>
                 </div>  
+     
+				<div id="mypos-tab" class="tab-content" style="display: none;">
+                    <br/>
+                    <section id="myposCP" class="itischecker"></section>
+                    <section id="myposCube" class="itiscube"></section>
+                    <br/>
+                </div>
                 
                 <div id="daily-tab" class="tab-content" style="display: none;">
 					<div id="daily-checkin-content">
@@ -1234,14 +1264,14 @@
 						<br/>
 							&#9679; <b>Checkers and/or Cube</b>: Freely switch between targeted training, checker play or cube decisions, and the complete mode: 80% checkers / 20% cube. Note that the complete mode retains your Checker and Cube preferences.<br/>
 						<br/>
-							&#9679; <b>Pip and/or Position Evaluation</b>: train your pip counting and win/gammon/backgammon probability judgment separately from move and cube decisions.<br/>
+							&#9679; <b>Pip and/or Position Evaluation</b>: Train your pip counting and win/gammon/backgammon probability judgment separately from move and cube decisions.<br/>
 						<br/>
-							&#9679; <b>Position filtering</b>: 'Classic' mode allows you to train on all difficulty levels. By choosing 'Master' mode, the application isolates only the most complex situations. Here is the precision data (calculated over a sample of 1,000 positions):<br/>
+							&#9679; <b>Position filtering</b>: 'Classic' mode allows you to train on all difficulty levels. By choosing 'Beginner' mode, only positions where the gap between the best move and the second-best move is at least 0.04 will be offered for checkers (0.08 between the right and wrong decision for the cube). By choosing 'Master' mode, the application isolates only the most complex situations. Here is the precision data (calculated over a sample of 1,000 positions):<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Checkers: Maximum equity loss of -0.060 between the second-best move and the best one (average: ~ -0.021 | median: ~ -0.017).<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Cube: Maximum equity loss of -0.080 (average: ~ -0.036 | median: ~ -0.033).<br/>
-							Please note that generating complex positions requires a longer calculation time (depending on your device's performance).<br/>
+							Please note that position filtering requires a longer calculation time (depending on your device's performance).<br/>
 						<br/>
-							&#9679; <b>Fast analysis</b>: accelerates gameplay by lowering analysis depth from 3-ply (GNUbg's 'Grandmaster' level) to 2-ply ('World class' level) and speeding up checker animation. Cube decisions remain unchanged (2-ply).<br/>
+							&#9679; <b>Fast analysis</b>: Accelerates gameplay by lowering analysis depth from 3-ply (GNUbg's 'Grandmaster' level) to 2-ply ('World class' level) and speeding up checker animation. Cube decisions remain unchanged (2-ply).<br/>
 						<br/>
 							&#9679; <b>Mode</b>: Choose 'Mix', 'Opening', 'Middle', or 'End' to get simulations of the beginning, middle, or end of the game for checker play. Choose 'Mix', 'Money Game', 'Match to 5', or 'Match to 11' to get varied match and score configurations for cube play.<br/>
 						<br/>
@@ -1263,15 +1293,17 @@
 						<br/>
 							&#9679; <b>Statistics</b>: Find your performance level for each type of game as well as your Error Rate for all games played. Please note that only your first answer is recorded in the statistics (shares, custom positions, and replayed blunders are not counted).<br/>
 						<br/>
-							&#9679; <b>Blunders</b>: wait ten days to replay your biggest mistakes. MBT saves up to 100 blunders; make a better decision to make them disappear.<br/>
+							&#9679; <b>Blunders</b>: Wait ten days to replay your biggest mistakes. MBT saves up to 100 blunders; make a better decision to make them disappear. Choose the blunder recording threshold in Settings to determine when a decision should join the blunders.<br/>
+						<br/>
+							&#9679; <b>My Positions</b>: Find the positions you chose to flag (from the 'Hints' screen) to rework them later. Sort them into 8 categories. Limited to 501 positions per game mode.<br/>
 						<br/>
 							&#9679; <b>Evaluation</b>: Whenever you like, run an evaluation based on 20 simulations (16 checker moves and 4 cube decisions). Limited to one evaluation per 24 hours. Track your actual progress using the trend graph and the history of your last 40 tests.<br/>
 						<br/>
-							&#9679; <b>Custom Position</b>: manually enter a backgammon position, for example from a real game. This is an easy way to review your decisions after a game, understand what you could have played differently, and practice situations that cause you problems.<br/>
+							&#9679; <b>Custom Position</b>: Paste a GNUbg ID or an XGID, or manually enter a backgammon position, for example from a real game. This is an easy way to review your decisions after a game, understand what you could have played differently, and practice situations that cause you problems.<br/>
 						<br/>
 							&#9679; <b>Reference</b>: Some statistics and key concepts about dice, moves, the cube, etc. <br/>
 						<br/>
-							&#9679; <b>Settings</b>: choose your checker color, board orientation, show/hide virtual keyboard, probability detail level in hints, light or dark theme (compatible with all screens, including E-Ink), preferred language, export/import your profile and statistics, etc.
+							&#9679; <b>Settings</b>: Choose your checker color, board orientation, show/hide virtual keyboard, probability detail level in hints, light or dark theme (compatible with all screens, including E-Ink), preferred language, export/import your profile and statistics, etc.
 					</p>
                     <br/>
                     <h3>Technical data - General <span>+</span></h3>
@@ -1342,16 +1374,10 @@
                     <br/>
                     <h3>Latest update <span>+</span></h3>
                     <p><br/>
-                    - New training mode: pip count, relative pip, and position evaluation (win%, g%, and bg%).<br/>
-                    - Cube > Hints: comparison of match vs. money game equities.<br/>
-                    - Checkers > Hints: visualization of checker movement for each move.<br/>
-                    - Blunders: position preview by clicking on the dates.<br/>
-                    - Custom Position: ability to paste a complete GNUbg ID.<br/>
-                    - Settings > Checkers: move checkers with 1 click or 2 clicks.<br/>
-                    - Settings > Checkers: Fast analysis to speed up play by reducing analysis depth from 3-ply to 2-ply and speeding up checker animation. Cube decisions remain unchanged (2-ply).<br/>
-                    - Improved classification algorithm and, more broadly, communication with GNU Backgammon.<br/>
-                    - Strengthened data persistence to reduce unwanted resets. For optimal safety, remember to regularly export your data from the Settings menu.<br/>
-                    - Reorganization of the app's different sections and menu areas.</p>
+                    - New 'My Positions' section: sort and rework the positions of your choice.<br/>
+                    - Added a 'Beginner' mode: play the positions where mistakes matter most.<br/>
+                    - Custom Position: import an XGID in addition to the GNUbg ID.<br/>
+                    - Settings: configurable blunder recording threshold, alternate orientation mode (clockwise/counter-clockwise), and 4 new board styles.</p>
                     <br/>
                     <h3>Credits <span>+</span></h3>
                     <p><br/>- <a href="https://www.gnu.org/software/gnubg/" title="Visit the GNU Backgammon project" target="_blank"><u>GNU Backgammon</u></a> 1.05.000  May 31 2021<br/>
@@ -1367,7 +1393,7 @@
                     <br/>
                     <p><i>MBT is offered without any warranty. Despite all the care taken during development and testing, you may encounter problems. If so, please be kind and feel free to report them to me :)</i></p>
                     <br/>
-                    <p style="text-align:right"><i>Version 2.0.0</i></p>
+                    <p style="text-align:right"><i>Version 2.0.3</i></p>
                     <br/>
                 </div>
 				
@@ -1396,7 +1422,12 @@
 		<div id="mbt-modal-alert" class="modal">
 			<div class="modal-content">
 				<p id="mbt-alert-message"></p>
-				<canvas id="mbt-alert-preview" style="display:none;"></canvas>
+				<div id="mbt-alert-preview-wrap" style="position:relative;">
+					<canvas id="mbt-alert-preview" style="display:none;"></canvas>
+					<div id="mbt-alert-point-label"></div>
+					<button id="mbt-alert-nav-prev" class="nav-chevron nav-chevron-left" onclick="navigateMyPosPreview(-1)" style="display:none; left:-10px; top:calc(50% - 7px); transform:translateY(-50%); color:var(--color-light);">‹</button>
+					<button id="mbt-alert-nav-next" class="nav-chevron nav-chevron-right" onclick="navigateMyPosPreview(1)" style="display:none; right:-10px; top:calc(50% - 7px); transform:translateY(-50%); color:var(--color-light);">›</button>
+        </div>
 				<div id="mbt-alert-actions"></div>
 			</div>
 		</div>
@@ -1430,7 +1461,7 @@
 
     <div class="relicat"><div id="info"></div><div id="instructions"></div><div id="roll"></div><div id="double"></div><div id="accept"></div><div id="reject"></div><div id="beaver"></div><div id="resign"></div><div id="newSession"></div><div id="newMatch"></div><div id="download"></div><div id="upload"></div></div>
     
-    <script src="graphics.js?200"></script>
+    <script src="graphics.js?203"></script>
     <script type="text/javascript">
 		// mode de jeu
 		const TypeMix = "Mix";
@@ -1442,6 +1473,7 @@
 		const AlertInvalid = "Invalid move format. Please use 'X/Y' format (up to 4 moves) where X and Y are BAR, OFF, or a number between 1 and 24.";
 		const AlertIllegal = "It's an illegal move, please correct!";
 		const TextCongrat = "Congrats! You found the best move!";
+		const TextCongratTie = "Congrats! You found one of the best moves!";
 		const TextFirst = "st";
 		const TextSecond = "nd";
 		const TextThird = "rd";
@@ -1464,6 +1496,7 @@
 		const TextAnalyse = "Please wait, analysis in progress<span class=\"dot\">.</span><span class=\"dot\">.</span><span class=\"dot\">.</span>";
 		const AlertSlow = "Your device seems slow for this calculation. You can enable Speed mode in Settings > Checkers > Fast analysis for faster analysis (expert-level, 2-ply).";
         const AlertSpeed = "Accelerates gameplay by lowering analysis depth from 3-ply (GNUbg's 'Grandmaster' level) to 2-ply ('World class' level) and speeding up checker animation. Continue?";
+        const AlertBoardSoon = "This board style will be available soon.";
 		const TextTurn = "It's your turn, find the best move!";
 		const TextTurnCube = "It's your turn, make the best decision!";
 		const TextTurnCubeCorrect = "Congrats ! You took the best decision!";
@@ -1665,7 +1698,8 @@
 		const AlertMonthlyPWA    = "Install the app on your home screen to never lose your progress, even after a long absence.\nYou can also export your data at any time from the Settings menu.";
 		const AlertMonthlyExport = "Remember to back up your progress! Export your data from the Settings menu. It only takes a second and you can restore it on any device.";
 		// AlerteMaster
-		const AlertMaster = "Generating complex positions requires a longer calculation time (depending on your device's performance)."
+		const AlertMaster = "Filtering positions requires a longer calculation time (depending on your device's performance)."
+		const AlertBeginner = "Filtering positions requires a longer calculation time (depending on your device's performance)."
 		// Report		
 		const TextReport = "Report";
 		const ReportAlertInfo = "Does the classification of this position seem incorrect to you? Report it anonymously!";
@@ -1710,8 +1744,8 @@
 		const TextStatsDoubleNoDouble = "Double/No Double: ";
 		const TextStatsTakePass = "Take/Pass: ";
 		const TextStatsBlunders = "Blunders: ";
-		const LabelPip = "pip";
-		const LabelRelativePip = "Relative pip";
+		const LabelPip = "Pip";
+		const LabelRelativePip = "Relative Pip";
 		const LabelGain = "Position Evaluation";
 		// Capture
 		const TextCaptureTitleMoves = "Optimal Moves";
@@ -1733,6 +1767,27 @@
 		const TextTradLgES = "MBT está disponible en español. Haga clic en 'Change' para cambiar o en 'Cancel' para continuar en inglés.";
 		const TextTradLgDE = "MBT ist auf Deutsch verfügbar. Klicken Sie auf 'Change', um zu wechseln, oder auf 'Cancel', um bei Englisch zu bleiben.";
 		const TextTradLgTR = "MBT Türkçe olarak mevcuttur. Değiştirmek için 'Change'e, İngilizce'de kalmak için 'Cancel'e tıklayın.";
+		// My Positions
+		const TextMark = "Mark";
+		const TextMarked = "Marked";
+		const TextMyPosTag = "Tag";
+		const TextMyPosUnclassified = "Unclassified";
+		const TextMyPosTag1 = "Master move";
+		const TextMyPosTag2 = "Blooper";
+		const TextMyPosTag3 = "To work on";
+		const TextMyPosTag4 = "To remember";
+		const TextMyPosTag5 = "Counter-intuitive";
+		const TextMyPosTag6 = "Trap";
+		const TextMyPosTag7 = "Exceptions";
+		const TextMyPosTag8 = "Needs explanation";
+		const TextMyPosDelete = "Delete";
+		const TextMyPosEmpty = "No position here yet";
+		const TextMyPosMatch = "Match";
+		const AlertMyPosDelete = "Delete this position?";
+		const AlertMyPosFull = "The section is full, delete some positions to save new ones.";
+		const TextMyPosNoteEmpty = "No note";
+		const TextMyPosNoteEdit = "Add note";
+		const TextMyPosNoteLabel = "Note: ";
 		// What's new
 		const TextModalSub = "Pure training, no distractions."
 		const TextModalSubEN = "Discover the new version :)";
@@ -1740,15 +1795,15 @@
 		const TextModalSubDE = "Entdecken Sie die neue Version :)";
 		const TextModalSubES = "Descubra la nueva versión :)";
 		const TextModalSubTR = "Yeni sürümü keşfedin :)";
-		const VersWhatNew = 3;
-		const TextWhatNew = "<br/>- New Pip/Relative Pip and Position Evaluation training mode<br/>- Comparison of cube match vs. money game equity<br/>- Custom Position: paste a complete GNUbg ID<br/>- Various settings, including moving checkers with 1 click or Fast analysis<br/>- Improved classification algorithm<br/>";
+		const VersWhatNew = 5;
+		const TextWhatNew = "<br/>- New 'My Positions' section to sort and rework the positions of your choice<br/>- Added a 'Beginner' mode to play positions where mistakes matter most<br/>- Custom Position: import an XGID in addition to the GNUbg ID<br/>- Settings: configurable blunder recording threshold, alternate orientation mode to train clockwise and counter-clockwise, and 4 new board styles<br/>";
 		const BtnWhatNew = "Play";
 		// Avis
 		const AlertReviewPrompt = "Do you like MBT?\nA quick review on the Play Store would mean a lot to us :)";
-      const TextClose = "Close";
+		const TextClose = "Close";
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?200f"></script>
+    <script src="mbt.js?203"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>

@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minimalist Backgammon Trainer | Backgammon Training</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?200">
+    <link rel="stylesheet" href="style.css?203">
     <link rel="icon" href="favicon.png?92" />
     <link rel="canonical" href="https://backgammon-trainer.ovh/de.html" /> 
     <link rel="alternate" hreflang="tr" href="https://backgammon-trainer.ovh/tr.html" />
@@ -171,20 +171,24 @@
 			<span id="pipModeLabel"></span>
         </section>
 
-        <section id="result_text">
-            <span id="move_hints"></span>
-            <span id="run_anwser">Klicken Sie auf „Spielen“, um zu beginnen</span>        
-        </section>
-        
-        <section id="result_textcube">     
-            <span id="cube_anwser">Klicken Sie auf „Spielen“, um zu beginnen</span>  
-        </section>
+		<section id="result_text">
+			<span id="move_hints"></span>
+			<span id="run_anwser">Klicken Sie auf „Spielen“, um zu beginnen</span>
+			<button id="nav-prev-cp" class="nav-chevron nav-chevron-left" onclick="navigatePosition(-1)" style="display:none">‹</button>
+			<button id="nav-next-cp" class="nav-chevron nav-chevron-right" onclick="navigatePosition(1)" style="display:none">›</button>
+		</section>
+
+		<section id="result_textcube"> 
+			<span id="cube_anwser">Klicken Sie auf „Spielen“, um zu beginnen</span>
+			<button id="nav-prev-cube" class="nav-chevron nav-chevron-left" onclick="navigatePosition(-1)" style="display:none">‹</button>
+			<button id="nav-next-cube" class="nav-chevron nav-chevron-right" onclick="navigatePosition(1)" style="display:none">›</button>
+		</section>
 
         <section id="result_pip">
-            <span id="pip-guess-inline-row" style="display:none;">GNUbg <input type="text" readonly id="pip-input-gnubg" class="pip-inline-input pip-active" onclick="selectPipField('gnubg')" /> - Ich <input type="text" readonly id="pip-input-me" class="pip-inline-input" onclick="selectPipField('me')" /></span>
-            <span id="pip-guess-inline-row-relative" style="display:none;">Ich - GNUbg = <input type="text" readonly id="pip-input-relative" class="pip-inline-input" /></span>
-            <span id="gain-guess-label" style="display:none;">Win<input type="text" readonly id="gain-input-win" class="pip-inline-input pip-active" onclick="selectGainField('win')" /><span id="gain-gammon-field" style="display:none;"> &middot; G<input type="text" readonly id="gain-input-gammon" class="pip-inline-input" onclick="selectGainField('gammon')" /></span><span id="gain-backgammon-field" style="display:none;"> &middot; BG<input type="text" readonly id="gain-input-backgammon" class="pip-inline-input" onclick="selectGainField('backgammon')" /></span></span>
-            <span id="pip-rest-label" style="display:none;">Klicken Sie auf „Spielen“, um zu beginnen</span>
+			<span id="pip-guess-inline-row" style="display:none;"><span id="pip-guess-gnubg-label">GNUbg</span> <input type="text" readonly id="pip-input-gnubg" class="pip-inline-input pip-active" onclick="selectPipField('gnubg')" /> - <span id="pip-guess-me-label">Ich</span> <input type="text" readonly id="pip-input-me" class="pip-inline-input" onclick="selectPipField('me')" /></span>
+			<span id="pip-guess-inline-row-relative" style="display:none;"><span id="pip-guess-me-label-relative">Ich</span> - <span id="pip-guess-gnubg-label-relative">GNUbg</span> = <input type="text" readonly id="pip-input-relative" class="pip-inline-input" /></span>
+			<span id="gain-guess-label" style="display:none;">Win<input type="text" readonly id="gain-input-win" class="pip-inline-input pip-active" onclick="selectGainField('win')" /><span id="gain-gammon-field" style="display:none;"> &middot; G<input type="text" readonly id="gain-input-gammon" class="pip-inline-input" onclick="selectGainField('gammon')" /></span><span id="gain-backgammon-field" style="display:none;"> &middot; BG<input type="text" readonly id="gain-input-backgammon" class="pip-inline-input" onclick="selectGainField('backgammon')" /></span></span>
+			<span id="pip-rest-label" style="display:none;">Klicken Sie auf „Spielen“, um zu beginnen</span>
         </section>
         
         <section id="virtual-keyboard">
@@ -286,8 +290,9 @@
 						<sup class="itischecker" id="blunder-count-cp"></sup>
 						<sup class="itiscube" id="blunder-count-cube"></sup>
 					</button>
-					<button id="day" onclick="showTab('daily')">Bewertung</button>
+					<button class="hide-in-mix-or-pip" onclick="showTab('mypos')">Meine Stellungen</button>
 					<button onclick="toggleMore()" style="font-size:20px; font-weight:700; line-height:1;" aria-label="Weitere Registerkarten anzeigen">+</button>
+					<button class="more-btn" id="day" onclick="showTab('daily')">Bewertung</button>
                     <button class="more-btn hide-in-mix-or-pip" onclick="showTab('ko')">Persönliche Position</button>
                     <button class="more-btn itispip-hide" onclick="showTab('def')">Referenz</button>
                     <button class="more-btn" onclick="showTab('set')">Einstellungen</button>
@@ -304,6 +309,7 @@
 								<button  onclick="backnack(event)" data-backnack-button data-backnack="nack">Nackgammon</button>
 								<div style="width:100%; clear:both; height:10px;"></div>
 								<h4 style="margin-top:20px;margin-bottom:10px;">Positionsfilterung</h4>
+								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="beg">Anfänger</button>
 								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="deb" disabled>Klassisch</button>
 								<button onclick="PlayerLevel(event)" data-playerlevel-button data-playerlevel="exp">Meister</button> 
 								<div style="width:100%; clear:both; height:10px;"></div>		
@@ -311,6 +317,11 @@
 								<button onclick="showclassornot()" data-showclass-button data-showclass="scshow" disabled>Anzeigen</button>
 								<button onclick="showclassornot()" data-showclass-button data-showclass="hchide">Ausblenden</button>
 								<div style="width:100%; clear:both; height:10px;"></div>		
+								<h4 style="margin-top:20px;margin-bottom:10px;">Blunder-Schwellenwert</h4>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t03">-0.03</button>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t055">-0.055</button>
+								<button onclick="setBlunderThreshold(event)" data-blunderthreshold-button data-blunderthreshold="t08" disabled>-0.08</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
 						</div>
 						<br/>                    
 						<h3>Steine <span>+</span></h3>
@@ -374,6 +385,17 @@
 								<h4 style="margin-top:20px;margin-bottom:10px;">Die Ausrichtung des Bretts</h4>
 								<button onclick="orientation('')" data-clock-button data-clock="clock" disabled>Im Uhrzeigersinn</button>
 								<button onclick="orientation('')" data-clock-button data-clock="counter">Gegen den Uhrzeigersinn</button>
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Ausrichtung wechseln (nur Spiel)</h4>
+								<button onclick="AlternateOrientation(event)" data-alternate-button data-alternate="on">Yes</button>
+								<button onclick="AlternateOrientation(event)" data-alternate-button data-alternate="off" disabled>No</button>				
+								<div style="width:100%; clear:both; height:10px;"></div>
+								<h4 style="margin-top:20px;margin-bottom:10px;">Brett-Stil</h4>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="classic" disabled>&nbsp;#0&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="triangle">&nbsp;#1&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="curved">&nbsp;#2&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="prism">&nbsp;#3&nbsp;</button>
+								<button onclick="chooseBoardStyle(event)" data-boardstyle-button data-boardstyle="lattice">&nbsp;#4&nbsp;</button>
 								<div style="width:100%; clear:both; height:10px;"></div>
 						</div>
 						<br/>                    
@@ -1110,9 +1132,9 @@
 					
                 <div id="ko-tab" class="tab-content" style="display: none;">
                     <br/>        
-                    <p>Eine GNUbg-ID angeben:</p> 
+                    <p>Eine GNUbg-ID, eine XGID angeben:</p> 
                     <p class="ko-paste-row">
-                        <input type="text" id="paste-positionid" inputmode="none" autocomplete="off" maxlength="50" placeholder="GNUbg ID">
+                        <input type="text" id="paste-positionid" inputmode="none" autocomplete="off" maxlength="60" placeholder="GNUbg ID">
                         <button onclick="pastePositionId()">Einfügen</button>
                         <button id="checkPositionIdBtn" onclick="checkPositionId()">Absenden</button>
                     </p>
@@ -1188,6 +1210,7 @@
                     <br/>
                     <p style="display:flex;justify-content: flex-end;">
 					<button id="clearko" onclick="resetboard()">Leeres Brett</button>
+					<button id="invertko" class="clear" onclick="invertBoard()">Brett umkehren</button>
 					<button id="submitko">Diese Position Spielen</button>
                     </p>  
 					<div class="mbt-tip-box">
@@ -1210,6 +1233,13 @@
                     <section id="blundersCube" class="itiscube"></section>
                     <br/>
                 </div>  
+     
+				<div id="mypos-tab" class="tab-content" style="display: none;">
+                    <br/>
+                    <section id="myposCP" class="itischecker"></section>
+                    <section id="myposCube" class="itiscube"></section>
+                    <br/>
+                </div>
                 
                 <div id="daily-tab" class="tab-content" style="display: none;">
 					<div id="daily-checkin-content">
@@ -1236,10 +1266,10 @@
 						<br/>
 							&#9679; <b>Pip und/oder Positionsbewertung</b>: Trainieren Sie das Zählen der Punkte und die Einschätzung der Gewinnwahrscheinlichkeit bei Gammon und Backgammon unabhängig von Zug- und Würfelentscheidungen.<br/>
 						<br/>
-							&#9679; <b>Positionsfilterung</b>: Der 'Klassisch'-Modus ermöglicht es Ihnen, auf allen Schwierigkeitsstufen zu trainieren. Wenn Sie den 'Meister'-Modus wählen, isoliert die Anwendung nur die komplexesten Situationen. Hier sind die Präzisionsdaten (berechnet auf der Grundlage einer Stichprobe von 1.000 Positionen):<br/>
+							&#9679; <b>Positionsfilterung</b>: Der 'Klassisch'-Modus ermöglicht es Ihnen, auf allen Schwierigkeitsstufen zu trainieren. Wenn Sie den 'Anfänger'-Modus wählen, werden bei den Steinen nur Positionen angeboten, bei denen der Abstand zwischen dem besten und dem zweitbesten Zug mindestens 0.04 beträgt (beim Würfel 0.08 zwischen der richtigen und der falschen Entscheidung). Wenn Sie den 'Meister'-Modus wählen, isoliert die Anwendung nur die komplexesten Situationen. Hier sind die Präzisionsdaten (berechnet auf der Grundlage einer Stichprobe von 1.000 Positionen):<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Steine: Maximaler Equity-Verlust von -0.060 zwischen dem zweitbesten und dem besten Zug (Durchschnitt: ~ -0.021 | Median: ~ -0.017).<br/>
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Doubling-Wüfel: Maximaler Equity-Verlust von -0.080 (Durchschnitt: ~ -0.036 | Median: ~ -0.033).<br/>
-							Bitte beachten Sie, dass das Generieren komplexer Positionen eine längere Rechenzeit erfordert (abhängig von der Leistung Ihres Geräts).<br/>
+							Bitte beachten Sie, dass die Positionsfilterung eine längere Rechenzeit erfordert (abhängig von der Leistung Ihres Geräts).<br/>
 						<br/>
 							&#9679; <b>Schnelle Analyse</b>: Beschleunigt das Spiel, indem die Analysetiefe von 3-ply (das „Grandmaster“-Niveau von GNUbg) auf 2-ply (das „World Class“-Niveau) verringert und die Animation der Spielsteine beschleunigt wird. Würfelentscheidungen bleiben unverändert (2-ply).<br/>
 						<br/>
@@ -1263,11 +1293,13 @@
 						<br/>
 							&#9679; <b>Statistiken</b>: Hier finden Sie Ihr Leistungsniveau für jede Spielart sowie Ihre Error Rate für alle gespielten Partien. Bitte beachten Sie, dass nur Ihre erste Antwort in die Statistik einfließt (Teilungen, benutzerdefinierte Positionen und wiedergespielte Blunders werden nicht gezählt).<br/>
 						<br/>
-							&#9679; <b>Blunders</b>: Warten Sie zehn Tage, um Ihre größten Fehler erneut zu spielen. MBT speichert bis zu 100 Blunders; treffen Sie eine bessere Entscheidung, um sie verschwinden zu lassen.<br/>
+							&#9679; <b>Blunders</b>: Warten Sie zehn Tage, um Ihre größten Fehler erneut zu spielen. MBT speichert bis zu 100 Blunders; treffen Sie eine bessere Entscheidung, um sie verschwinden zu lassen. Wählen Sie in den Einstellungen den Blunder-Schwellenwert, um festzulegen, wann eine Entscheidung zu den Blunders hinzugefügt werden soll.<br/>
+						<br/>
+							&#9679; <b>Meine Stellungen</b>: Finden Sie die Stellungen, die Sie markiert haben (über den Bildschirm 'Tipps'), um sie später erneut zu bearbeiten. Ordnen Sie sie in 8 Kategorien ein. Begrenzt auf 501 Stellungen pro Spielmodus.<br/>
 						<br/>
 							&#9679; <b>Bewertung</b>: Starten Sie jederzeit eine Bewertung über 20 Simulationen (16 Züge und 4 Würfelentscheidungen). Begrenzt auf eine Bewertung pro 24 Stunden. Verfolgen Sie so Ihre tatsächlichen Fortschritte anhand des Trenddiagramms und der Historie Ihrer letzten 40 Tests.<br/>
 						<br/>
-							&#9679; <b>Persönliche Position</b>: Geben Sie manuell eine Backgammon-Position ein, beispielsweise aus einer tatsächlichen Partie. Auf diese Weise können Sie Ihre Entscheidungen nach einer Partie einfach überprüfen, verstehen, was Sie anders hätten spielen können, und Situationen üben, die Ihnen Probleme bereiten.<br/>
+							&#9679; <b>Persönliche Position</b>: Fügen Sie eine GNUbg-ID oder eine XGID ein, oder geben Sie manuell eine Backgammon-Position ein, beispielsweise aus einer tatsächlichen Partie. Auf diese Weise können Sie Ihre Entscheidungen nach einer Partie einfach überprüfen, verstehen, was Sie anders hätten spielen können, und Situationen üben, die Ihnen Probleme bereiten.<br/>
 						<br/>
 							&#9679; <b>Referenz</b>: Einige Statistiken und grundlegende Begriffe zu Würfeln, Zügen, dem Würfel, …<br/>
 						<br/>
@@ -1342,16 +1374,10 @@
                     <br/>
                     <h3>Neuestes Update <span>+</span></h3>
                     <p><br/>
-                    - Neuer Trainingsmodus: Pip-Zählung, relativer Pip und Positionsbewertung (Win%, G% und BG%).<br/>
-                    - Würfel > Tipps: Vergleich der Equity zwischen Match und Money-Game.<br/>
-                    - Steine > Tipps: Visualisierung der Zugbewegungen für jeden Zug.<br/>
-                    - Blunders: Vorschau der Position durch Klicken auf die Daten.<br/>
-                    - Benutzerdefinierte Position: Möglichkeit, eine vollständige GNUbg-ID einzufügen.<br/>
-                    - Einstellungen > Steine: Spielsteine mit 1 Klick oder 2 Klicks bewegen.<br/>
-                    - Einstellungen > Steine: Schnelle Analyse, um das Spiel zu beschleunigen, indem die Analysetiefe von 3-ply auf 2-ply reduziert und die Steinanimation beschleunigt wird. Die Würfelentscheidungen bleiben unverändert (2-ply).<br/>
-                    - Verbesserter Klassifizierungsalgorithmus und allgemein verbesserte Kommunikation mit GNU Backgammon.<br/>
-                    - Verbesserte Persistenz der Spieldaten, um Datenverluste zu verringern. Für optimale Sicherheit sollten Sie Ihre Daten regelmäßig über das Einstellungsmenü exportieren.<br/>
-                    - Neuanordnung der verschiedenen Bereiche und Menüabschnitte.</p>
+                    - Neuer Bereich 'Meine Stellungen': Ordnen Sie Ihre ausgewählten Stellungen ein und bearbeiten Sie sie erneut.<br/>
+                    - Neuer 'Anfänger'-Modus: Spielen Sie Stellungen, bei denen Fehler am stärksten ins Gewicht fallen.<br/>
+                    - Persönliche Position: Import einer XGID zusätzlich zur GNUbg-ID.<br/>
+                    - Einstellungen: konfigurierbarer Blunder-Schwellenwert, Modus für wechselnde Ausrichtung (im/gegen den Uhrzeigersinn) und 4 neue Brett-Stile.</p>
                     <br/>
                     <h3>Credits <span>+</span></h3>
                     <p><br/>- <a href="https://www.gnu.org/software/gnubg/" title="The GNU Backgammon project" target="_blank"><u>GNU Backgammon</u></a> 1.05.000  31. mai 2021<br/>
@@ -1367,7 +1393,7 @@
                     <br/>
                     <p><i>MBT wird ohne jegliche Garantie angeboten. Trotz aller Sorgfalt bei Entwicklung und Tests kann es zu Problemen kommen. In diesem Fall bitte ich um Nachsicht und zögern Sie nicht, mir diese zu melden :)</i></p>
                     <br/>
-                    <p style="text-align:right"><i>Version 2.0.0</i></p>
+                    <p style="text-align:right"><i>Version 2.0.3</i></p>
                     <br/>
                 </div>
 				
@@ -1396,7 +1422,12 @@
 		<div id="mbt-modal-alert" class="modal">
 			<div class="modal-content">
 				<p id="mbt-alert-message"></p>
-				<canvas id="mbt-alert-preview" style="display:none;"></canvas>
+				<div id="mbt-alert-preview-wrap" style="position:relative;">
+					<canvas id="mbt-alert-preview" style="display:none;"></canvas>
+					<div id="mbt-alert-point-label"></div>
+          <button id="mbt-alert-nav-prev" class="nav-chevron nav-chevron-left" onclick="navigateMyPosPreview(-1)" style="display:none; left:-10px; top:calc(50% - 7px); transform:translateY(-50%); color:var(--color-light);">‹</button>
+          <button id="mbt-alert-nav-next" class="nav-chevron nav-chevron-right" onclick="navigateMyPosPreview(1)" style="display:none; right:-10px; top:calc(50% - 7px); transform:translateY(-50%); color:var(--color-light);">›</button>
+				</div>
 				<div id="mbt-alert-actions"></div>
 			</div>
 		</div>
@@ -1430,7 +1461,7 @@
 
     <div class="relicat"><div id="info"></div><div id="instructions"></div><div id="roll"></div><div id="double"></div><div id="accept"></div><div id="reject"></div><div id="beaver"></div><div id="resign"></div><div id="newSession"></div><div id="newMatch"></div><div id="download"></div><div id="upload"></div></div>
     
-    <script src="graphics.js?200"></script>
+    <script src="graphics.js?203"></script>
     <script type="text/javascript">
 		// mode de jeu
         const TypeMix = "Mix";
@@ -1442,6 +1473,7 @@
         const AlertInvalid = "Ungültiges Zugformat. Bitte verwenden Sie das Format 'X/Y' (bis zu 4 Züge), wobei X und Y für BAR, OFF oder eine Zahl zwischen 1 und 24 stehen.";
         const AlertIllegal = "Das ist ein unzulässiger Zug, bitte korrigieren Sie ihn!";
         const TextCongrat = "Gut gemacht! Das war der beste Zug!";
+        const TextCongratTie = "Sie haben einen der besten Züge gefunden!";
         const TextFirst = ".";
 		const TextSecond = ".";
         const TextThird = ".";
@@ -1464,6 +1496,7 @@
         const TextAnalyse =  "Bitte warten, Analyse läuft<span class=\"dot\">.</span><span class=\"dot\">.</span><span class=\"dot\">.</span>";
         const AlertSlow = "Ihr Gerät scheint für diese Berechnung zu langsam zu sein. Sie können den Schnellmodus unter „Einstellungen“ > „Steine“ > „Schnelle Analyse“ aktivieren, um die Analyse zu beschleunigen (Expertenstufe, 2-ply).";
         const AlertSpeed = "Beschleunigt das Spiel, indem die Analysetiefe von 3-ply (das „Grandmaster“-Niveau von GNUbg) auf 2-ply (das „World Class“-Niveau) verringert und die Animation der Spielsteine beschleunigt wird. Fortfahren?";
+        const AlertBoardSoon = "Dieser Brett-Stil wird bald verfügbar sein.";
         const TextTurn = "Sie sind am Zug, finden Sie den besten Zug!";
 		const TextTurnCube = "Sie sind am Zug, treffen Sie die beste Entscheidung!";
 		const TextTurnCubeCorrect = "Glückwunsch! Sie haben die beste Entscheidung getroffen!";
@@ -1665,7 +1698,8 @@
 		const AlertMonthlyPWA    = "Installieren Sie die App auf Ihrem Startbildschirm, damit Sie Ihren Fortschritt nie verlieren – auch nach einer langen Pause.\nSie können Ihre Daten jederzeit über das Einstellungsmenü exportieren.";
 		const AlertMonthlyExport = "Denken Sie daran, Ihren Fortschritt zu sichern! Exportieren Sie Ihre Daten über das Einstellungsmenü. Es dauert nur einen Moment und Sie können sie auf jedem Gerät wiederherstellen.";
 		// AlerteMaster
-		const AlertMaster = "Das Generieren komplexer Positionen erfordert eine längere Rechenzeit (abhängig von der Leistung Ihres Geräts)."
+		const AlertMaster = "Das Filtern von Stellungen erfordert eine längere Rechenzeit (abhängig von der Leistung Ihres Geräts).";
+		const AlertBeginner = "Das Filtern von Stellungen erfordert eine längere Rechenzeit (abhängig von der Leistung Ihres Geräts).";
 		// Report		
 		const TextReport = "Melden";
 		const ReportAlertInfo = "Scheint Ihnen die Klassifizierung dieser Position fehlerhaft zu sein? Melden Sie sie anonym!";
@@ -1710,7 +1744,7 @@
 		const TextStatsDoubleNoDouble = "Double/No Double: ";
 		const TextStatsTakePass = "Take/Pass: ";
 		const TextStatsBlunders = "Blunders: ";
-		const LabelPip = "pip";
+		const LabelPip = "Pip";
 		const LabelRelativePip = "Relativer Pip";
 		const LabelGain = "Stellungsbewertung";
 		// Capture
@@ -1733,6 +1767,27 @@
 		const TextTradLgES = "MBT está disponible en español. Haga clic en 'Change' para cambiar o en 'Cancel' para continuar en inglés.";
 		const TextTradLgDE = "MBT ist auf Deutsch verfügbar. Klicken Sie auf 'Change', um zu wechseln, oder auf 'Cancel', um bei Englisch zu bleiben.";
 		const TextTradLgTR = "MBT Türkçe olarak mevcuttur. Değiştirmek için 'Change'e, İngilizce'de kalmak için 'Cancel'e tıklayın.";
+		// My Positions
+		const TextMark = "Markieren";
+		const TextMarked = "Markiert";
+		const TextMyPosTag = "Tag";
+		const TextMyPosUnclassified = "Nicht klassifiziert";
+		const TextMyPosTag1 = "Meisterzug";
+		const TextMyPosTag2 = "Patzer";
+		const TextMyPosTag3 = "Zu bearbeiten";
+		const TextMyPosTag4 = "Zu merken";
+		const TextMyPosTag5 = "Kontraintuitiv";
+		const TextMyPosTag6 = "Falle";
+		const TextMyPosTag7 = "Ausnahmen";
+		const TextMyPosTag8 = "Erklärung nötig";
+		const TextMyPosDelete = "Löschen";
+		const TextMyPosEmpty = "Hier ist noch keine Position vorhanden";
+		const TextMyPosMatch = "Match";
+		const AlertMyPosDelete = "Diese Position löschen?";
+		const AlertMyPosFull = "Der Bereich ist voll. Löschen Sie einige Positionen, um neue zu speichern.";
+		const TextMyPosNoteEmpty = "Keine Notiz";
+    const TextMyPosNoteEdit = "Notiz hinzufügen";
+    const TextMyPosNoteLabel = "Notiz: ";
 		// What's new
 		const TextModalSub = "Pure training, no distractions."
 		const TextModalSubEN = "Discover the new version :)";
@@ -1740,15 +1795,15 @@
 		const TextModalSubDE = "Entdecken Sie die neue Version :)";
 		const TextModalSubES = "Descubra la nueva versión :)";
 		const TextModalSubTR = "Yeni sürümü keşfedin :)";
-		const VersWhatNew = 3;
-		const TextWhatNew = "<br/>- Neuer Trainingsmodus für Pip und Positionsbewertung<br/>- Vergleich zwischen Cube-Match und Money-Game-Equity<br/>- Benutzerdefinierte Position: Fügen Sie eine vollständige GNUbg-ID ein<br/>- Verschiedene Einstellungen, darunter das Verschieben eines Spielsteins mit einem Klick oder die schnelle Analyse<br/>- Verbesserter Klassifizierungsalgorithmus<br/>";
+		const VersWhatNew = 5;
+		const TextWhatNew = "<br/>- Neuer Bereich 'Meine Stellungen' zum Einordnen und erneuten Bearbeiten Ihrer ausgewählten Stellungen<br/>- Neuer 'Anfänger'-Modus, um Stellungen zu spielen, bei denen Fehler am stärksten ins Gewicht fallen<br/>- Persönliche Position: Import einer XGID zusätzlich zur GNUbg-ID<br/>- Einstellungen: konfigurierbarer Blunder-Schwellenwert, Modus für wechselnde Ausrichtung zum Training im und gegen den Uhrzeigersinn, und 4 neue Brett-Stile<br/>";
 		const BtnWhatNew = "Spielen";
 		// Avis
 		const AlertReviewPrompt = "Gefällt Ihnen MBT?\nEine kurze Bewertung im Play Store würde uns sehr freuen :)";
-const TextClose = "Schließen";
+		const TextClose = "Schließen";
     </script>
 	<script src="html2canvas.min.js" defer></script>
-    <script src="mbt.js?200f"></script>
+    <script src="mbt.js?203"></script>
     <script src="gnubg.js?92"></script>
     
     <div id="capture-sandbox"></div>
