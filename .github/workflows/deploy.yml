@@ -1,0 +1,30 @@
+# Uploads the site to the Cloudflare Pages project "aibgtutor".
+# Pushes to main update https://aibgtutor.pages.dev; pushes to other branches make a preview deployment.
+# There is no build step: the repo's files are copied into _site/ (leaving out repo-only files) and uploaded.
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect site files
+        run: rsync -a --exclude .git --exclude .github --exclude _site --exclude README.md --exclude LICENSE ./ _site/
+      - name: Deploy
+        run: npx --yes wrangler@4 pages deploy _site --project-name aibgtutor --branch "${{ github.ref_name }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -52,3 +52,34 @@ Notes:
 Serve the files from the root directory of a web server.
 The .htaccess and assetlinks.json files are not included
 as they are specific to the hosting environment.
+
+### This fork: Cloudflare Pages
+This fork is the Cloudflare Pages project **`aibgtutor`**, served at <https://aibgtutor.pages.dev>.
+
+Deploys are automatic. On every push to GitHub (`s-avni/mbt`), the workflow
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) copies the site files into `_site/`
+(leaving out `.git`, `.github`, `README.md` and `LICENSE`) and uploads them with Cloudflare's `wrangler` CLI:
+
+- **Push to `main`:** updates the live site within a minute or two.
+- **Push to any other branch:** makes a preview deployment at `https://<branch>.aibgtutor.pages.dev`.
+
+See a deploy's progress, or re-run one, in the repo's **Actions** tab (**Run workflow** deploys without pushing).
+Remember to push to the `github` remote; `origin` is the upstream Codeberg repo.
+
+The workflow reads two repository secrets (**Settings → Secrets and variables → Actions**):
+
+| Secret                  | What it is                                                                 |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | A Cloudflare API token with **Account → Cloudflare Pages → Edit** permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare Account ID, shown on the Cloudflare dashboard's overview page |
+
+To deploy by hand from your machine (token saved in `~/.cloudflare-token`):
+
+```sh
+mkdir -p /tmp/mbt-site && rsync -a --delete --exclude .git --exclude .github --exclude README.md --exclude LICENSE ./ /tmp/mbt-site/
+CLOUDFLARE_API_TOKEN="$(cat ~/.cloudflare-token)" CLOUDFLARE_ACCOUNT_ID=<your-account-id> \
+npx wrangler pages deploy /tmp/mbt-site --project-name aibgtutor --branch main
+```
+
+Because the service worker caches files cache-first, returning visitors only get new versions after
+`CACHE_NAME` in `service-worker.js` is bumped.
