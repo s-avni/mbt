@@ -1385,7 +1385,7 @@ async function showhintslist() {
         contentElement.innerHTML = probaHtml + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button>";
     } else if (IsItCube === 0) {
         const moveHintsElement = document.getElementById("move_hints");
-        contentElement.innerHTML = moveHintsElement.innerHTML + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>" + myPosButtonHtml() + "<br/><button id=\"reportpos\" onclick=\"reportPos()\">" + TextReport + "</button>";
+        contentElement.innerHTML = "<div id=\"tutorPanel\"></div>" + moveHintsElement.innerHTML + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>" + myPosButtonHtml() + "<br/><button id=\"reportpos\" onclick=\"reportPos()\">" + TextReport + "</button>";
         if (typeof lastUserRank === 'number' && lastUserRank > 0) {
             contentElement.querySelectorAll('mark').forEach(u => {
                 const parent = u.parentNode;
@@ -1404,9 +1404,10 @@ async function showhintslist() {
                 }
             });
         }
+        renderTutor(null);
         await sequenceCommand(`set board ${window.positionID}`, SequenceTime);
         if (typeof lastUserRank === 'number' && lastUserRank > 0) {
-            showHintArrows(lastUserRank - 1);
+            showHintArrows(lastUserRank - 1, true);
         }
     } else {
         const showMoneyHint = window.cubeHintShowMoney && window.moneyCubeHints;
@@ -5709,7 +5710,8 @@ function parseMoveToArrowPairs(moveString) {
     return pairs;
 }
 
-function showHintArrows(index) {
+function showHintArrows(index, keepTutor) {
+    if (!keepTutor) renderTutor(index);
     if (!showHintArrowsSetting) return;
     const item = rawHintsForEquity && rawHintsForEquity[index];
     if (!item) return;
@@ -5718,6 +5720,37 @@ function showHintArrows(index) {
     const activeRow = document.querySelector('#hintsListContent .hint-move-row[data-hint-index="' + index + '"] b');
     if (activeRow) activeRow.classList.add('hint-active-number');
     drawBoardWithHighlight();
+}
+
+// **********
+// Tutor: explain why the best move is better
+// ******************
+// focusIndex: hint row to explain (0 = best). null = explain the user's own move.
+function renderTutor(focusIndex) {
+    const panel = document.getElementById('tutorPanel');
+    if (!panel || !window.BGTutor || !rawHintsForEquity || !rawHintsForEquity.length) return;
+    try {
+        const ex = BGTutor.explain({
+            positionId: window.positionID,
+            hints: rawHintsForEquity,
+            userMove: window.lastUserMove,
+            userRank: lastUserRank,
+            focusIndex: focusIndex
+        });
+        if (!ex) {
+            panel.innerHTML = '';
+            return;
+        }
+        const label = (i) => normalizedComparisonHints[i] || (rawHintsForEquity[i] && rawHintsForEquity[i].move) || '';
+        ex.bestMoveLabel = label(0);
+        if (ex.rank > 0) ex.otherLabel = label(ex.rank - 1);
+        const userFound = ex.mode === 'correct' && lastUserRank === 1;
+        panel.innerHTML = BGTutor.renderHtml(ex, { userMove: userFound }) +
+            '<p class="tutor-hint-tip">Tap any move below to see why it ranks where it does.</p>';
+    } catch (e) {
+        console.error('Tutor failed', e);
+        panel.innerHTML = '';
+    }
 }
 
 function parseBestMove(hintOutput) {
@@ -8109,6 +8142,7 @@ window.addEventListener("load", function() {
             userRank = -1;
         }
         lastUserRank = userRank;
+        window.lastUserMove = userCommand;
         let equityLossValue = null;
         if (userRank >= 1 && userRank <= rawHintsForEquity.length) {
             const matched = rawHintsForEquity[userRank - 1];
@@ -8240,10 +8274,11 @@ window.addEventListener("load", function() {
                 return ``;
             }
         };
+        const whyLink = (window.BGTutor && window.positionID) ? ' <a class="tutor-why" onclick="showhintslist()">Why?</a>' : '';
         if (userRank === 1) {
-            runAnswerElement.innerHTML = TextCongrat + buildClassSuffix();
+            runAnswerElement.innerHTML = TextCongrat + buildClassSuffix() + whyLink;
         } else if (userRank > 1 && userRank <= MAX_RANK && equityLossValue === 0) {
-            runAnswerElement.innerHTML = TextCongratTie + buildClassSuffix();
+            runAnswerElement.innerHTML = TextCongratTie + buildClassSuffix() + whyLink;
         } else if (userRank > 1 && userRank <= MAX_RANK) {
             if (userRank == 2) {
                 userRank = userRank + TextSecond;
@@ -8254,9 +8289,9 @@ window.addEventListener("load", function() {
             }
             runAnswerElement.innerHTML =
                 userRank + TextBestmove + equityLossValue.toFixed(3) + "). " + TextPerfectwas +
-                buildClassSuffix();
+                buildClassSuffix() + whyLink;
         } else {
-            runAnswerElement.innerHTML = TextNotranked + TextPerfectwas + buildClassSuffix();
+            runAnswerElement.innerHTML = TextNotranked + TextPerfectwas + buildClassSuffix() + whyLink;
         }
         // --- 6. mise à jour des stats ---
         const gameTypeToLog = window.currentGameType || getGameTypeSettings().type;
