@@ -350,6 +350,8 @@ function resizeAppContainer() {
     const viewportHeight = window.innerHeight;
     const container = document.getElementById('app-container');
     const htmlElement = document.documentElement;
+    // The explanation side panel lives outside the scaled container: zoom it too
+    htmlElement.style.setProperty('--user-zoom', userZoom);
     if (!container) {
         return;
     }
@@ -357,10 +359,12 @@ function resizeAppContainer() {
     const isLandscape = viewportWidth > viewportHeight;
     const heightWillOverflow = proportionalHeightRequired > viewportHeight;
     const shouldScale = heightWillOverflow || isLandscape;
-    htmlElement.style.overflow = 'hidden';
+    htmlElement.style.overflow = 'auto';
+    // With the explanation open on a wide screen, the board gets the left half only
+    const availableWidth = document.body.classList.contains('hints-side') ? viewportWidth / 2 : viewportWidth;
     const SAFETY_MARGIN = 4;
     const adjustedViewportHeight = viewportHeight - SAFETY_MARGIN;
-    const scaleFactorWidth = viewportWidth / DESIGN_WIDTH;
+    const scaleFactorWidth = availableWidth / DESIGN_WIDTH;
     const scaleFactorHeight = adjustedViewportHeight / DESIGN_HEIGHT;
     let finalScaleFactor = Math.min(scaleFactorWidth, scaleFactorHeight);
     if (finalScaleFactor > 1.0) {
@@ -370,26 +374,52 @@ function resizeAppContainer() {
     const scale = fitScale * userZoom;
     container.style.width = DESIGN_WIDTH + 'px';
     if (scale === 1 && !shouldScale) {
-        htmlElement.style.overflow = 'auto';
         container.style.transform = 'none';
         container.style.margin = 'auto';
         return;
     }
-    // When zoomed in past the window size, let the page scroll.
     const scaledWidth = DESIGN_WIDTH * scale;
-    const scaledHeight = container.offsetHeight * scale;
-    if (!shouldScale || (userZoom > 1 && (scaledWidth > viewportWidth || scaledHeight > viewportHeight))) {
-        htmlElement.style.overflow = 'auto';
-    }
     // Scale from the top-left corner and shift so the page stays centered,
     // but never past the left edge (overflow to the left can't be scrolled to).
     const layoutLeft = Math.max(0, (viewportWidth - DESIGN_WIDTH) / 2);
-    const visualLeft = Math.max(0, (viewportWidth - scaledWidth) / 2);
+    const visualLeft = Math.max(0, (availableWidth - scaledWidth) / 2);
     container.style.transformOrigin = 'top left';
     container.style.transform = `translateX(${visualLeft - layoutLeft}px) scale(${scale})`;
 }
 document.addEventListener('DOMContentLoaded', resizeAppContainer);
 window.addEventListener('resize', resizeAppContainer);
+
+// *************************************
+// Hints / explanation as a side panel
+// *************************************
+// On a wide screen the explanation opens in the right half of the window, next
+// to the board. It has to live outside #app-container for that, because the
+// container is scaled with a transform (which would trap a fixed-position panel).
+function isWideLayout() {
+    return window.innerWidth >= 1000 && window.innerWidth > window.innerHeight;
+}
+let hintsModalHome = null;
+function updateHintsLayout() {
+    const modal = document.getElementById('hintsListModal');
+    if (!modal) return;
+    if (!hintsModalHome) hintsModalHome = { parent: modal.parentNode, next: modal.nextSibling };
+    const side = modal.style.display === 'block' && isWideLayout();
+    if (side && modal.parentNode !== document.body) {
+        document.body.appendChild(modal);
+    } else if (!side && modal.parentNode === document.body) {
+        hintsModalHome.parent.insertBefore(modal, hintsModalHome.next);
+    }
+    if (document.body.classList.contains('hints-side') !== side) {
+        document.body.classList.toggle('hints-side', side);
+        resizeAppContainer();
+    }
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('hintsListModal');
+    if (!modal) return;
+    new MutationObserver(updateHintsLayout).observe(modal, { attributes: true, attributeFilter: ['style'] });
+    window.addEventListener('resize', updateHintsLayout);
+});
 
 // ****
 // Zoom
@@ -472,8 +502,7 @@ function repositionOpenModals() {
     if (hintsModal && hintsModal.style.display === 'block') {
         const content = document.getElementById('hintscontainer');
         content.style.marginTop = boardBottom + "px";
-        content.style.height = remainingHeight + "px";
-        document.getElementById('hintsListContent').style.height = (remainingHeight - document.querySelector("#hintscontainer h2").offsetHeight) + "px";
+        content.style.minHeight = remainingHeight + "px";
     }
     const gameListModal = document.getElementById('gameListModal');
     if (gameListModal && gameListModal.style.display === 'block') {
@@ -1387,15 +1416,11 @@ async function showhintslist() {
         keyboard = document.getElementById('virtual-keyboardcube');
     }
     const content = document.getElementById('hintscontainer');
-    const subcontent = document.getElementById('hintsListContent');
-    const h2Height = document.querySelector("#hintscontainer h2").offsetHeight;
     const boardBottom = board.offsetTop;
     const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
     content.style.marginTop = boardBottom + "px";
-    const remainingHeight = keyboardBottom - boardBottom;
-    content.style.height = remainingHeight + "px";
-    const subremainingHeight = remainingHeight - h2Height;
-    subcontent.style.height = subremainingHeight + "px";
+    content.style.minHeight = (keyboardBottom - boardBottom) + "px";
+    modal.scrollTop = 0;
     if (IsItPip === 1) {
         const item = rawHintsForEquity && rawHintsForEquity[0];
         let probaHtml = "";

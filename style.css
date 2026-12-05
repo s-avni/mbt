@@ -379,7 +379,7 @@ body.kbd-bigger .key-button .arrow-sym { transform: scale(1.5);  margin-top:-8px
 
 /* ---------- Tutor ---------- */
 .tutor-why { cursor: pointer; text-decoration: underline; font-weight: 600; margin-left: 4px; }
-#tutorPanel { text-align: left; white-space: normal; font-size: 15px; line-height: 1.4; margin: 6px 0 12px; }
+#tutorPanel { text-align: left; white-space: normal; font-size: 19px; line-height: 1.5; margin: 6px 0 16px; }
 #tutorPanel p { margin: 4px 0; }
 #tutorPanel ul { margin: 4px 0; padding-left: 18px; }
 #tutorPanel li { margin: 0 0 6px; }
@@ -389,8 +389,27 @@ body.kbd-bigger .key-button .arrow-sym { transform: scale(1.5);  margin-top:-8px
 .tutor-verdict.tutor-sev-error { border-left-color: #e0771d; }
 .tutor-verdict.tutor-sev-blunder, .tutor-verdict.tutor-sev-big, .tutor-verdict.tutor-sev-unranked { border-left-color: #cc3b3b; }
 .tutor-section { margin-top: 10px; }
-.tutor-h { font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: .06em; opacity: .7; }
+.tutor-h { font-weight: 700; text-transform: uppercase; font-size: 14px; letter-spacing: .06em; opacity: .7; }
 .tutor-sub { opacity: .8; font-style: italic; }
 .tutor-concept { background: var(--color-bg); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
 .tutor-concept summary { cursor: pointer; font-weight: 600; }
 .tutor-hint-tip { font-size: 12px; opacity: .6; text-align: center; border-bottom: 1px solid var(--color-medium); padding-bottom: 8px; }
+
+/* ---------- Explanation panel ---------- */
+/* Grows with its content so the whole page scrolls, instead of a small inner scroll box */
+#hintsListModal { overflow: visible; }
+#hintscontainer { overflow: visible; }
+#hintscontainer #hintsListContent { height: auto; overflow: visible; }
+/* Wide screens: open in the right half of the window, next to the board */
+body.hints-side #hintsListModal { position: fixed; top: 0; right: 0; left: auto; width: 50vw; height: 100vh; overflow-y: auto; background-color: var(--color-light); border-left: 1px solid var(--color-accent); z-index: 200; }
+body.hints-side #hintscontainer { margin: 0 auto !important; min-height: 0 !important; max-width: 760px; padding: 0 48px 40px; box-sizing: border-box; }
+/* Zoom (Cmd +/-) scales the text only, so it rewraps inside the panel instead of overflowing it */
+body.hints-side #hintscontainer { --z: var(--user-zoom, 1); font-size: calc(22px * var(--z)); max-width: min(100%, calc(760px * var(--z))); }
+body.hints-side #hintscontainer h2 { font-size: calc(31.5px * var(--z)); }
+body.hints-side #hintscontainer > span { font-size: calc(28px * var(--z)); }
+body.hints-side #hintscontainer #hintsListContent { width: 100%; margin: 0; padding: 10px 0; font-size: calc(22px * var(--z)); line-height: 1.6; overflow-wrap: anywhere; }
+body.hints-side #tutorPanel { font-size: calc(24px * var(--z)); line-height: 1.55; }
+body.hints-side #tutorPanel li { font-size: 1em; line-height: 1.55; margin-bottom: 10px; }
+body.hints-side .tutor-h { font-size: calc(16px * var(--z)); }
+body.hints-side .tutor-hint-tip { font-size: calc(17px * var(--z)); }
+body.hints-side #hintscontainer pre u { font-size: calc(16px * var(--z)); }
