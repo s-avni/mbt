@@ -1,4 +1,4 @@
-const CACHE_NAME = 'backgammon-trainer-version-2.0.3-tutor1';
+const CACHE_NAME = 'backgammon-trainer-version-2.0.3-tutor2';
 const urlsToCache = [
     './',
     './index.html',

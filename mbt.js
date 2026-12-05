@@ -1385,7 +1385,7 @@ async function showhintslist() {
         contentElement.innerHTML = probaHtml + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button>";
     } else if (IsItCube === 0) {
         const moveHintsElement = document.getElementById("move_hints");
-        contentElement.innerHTML = "<div id=\"tutorPanel\"></div>" + moveHintsElement.innerHTML + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>" + myPosButtonHtml() + "<br/><button id=\"reportpos\" onclick=\"reportPos()\">" + TextReport + "</button>";
+        contentElement.innerHTML = "<div id=\"tutorPanel\"></div>" + moveHintsElement.innerHTML + "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>" + myPosButtonHtml();
         if (typeof lastUserRank === 'number' && lastUserRank > 0) {
             contentElement.querySelectorAll('mark').forEach(u => {
                 const parent = u.parentNode;
@@ -1420,7 +1420,7 @@ async function showhintslist() {
         if (window.moneyCubeHints) {
             linkHtml = "<p><br/><i id=\"linkMG\" onclick=\"toggleMoneyCubeHint()\">" + (showMoneyHint ? LinkMGR : LinkMG) + "</i></p>";
         }
-        const extraButtons = showMoneyHint ? "" : "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>" + myPosButtonHtml() + "<br/><button id=\"reportpos\" onclick=\"reportPos()\">" + TextReport + "</button>";
+        const extraButtons = showMoneyHint ? "" : "<button id=\"screenshots\" onclick=\"capture()\">" + TextScreenshot + "</button><button id=\"shareid\" onclick=\"shareid(this)\">" + TextShare + "</button>" + myPosButtonHtml();
         contentElement.innerHTML = displayedCubeHint + linkHtml + "</br>" + extraButtons;
     }
 }
@@ -4228,58 +4228,6 @@ window.shareposition = function(fullID) {
         }
     }
 };
-
-// *******
-// Report
-// *******
-async function reportPos() {
-    const confirmedReport = await mbtAlert(ReportAlertInfo, 1);
-    if (!confirmedReport) return;
-    if (!navigator.onLine) {
-        mbtAlert(ReportAlertOff, 0);
-        return;
-    }
-    let Reportdata;
-    let contentElement;
-    if (IsItCube === 0) {
-        contentElement = window.positionID;
-        const dice1Value = document.getElementById('dice-1-final').textContent;
-        const dice2Value = document.getElementById('dice-2-final').textContent;
-        const moveSubmit = document.getElementById('command_text').value;
-        Reportdata = "https://backgammon-trainer.ovh?" + encodeURIComponent(contentElement) + dice1Value + dice2Value + " /// " + moveSubmit;
-    } else {
-        let ButtonPressId;
-        const ButtonPress = document.getElementById('btncube1');
-        if (ButtonPress.classList.contains('selected')) {
-            ButtonPressId = 'D-T';
-        } else {
-            ButtonPressId = 'ND-P';
-        }
-        contentElement = window.positionID;
-        const contentMatch = window.positionMatch;
-        let contentWhat = (what === "double/no double") ? "D" : "T";
-        Reportdata = "https://backgammon-trainer.ovh?" + encodeURIComponent(contentMatch) + "." + encodeURIComponent(contentElement) + "." + window.gnubgScore + "," + window.somebodyScore + "." + limitLength + "." + contentWhat + " /// " + ButtonPressId;
-    }
-    try {
-        const response = await fetch("api/report.php", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                data: Reportdata
-            })
-        });
-        const result = await response.json();
-        if (response.ok && result.success) {
-            mbtAlert(ReportAlertThank, 0);
-        } else {
-            mbtAlert(ReportAlertBug, 0);
-        }
-    } catch (e) {
-        mbtAlert(ReportAlertBug, 0);
-    }
-}
 
 
 // ##############

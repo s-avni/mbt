@@ -46,7 +46,6 @@ a normal reload may still show the old version. While developing, either:
 - bump `CACHE_NAME` in `service-worker.js` (and the `?203` query strings if you changed a cached script/CSS).
 
 Notes:
-- The "report a position" feature posts to `api/report.php`, which is not part of this repo, so it fails locally.
 - Visit counting (GoatCounter) is loaded from an external script; blocking it has no effect on the app.
 
 ## Deployment
