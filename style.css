@@ -181,7 +181,7 @@ body {background-color: var(--color-light);color: var(--color-text);display: fle
 #gain-choice-row .key-button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.2vw, 16px); padding-left: 2px; padding-right: 2px; }
 #pip-submit, #gain-submit { color: var(--color-light); padding: 10px 0px; line-height: 30px; }
 #pip-submit:disabled, #gain-submit:disabled {background-color: var(--color-dark);cursor: not-allowed;}
-.keyboard-row:has(.touchshow[style*="block"]) 
+.keyboard-row:has(#undo-button) 
 #command_form {flex: 0 0 calc(100% - 4px) !important;}
 #command_form2 {flex: 0 0 calc(100% - 4px) !important;}
 button, input, select, textarea { font-family: inherit;}

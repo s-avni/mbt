@@ -288,6 +288,8 @@ Object.assign(Module, {
 // Configuration initiale du moteur
 // ********************************
 window.gnuReady = false;
+// Always open on a position: start one as soon as the engine is ready (shared links load their own)
+window.autoPlayPending = !window.pendingShareID;
 const SequenceTime = 0;
 let SequenceTimeMove = 0;
 let alertSlowShown = false;
@@ -488,17 +490,8 @@ window.addEventListener('resize', repositionOpenModals);
 // Alert at Launch
 // ********************
 
-// First visit: go straight to play once the engine is ready
-function mbtTuto(device) {
-    if (window.pendingShareID) return;
-    window.autoPlayPending = true;
-    document.getElementById('mbt-button').disabled = true;
-    if (window.gnuReady) startAutoPlay();
-}
-
 function startAutoPlay() {
     window.autoPlayPending = false;
-    document.getElementById('mbt-button').disabled = false;
     CheckerCubeMix();
 }
 
@@ -540,13 +533,12 @@ function showLangChoice(device) {
             return;
         }
     }
-    mbtTuto(device);
 }
 
 function cancelLg() {
     localStorage.setItem('langModalShown', '1');
     document.getElementById('lgModal').style.display = 'none';
-    mbtTuto(window.pendingTutoDevice);
+    document.getElementById('mbt-button').disabled = false;
 }
 
 function changeLg() {
@@ -874,7 +866,6 @@ function mbtCheckerPlay() {
     document.querySelectorAll('.itispip').forEach(el => el.classList.remove('is-visible-pip'));
     document.querySelectorAll('.ko-dice-section').forEach(el => el.style.display = '');
     document.getElementById('virtual-keyboard').style.display = 'block';
-    document.getElementById('checker-move-rows').style.display = 'block';
     document.getElementById('result_text').style.display = 'flex';
     document.getElementById('controls').style.display = 'flex';
     const controlsOrig = document.getElementById('controls');
@@ -894,7 +885,7 @@ function mbtCheckerPlay() {
     checkerUtilityRow.insertBefore(gameTypeBtnCP, commandForm);
     checkerUtilityRow.insertBefore(document.getElementById('gamelist'), commandForm);
     checkerUtilityRow.insertBefore(document.getElementById('hintslist'), commandForm);
-    checkerUtilityRow.insertBefore(checkerUtilityRow.querySelector('.touchshow[data-key="clear"]'), commandForm);
+    checkerUtilityRow.insertBefore(document.getElementById('undo-button'), commandForm);
     updateGameTypeButton(gameTypeBtnCP);
     document.getElementById('pip-utility-row').style.display = 'none';
     document.getElementById('gamelist').disabled = true;
@@ -946,7 +937,7 @@ function ensurePipUtilityRowReady() {
         const checkerUtilityRow = document.getElementById('checker-utility-row');
         const commandForm = document.getElementById('command_form');
         checkerUtilityRow.insertBefore(gameTypeBtn, commandForm);
-        checkerUtilityRow.insertBefore(checkerUtilityRow.querySelector('.touchshow[data-key="clear"]'), commandForm);
+        checkerUtilityRow.insertBefore(document.getElementById('undo-button'), commandForm);
         pipUtilityRow.appendChild(matchSelectorBtn);
     } else {
         const cubeUtilityRow = document.getElementById('cube-utility-row');
@@ -1144,6 +1135,7 @@ async function applyModeState(target) {
         resetBtn2.disabled = true;
     }
     updateOverallRating();
+    if (window.gnuReady) CheckerCubeMix();
 }
 
 async function mbtversion() {
@@ -2474,7 +2466,7 @@ function setbacknack(backnackval) {
     }
 }
 
-function backnack(event) {
+async function backnack(event) {
     const clickedBtn = event.currentTarget;
     const selectedbacknack = clickedBtn.dataset.backnack;
     backnackmode = (selectedbacknack === 'nack');
@@ -2483,14 +2475,15 @@ function backnack(event) {
         localStorage.setItem(backnack_KEY, selectedbacknack);
     } catch (e) {}
     if (backnackmode) {
-        sequenceCommand("set variation nackgammon", SequenceTimeMove);
-        sequenceCommand("new session", SequenceTimeMove);
+        await sequenceCommand("set variation nackgammon", SequenceTimeMove);
+        await sequenceCommand("new session", SequenceTimeMove);
     } else {
-        sequenceCommand("set variation standard", SequenceTimeMove);
-        sequenceCommand("new session", SequenceTimeMove);
+        await sequenceCommand("set variation standard", SequenceTimeMove);
+        await sequenceCommand("new session", SequenceTimeMove);
     }
     if (window.gnuReady) {
         resetInterface();
+        CheckerCubeMix();
     }
 }
 
@@ -3259,6 +3252,11 @@ function setupVirtualKeyboard() {
                 }, 600);
             });
             button.addEventListener('mouseup', e => {
+                clearTimeout(pressTimer);
+                if (isAwaitingRetry()) {
+                    retryPosition();
+                    return;
+                }
                 if (keytouch === 1) {
                     moveDraft.from = null;
                     moveDraft.moves = [];
@@ -3301,6 +3299,11 @@ function setupVirtualKeyboard() {
                 }, 600);
             });
             button.addEventListener('touchend', e => {
+                clearTimeout(pressTimer);
+                if (isAwaitingRetry()) {
+                    retryPosition();
+                    return;
+                }
                 if (keytouch === 1) {
                     moveDraft.from = null;
                     moveDraft.moves = [];
@@ -7981,6 +7984,32 @@ function setRetryMode() {
 function setSubmitMode() {
     actionButton.value = TextSubmit;
 }
+
+// Undo a submitted move: put the position back so the player can try again
+async function retryPosition() {
+    document.querySelector('button[data-key="clear"]').disabled = false;
+    await sequenceCommand(`set board ${window.positionID}`, SequenceTime);
+    await sequenceCommand("set turn somebody", SequenceTime);
+    await sequenceCommand("show board", SequenceTime);
+    boardReadyForInput = true;
+    const commandInput = document.getElementById('command_text');
+    commandInput.value = '';
+    keySequenceBuffer = '';
+    moveDraft.from = null;
+    moveDraft.moves = [];
+    await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
+    initDice(finalDice1, finalDice2);
+    resetPreviewBoard();
+    updateCommandText();
+    customplay = 1;
+    document.getElementById('hintslist').disabled = true;
+    document.getElementById("run_anwser").innerHTML = TextTurn;
+    setSubmitMode();
+}
+
+function isAwaitingRetry() {
+    return actionButton.value === TextRetry && IsItCube === 0 && IsItPip === 0;
+}
 window.addEventListener("load", function() {
     setSubmitButtonState(true);
     let form = document.getElementById("command_form");
@@ -7988,24 +8017,7 @@ window.addEventListener("load", function() {
         event.preventDefault();
         // --- 0. Aiguillage ---
         if (actionButton.value === TextRetry) {
-            document.querySelector('button[data-key="clear"]').disabled = false;
-            await sequenceCommand(`set board ${window.positionID}`, SequenceTime);
-            await sequenceCommand("set turn somebody", SequenceTime);
-            await sequenceCommand("show board", SequenceTime);
-            boardReadyForInput = true;
-            const commandInput = document.getElementById('command_text');
-            commandInput.value = '';
-            moveDraft.from = null;
-            moveDraft.moves = [];
-            await sequenceCommand(`set dice ${finalDice1} ${finalDice2}`, SequenceTime);
-            initDice(finalDice1, finalDice2);
-            resetPreviewBoard();
-            updateCommandText();
-            customplay = 1;
-            document.getElementById('hintslist').disabled = true;
-            const run_anwserSpan2 = document.getElementById("run_anwser");
-            run_anwserSpan2.innerHTML = TextTurn;
-            setSubmitMode();
+            await retryPosition();
             return;
         }
         const commandTextElement = document.getElementById("command_text");
@@ -8278,7 +8290,6 @@ window.addEventListener("load", function() {
         document.getElementById('hintslist').disabled = false;
         // --- 9. bloquer clic ---
         boardReadyForInput = false;
-        document.querySelector('button[data-key="clear"]').disabled = true;
         // --- 10. Replay Blunder ---
         if (currentReplayData && window.positionID && window.positionID.trim() === currentReplayData.posId.trim()) {
             const isStillBlunder = (equityLossValue <= blunderThreshold);

@@ -173,13 +173,13 @@
 
 		<section id="result_text">
 			<span id="move_hints"></span>
-			<span id="run_anwser">Haga clic en Jugar para empezar</span>
+			<span id="run_anwser"></span>
 			<button id="nav-prev-cp" class="nav-chevron nav-chevron-left" onclick="navigatePosition(-1)" style="display:none">‹</button>
 			<button id="nav-next-cp" class="nav-chevron nav-chevron-right" onclick="navigatePosition(1)" style="display:none">›</button>
 		</section>
 
 		<section id="result_textcube"> 
-			<span id="cube_anwser">Haga clic en Jugar para empezar</span>
+			<span id="cube_anwser"></span>
 			<button id="nav-prev-cube" class="nav-chevron nav-chevron-left" onclick="navigatePosition(-1)" style="display:none">‹</button>
 			<button id="nav-next-cube" class="nav-chevron nav-chevron-right" onclick="navigatePosition(1)" style="display:none">›</button>
 		</section>
@@ -188,38 +188,15 @@
 			<span id="pip-guess-inline-row" style="display:none;"><span id="pip-guess-gnubg-label">GNUbg</span> <input type="text" readonly id="pip-input-gnubg" class="pip-inline-input pip-active" onclick="selectPipField('gnubg')" /> - <span id="pip-guess-me-label">Yo</span> <input type="text" readonly id="pip-input-me" class="pip-inline-input" onclick="selectPipField('me')" /></span>
 			<span id="pip-guess-inline-row-relative" style="display:none;"><span id="pip-guess-me-label-relative">Yo</span> - <span id="pip-guess-gnubg-label-relative">GNUbg</span> = <input type="text" readonly id="pip-input-relative" class="pip-inline-input" /></span>
 			<span id="gain-guess-label" style="display:none;">Win<input type="text" readonly id="gain-input-win" class="pip-inline-input pip-active" onclick="selectGainField('win')" /><span id="gain-gammon-field" style="display:none;"> &middot; G<input type="text" readonly id="gain-input-gammon" class="pip-inline-input" onclick="selectGainField('gammon')" /></span><span id="gain-backgammon-field" style="display:none;"> &middot; BG<input type="text" readonly id="gain-input-backgammon" class="pip-inline-input" onclick="selectGainField('backgammon')" /></span></span>
-			<span id="pip-rest-label" style="display:none;">Haga clic en Jugar para empezar</span>
+			<span id="pip-rest-label" style="display:none;"></span>
         </section>
         
         <section id="virtual-keyboard">
-            <div id="checker-move-rows">
-            <div class="keyboard-row touchhide">
-                <button class="key-button" data-key="0">0</button>
-                <button class="key-button" data-key="1">1</button>
-                <button class="key-button" data-key="2">2</button>
-                <button class="key-button" data-key="3">3</button>
-                <button class="key-button" data-key="4">4</button>
-            </div>
-            <div class="keyboard-row touchhide">
-                <button class="key-button" data-key="5">5</button>
-                <button class="key-button" data-key="6">6</button>
-                <button class="key-button" data-key="7">7</button>
-                <button class="key-button" data-key="8">8</button>
-                <button class="key-button" data-key="9">9</button>
-            </div>
-            <div class="keyboard-row touchhide">
-                <button class="key-button" data-key="bar">Bar</button>
-                <button class="key-button" data-key="/">&nbsp;/&nbsp;</button>
-                <button class="key-button" data-key="off">Off</button>
-                <button class="key-button" data-key=" ">Espacio</button>           
-                <button class="key-button" data-key="clear"><span class="arrow-sym">&larr;</span></button>
-            </div>      
-            </div>
             <div class="keyboard-row" id="checker-utility-row">
                 <button id="single-gametype-selector" class="gametype-selector" data-type="1">Mix</button>
                 <button id="gamelist" class="gamelist" disabled onclick="showGameListReport()">Información</button>
                 <button id="hintslist" class="hintslist" disabled onclick="showhintslist()">Consejos</button>  
-                <button class="key-button touchshow" data-key="clear" style="display:none;flex: 2 1 0 !important;">&larr;</button>
+                <button id="undo-button" class="key-button" data-key="clear" style="flex: 2 1 0 !important;">&larr;</button>
                 <form id="command_form" class="key-button-subm"><input id="key-button-submit" type="submit" value="Enviar" /></form>
             </div>
             <div class="keyboard-row touchshow"><button class="key-button" style="visibility:hidden;opacity:0;" disabled>1</button></div>
@@ -1561,7 +1538,7 @@
 		// Alert
 		const AlertCancel = "Cancelar";
 		// Rere
-		const TextWelc = "Haga clic en Jugar para empezar";
+		const TextWelc = "";
 		const TextMatchMG = "Money Game";
 		const TextMatch5P = "Partida 5 pts";
 		const TextMatch11P = "Partida 11 pts";
