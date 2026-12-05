@@ -365,19 +365,84 @@ function resizeAppContainer() {
     if (finalScaleFactor > 1.0) {
         finalScaleFactor = 1.0;
     }
-    if (shouldScale) {
-        container.style.transform = `scale(${finalScaleFactor})`;
-        container.style.transformOrigin = 'top center';
-        container.style.width = DESIGN_WIDTH + 'px';
-    } else {
+    const fitScale = shouldScale ? finalScaleFactor : 1;
+    const scale = fitScale * userZoom;
+    container.style.width = DESIGN_WIDTH + 'px';
+    if (scale === 1 && !shouldScale) {
         htmlElement.style.overflow = 'auto';
         container.style.transform = 'none';
-        container.style.width = DESIGN_WIDTH + 'px';
         container.style.margin = 'auto';
+        return;
     }
+    // When zoomed in past the window size, let the page scroll.
+    const scaledWidth = DESIGN_WIDTH * scale;
+    const scaledHeight = container.offsetHeight * scale;
+    if (!shouldScale || (userZoom > 1 && (scaledWidth > viewportWidth || scaledHeight > viewportHeight))) {
+        htmlElement.style.overflow = 'auto';
+    }
+    // Scale from the top-left corner and shift so the page stays centered,
+    // but never past the left edge (overflow to the left can't be scrolled to).
+    const layoutLeft = Math.max(0, (viewportWidth - DESIGN_WIDTH) / 2);
+    const visualLeft = Math.max(0, (viewportWidth - scaledWidth) / 2);
+    container.style.transformOrigin = 'top left';
+    container.style.transform = `translateX(${visualLeft - layoutLeft}px) scale(${scale})`;
 }
 document.addEventListener('DOMContentLoaded', resizeAppContainer);
 window.addEventListener('resize', resizeAppContainer);
+
+// ****
+// Zoom
+// ****
+// The page scales itself to fit the window, which cancels out the browser's
+// own zoom. So Ctrl/Cmd +, -, 0 and Ctrl+wheel (trackpad pinch) are handled
+// here instead, on top of the fit-to-window scale.
+const ZOOM_KEY = 'mbtZoom';
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 3;
+const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+let userZoom = 1;
+try {
+    const storedZoom = parseFloat(localStorage.getItem(ZOOM_KEY));
+    if (storedZoom >= ZOOM_MIN && storedZoom <= ZOOM_MAX) userZoom = storedZoom;
+} catch (e) {}
+
+function setUserZoom(z) {
+    userZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
+    try { localStorage.setItem(ZOOM_KEY, String(userZoom)); } catch (e) {}
+    resizeAppContainer();
+}
+function stepUserZoom(direction) {
+    const next = direction > 0
+        ? ZOOM_STEPS.find(s => s > userZoom + 0.001)
+        : [...ZOOM_STEPS].reverse().find(s => s < userZoom - 0.001);
+    if (next !== undefined) setUserZoom(next);
+}
+// Capture phase on window: runs before the game's own key handlers, so
+// Ctrl+0 doesn't also type a "0" into the move box.
+window.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key;
+    const code = event.code;
+    let handled = true;
+    if (key === '+' || key === '=' || code === 'NumpadAdd') {
+        stepUserZoom(1);
+    } else if (key === '-' || key === '_' || code === 'NumpadSubtract') {
+        stepUserZoom(-1);
+    } else if (key === '0' || code === 'Digit0' || code === 'Numpad0') {
+        setUserZoom(1);
+    } else {
+        handled = false;
+    }
+    if (handled) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }
+}, true);
+window.addEventListener('wheel', (event) => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    setUserZoom(userZoom * Math.exp(-event.deltaY * 0.01));
+}, { passive: false });
 
 function repositionOpenModals() {
     let board, keyboard;
