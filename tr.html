@@ -156,7 +156,7 @@
 				<span class="d_six"><i></i><i></i><i></i><i></i><i></i><i></i></span>
 			</span>
             <input id="command_text" type="text" readonly placeholder="Hamleniz" />
-            <button id="run_simulation" onclick="CheckerCubeMix();">Oyna</button>  
+            <form id="command_form" class="key-button-subm"><input id="key-button-submit" type="submit" value="Gönder" /></form>  
         </section>
         
         <section id="controlscube">          
@@ -197,7 +197,7 @@
                 <button id="gamelist" class="gamelist" disabled onclick="showGameListReport()">Oyun Bilgisi</button>
                 <button id="hintslist" class="hintslist" disabled onclick="showhintslist()">İpuçları</button>  
                 <button id="undo-button" class="key-button" data-key="clear" style="flex: 2 1 0 !important;">&larr;</button>
-                <form id="command_form" class="key-button-subm"><input id="key-button-submit" type="submit" value="Gönder" /></form>
+                <button id="run_simulation" onclick="CheckerCubeMix();">Oyna</button>
             </div>
             <div class="keyboard-row touchshow"><button class="key-button" style="visibility:hidden;opacity:0;" disabled>1</button></div>
             <div class="keyboard-row touchshow"><button class="key-button" style="visibility:hidden;opacity:0;" disabled>1</button></div>

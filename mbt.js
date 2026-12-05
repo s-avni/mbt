@@ -872,7 +872,7 @@ function mbtCheckerPlay() {
     const runSimBtn = document.getElementById('run_simulation');
     controlsOrig.insertBefore(document.getElementById('dice1top'), document.getElementById('command_text'));
     controlsOrig.insertBefore(document.getElementById('dice2top'), document.getElementById('command_text'));
-    controlsOrig.appendChild(runSimBtn);
+    controlsOrig.appendChild(document.getElementById('command_form'));
     document.getElementById('controlspip').style.display = 'none';
     document.getElementById('controlscube').style.display = 'none';
     document.getElementById('result_textcube').style.display = 'none';
@@ -880,12 +880,12 @@ function mbtCheckerPlay() {
     document.getElementById('result_pip').style.display = 'none';
     document.getElementById('virtual-keyboardpip').style.display = 'none';
     const checkerUtilityRow = document.getElementById('checker-utility-row');
-    const commandForm = document.getElementById('command_form');
     const gameTypeBtnCP = document.getElementById('single-gametype-selector');
-    checkerUtilityRow.insertBefore(gameTypeBtnCP, commandForm);
-    checkerUtilityRow.insertBefore(document.getElementById('gamelist'), commandForm);
-    checkerUtilityRow.insertBefore(document.getElementById('hintslist'), commandForm);
-    checkerUtilityRow.insertBefore(document.getElementById('undo-button'), commandForm);
+    checkerUtilityRow.appendChild(gameTypeBtnCP);
+    checkerUtilityRow.appendChild(document.getElementById('gamelist'));
+    checkerUtilityRow.appendChild(document.getElementById('hintslist'));
+    checkerUtilityRow.appendChild(document.getElementById('undo-button'));
+    checkerUtilityRow.appendChild(runSimBtn);
     updateGameTypeButton(gameTypeBtnCP);
     document.getElementById('pip-utility-row').style.display = 'none';
     document.getElementById('gamelist').disabled = true;
@@ -907,7 +907,7 @@ function mbtCube() {
     const runSimBtn = document.getElementById('run_simulation');
     controlsOrig.insertBefore(document.getElementById('dice1top'), document.getElementById('command_text'));
     controlsOrig.insertBefore(document.getElementById('dice2top'), document.getElementById('command_text'));
-    controlsOrig.appendChild(runSimBtn);
+    document.getElementById('checker-utility-row').appendChild(runSimBtn);
     document.getElementById('controlspip').style.display = 'none';
     document.getElementById('controlscube').style.display = 'flex';
     document.getElementById('result_textcube').style.display = 'flex';
@@ -935,9 +935,10 @@ function ensurePipUtilityRowReady() {
     const matchSelectorBtn = document.getElementById('single-match-selector');
     if (isMixCubeTurn) {
         const checkerUtilityRow = document.getElementById('checker-utility-row');
-        const commandForm = document.getElementById('command_form');
-        checkerUtilityRow.insertBefore(gameTypeBtn, commandForm);
-        checkerUtilityRow.insertBefore(document.getElementById('undo-button'), commandForm);
+        const runSimBtn = document.getElementById('run_simulation');
+        const anchor = runSimBtn.parentNode === checkerUtilityRow ? runSimBtn : null;
+        checkerUtilityRow.insertBefore(gameTypeBtn, anchor);
+        checkerUtilityRow.insertBefore(document.getElementById('undo-button'), anchor);
         pipUtilityRow.appendChild(matchSelectorBtn);
     } else {
         const cubeUtilityRow = document.getElementById('cube-utility-row');

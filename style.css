@@ -181,8 +181,10 @@ body {background-color: var(--color-light);color: var(--color-text);display: fle
 #gain-choice-row .key-button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.2vw, 16px); padding-left: 2px; padding-right: 2px; }
 #pip-submit, #gain-submit { color: var(--color-light); padding: 10px 0px; line-height: 30px; }
 #pip-submit:disabled, #gain-submit:disabled {background-color: var(--color-dark);cursor: not-allowed;}
-.keyboard-row:has(#undo-button) 
-#command_form {flex: 0 0 calc(100% - 4px) !important;}
+/* Submit sits top-right in the controls bar, Play spans the bottom row */
+#controls #command_form { flex: 0 0 auto; margin: 0 8px 0 auto; z-index: 2; }
+#controls #key-button-submit { padding: 10px 30px; line-height: normal; }
+#checker-utility-row #run_simulation { flex: 0 0 calc(100% - 4px) !important; margin: 2px; padding: 10px 0; line-height: 30px; }
 #command_form2 {flex: 0 0 calc(100% - 4px) !important;}
 button, input, select, textarea { font-family: inherit;}
 #btncube1:disabled, #btncube2:disabled {cursor: not-allowed;}
@@ -361,6 +363,7 @@ h6 { font-size:11.9px; }
 @media screen and (max-width: 400px){
 #run_simulation, #run_simulationcube, #run_tuto, #run_lg, #run_clg { padding: 10px 20px; }
 #command_text { width: 34%; }
+#controls #key-button-submit { padding: 10px 20px; }
 }
 
 /* --- font bigger --- */
