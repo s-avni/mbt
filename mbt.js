@@ -334,8 +334,7 @@ async function initialSetup() {
     window.gnuReady = true;
     IsItCube = 0;
     document.getElementById('gnubg_log').innerHTML = "";
-    document.getElementById('loaderTuto').style.display = "none";
-    document.getElementById('run_tuto').style.display = "block";
+    if (window.autoPlayPending) startAutoPlay();
     requestPersistentStorage();
 }
 
@@ -461,13 +460,6 @@ function repositionOpenModals() {
     const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
     const remainingHeight = keyboardBottom - boardBottom;
 
-    const tutoModal = document.getElementById('tutoModal');
-    if (tutoModal && tutoModal.style.display === 'block') {
-        const content = document.getElementById('tutocontainer');
-        content.style.marginTop = boardBottom + "px";
-        content.style.height = remainingHeight + "px";
-        document.getElementById('tutoContent').style.height = (remainingHeight - document.querySelector("#tutocontainer h2").offsetHeight) + "px";
-    }
     const lgModal = document.getElementById('lgModal');
     if (lgModal && lgModal.style.display === 'block') {
         const content = document.getElementById('lgcontainer');
@@ -496,46 +488,17 @@ window.addEventListener('resize', repositionOpenModals);
 // Alert at Launch
 // ********************
 
+// First visit: go straight to play once the engine is ready
 function mbtTuto(device) {
-    if (!window.pendingShareID) {
-        document.getElementById('mbt-button').disabled = true;
-        let alertTuto = "";
-        if (device === 0) {
-            alertTuto = "";
-        } else if (device === 1) {
-            alertTuto = TutoSmart;
-        } else if (device === 2) {
-            alertTuto = TutoLarge;
-        }
-        const modal = document.getElementById('tutoModal');
-        const contentElement = document.getElementById('tutoContent');
-        let board;
-        let keyboard;
-        modal.style.display = 'block';
-        if (IsItCube === 0) {
-            board = document.getElementById('controls');
-            keyboard = document.getElementById('virtual-keyboard');
-        } else {
-            board = document.getElementById('controlscube');
-            keyboard = document.getElementById('virtual-keyboardcube');
-        }
-        const content = document.getElementById('tutocontainer');
-        const subcontent = document.getElementById('tutoContent');
-        const h2Height = document.querySelector("#tutocontainer h2").offsetHeight;
-        const boardBottom = board.offsetTop;
-        const keyboardBottom = keyboard.offsetTop + keyboard.offsetHeight;
-        content.style.marginTop = boardBottom + "px";
-        const remainingHeight = keyboardBottom - boardBottom;
-        content.style.height = remainingHeight + "px";
-        const subremainingHeight = remainingHeight - h2Height;
-        subcontent.style.height = subremainingHeight + "px";
-        contentElement.innerHTML = "<i>" + alertTuto + "</i>";
-    }
+    if (window.pendingShareID) return;
+    window.autoPlayPending = true;
+    document.getElementById('mbt-button').disabled = true;
+    if (window.gnuReady) startAutoPlay();
 }
 
-function run_tuto() {
+function startAutoPlay() {
+    window.autoPlayPending = false;
     document.getElementById('mbt-button').disabled = false;
-    document.getElementById('tutoModal').style.display = 'none';
     CheckerCubeMix();
 }
 
@@ -7982,7 +7945,6 @@ document.getElementById("submitko").addEventListener("click", () => {
             }
         }
         document.getElementById('mbt-button').disabled = false;
-        document.getElementById('tutoModal').style.display = 'none';
         setSubmitMode();
     })();
 });
@@ -11318,7 +11280,6 @@ async function dailyCheckInNext() {
     });
 }
 async function startDailyCheckIn() {
-    document.getElementById('tutoModal').style.display = 'none';
     updateDiceColors();
     let stats;
     try {
